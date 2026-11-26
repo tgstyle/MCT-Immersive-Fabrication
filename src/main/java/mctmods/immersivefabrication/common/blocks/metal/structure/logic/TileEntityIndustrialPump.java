@@ -1,6 +1,7 @@
 package mctmods.immersivefabrication.common.blocks.metal.structure.logic;
 
 import mctmods.immersivefabrication.common.util.FluidBlocks;
+import mctmods.immersivefabrication.common.util.FluidTanks;
 import mctmods.immersivefabrication.common.util.PumpFaces;
 import mctmods.immersivefabrication.common.util.PumpSources;
 import mctmods.immersivefabrication.core.IFabCommonConfig;
@@ -222,7 +223,7 @@ public class TileEntityIndustrialPump extends ICTileEntityBase implements ITicka
         sideConfig = saved.length == 6 ? saved : PumpFaces.defaults();
         dummy = nbt.getBoolean("dummy");
         active = nbt.getBoolean("active");
-        tank.readFromNBT(nbt.getCompoundTag("tank"));
+        FluidTanks.read(tank, nbt.getCompoundTag("tank"));
         energy.readFromNBT(nbt);
         if (descPacket && world != null) { world.markBlockRangeForRenderUpdate(pos, pos); }
     }

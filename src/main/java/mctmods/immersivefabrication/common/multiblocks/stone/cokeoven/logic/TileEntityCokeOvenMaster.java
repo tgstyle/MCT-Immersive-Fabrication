@@ -6,6 +6,7 @@ import mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.CokeOvenIn
 import mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.CokeOvenOutput;
 import mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.CokeOvenRules;
 import mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.CokeOvenStacks;
+import mctmods.immersivefabrication.common.util.FluidTanks;
 
 import com.immersiveconvergence.ImmersiveConvergence;
 import com.immersiveconvergence.api.multiblock.ICBlockInterfaces;
@@ -142,8 +143,8 @@ public class TileEntityCokeOvenMaster extends TileEntityCokeOvenSlave implements
         doorOpen = nbt.getBoolean("doorOpen");
         doorTime = nbt.getLong("doorTime");
         fire = nbt.getInteger("fire");
-        rcog.setFluid(FluidStack.loadFluidStackFromNBT(nbt.getCompoundTag("rcog")));
-        flue.setFluid(FluidStack.loadFluidStackFromNBT(nbt.getCompoundTag("flue")));
+        FluidTanks.read(rcog, nbt.getCompoundTag("rcog"));
+        FluidTanks.read(flue, nbt.getCompoundTag("flue"));
     }
 
     @Override public void writeCustomNBT(@Nonnull NBTTagCompound nbt, boolean descPacket) {
