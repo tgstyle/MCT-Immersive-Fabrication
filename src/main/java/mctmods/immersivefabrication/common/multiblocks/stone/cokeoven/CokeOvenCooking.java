@@ -88,18 +88,19 @@ public class CokeOvenCooking {
     }
 
     public void writeNBT(NBTTagCompound tag) {
-        tag.setInteger("progress", progress);
+        tag.setInteger("processTimeRemaining", progress == 0 ? 0 : CokeOvenRules.COOK_UNITS - progress);
         tag.setInteger("flueRemainder", flueRemainder);
-        tag.setIntArray("burn", burn.clone());
-        tag.setIntArray("burnMax", burnMax.clone());
+        tag.setIntArray("burnRemaining", burn.clone());
+        tag.setIntArray("totalBurnTime", burnMax.clone());
         tag.setBoolean("paused", paused);
     }
 
     public void readNBT(NBTTagCompound tag) {
-        progress = tag.getInteger("progress");
+        int remaining = tag.getInteger("processTimeRemaining");
+        progress = remaining <= 0 ? 0 : CokeOvenRules.COOK_UNITS - Math.min(remaining, CokeOvenRules.COOK_UNITS);
         flueRemainder = tag.getInteger("flueRemainder");
-        readArray(tag.getIntArray("burn"), burn);
-        readArray(tag.getIntArray("burnMax"), burnMax);
+        readArray(tag.getIntArray("burnRemaining"), burn);
+        readArray(tag.getIntArray("totalBurnTime"), burnMax);
         paused = tag.getBoolean("paused");
         stepped = false;
     }

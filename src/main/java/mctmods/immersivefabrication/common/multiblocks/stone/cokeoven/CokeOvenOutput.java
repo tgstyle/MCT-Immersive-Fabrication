@@ -2,6 +2,7 @@ package mctmods.immersivefabrication.common.multiblocks.stone.cokeoven;
 
 import mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.logic.TileEntityCokeOvenMaster;
 
+import com.immersiveconvergence.api.multiblock.PoICache;
 import com.immersiveconvergence.api.util.ICFluidTank;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
@@ -20,19 +21,14 @@ public final class CokeOvenOutput {
 
     public static boolean pushCoke(World world, TileEntityCokeOvenMaster master) {
         if (!CokeOvenStacks.isCokeBlock(master.getChamber())) { return false; }
-        ItemStack one = ItemHandlerHelper.copyStackWithSize(master.getChamber(), 1);
-        for (int x = 0; x < 3; x++) {
-            for (int z = 0; z < 3; z++) {
-                TileEntity tile = world.getTileEntity(master.getBlockPosForPos(new BlockPos(x, 0, z)).down());
-                if (tile == null || !tile.hasCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, EnumFacing.UP)) { continue; }
-                IItemHandler handler = tile.getCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, EnumFacing.UP);
-                if (handler != null && ItemHandlerHelper.insertItemStacked(handler, one, false).isEmpty()) {
-                    master.setChamber(ItemStack.EMPTY);
-                    return true;
-                }
-            }
-        }
-        return false;
+        PoICache port = master.poi("item_output0");
+        EnumFacing side = port.facing.getOpposite();
+        TileEntity tile = world.getTileEntity(master.poiFrontPos(port));
+        if (tile == null || !tile.hasCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, side)) { return false; }
+        IItemHandler handler = tile.getCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, side);
+        if (handler == null || !ItemHandlerHelper.insertItemStacked(handler, ItemHandlerHelper.copyStackWithSize(master.getChamber(), 1), false).isEmpty()) { return false; }
+        master.setChamber(ItemStack.EMPTY);
+        return true;
     }
 
     public static void pushFluid(World world, BlockPos portCell, ICFluidTank tank) {

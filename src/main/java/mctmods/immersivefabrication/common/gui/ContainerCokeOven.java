@@ -16,8 +16,8 @@ public class ContainerCokeOven extends ICContainerBase<TileEntityCokeOvenMaster>
     public ContainerCokeOven(InventoryPlayer inventoryPlayer, TileEntityCokeOvenMaster tile) {
         super(inventoryPlayer, tile);
         slotCount = 2;
-        addSlotToContainer(new FuelSlot(0, 39, 41));
-        addSlotToContainer(new FuelSlot(1, 123, 41));
+        addSlotToContainer(new FuelSlot(1, 39, 41));
+        addSlotToContainer(new FuelSlot(2, 123, 41));
         for (Slot slot : PlayerSlots.playerInventorySlots(inventoryPlayer, 84)) { addSlotToContainer(slot); }
     }
 

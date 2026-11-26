@@ -33,8 +33,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 public class TileEntityCokeOvenMaster extends TileEntityCokeOvenSlave implements IICInventory, ITileSyncReceiver, ICBlockInterfaces.IActiveState, ICFluidTank.TankListener {
-    private ItemStack chamber = ItemStack.EMPTY;
-    private NonNullList<ItemStack> fuel = NonNullList.withSize(2, ItemStack.EMPTY);
+    private NonNullList<ItemStack> inventory = NonNullList.withSize(3, ItemStack.EMPTY);
     private final ICFluidTank rcog = new ICFluidTank(CokeOvenRules.TANK, this);
     private final ICFluidTank flue = new ICFluidTank(CokeOvenRules.TANK, this);
     private boolean doorOpen;
@@ -76,9 +75,9 @@ public class TileEntityCokeOvenMaster extends TileEntityCokeOvenSlave implements
         }
         boolean wasActive = getIsActive();
         boolean wasPaused = cooking.paused();
-        boolean wanted = CokeOvenStacks.isCoalBlock(chamber) && !doorOpen;
+        boolean wanted = CokeOvenStacks.isCoalBlock(getChamber()) && !doorOpen;
         int[] burnTimes = new int[2];
-        for (int i = 0; i < 2; i++) { burnTimes[i] = burnTime(fuel.get(i)); }
+        for (int i = 0; i < 2; i++) { burnTimes[i] = burnTime(inventory.get(i + 1)); }
         Fluid flueFluid = CokeOvenFluids.flueGas();
         CokeOvenCooking.Result result = cooking.tick(wanted, burnTimes, rcog.getFluidAmount(), flue.getFluidAmount(), flueFluid != null);
         boolean changed = result.finished;
@@ -90,7 +89,7 @@ public class TileEntityCokeOvenMaster extends TileEntityCokeOvenSlave implements
         }
         if (result.gas > 0) { rcog.fill(new FluidStack(CokeOvenFluids.rawGas(), result.gas), true); }
         if (result.flue > 0 && flueFluid != null) { flue.fill(new FluidStack(flueFluid, result.flue), true); }
-        if (result.finished) { chamber = CokeOvenStacks.cokeBlock(); }
+        if (result.finished) { setChamber(CokeOvenStacks.cokeBlock()); }
         boolean pushed = world.getTotalWorldTime() % 8 == 0 && CokeOvenOutput.pushCoke(world, this);
         changed |= pushed;
         CokeOvenOutput.pushFluid(world, poiWorldPos("fluid_output0"), rcog);
@@ -116,35 +115,32 @@ public class TileEntityCokeOvenMaster extends TileEntityCokeOvenSlave implements
     }
 
     private void consumeFuel(int slot) {
-        ItemStack stack = fuel.get(slot);
+        ItemStack stack = inventory.get(slot + 1);
         ItemStack container = stack.getItem().hasContainerItem(stack) ? stack.getItem().getContainerItem(stack) : ItemStack.EMPTY;
         stack.shrink(1);
-        if (stack.isEmpty()) { fuel.set(slot, container); }
+        if (stack.isEmpty()) { inventory.set(slot + 1, container); }
     }
 
     private void writeOwn(NBTTagCompound nbt) {
-        nbt.setTag("chamber", chamber.isEmpty() ? new NBTTagCompound() : chamber.writeToNBT(new NBTTagCompound()));
-        nbt.setTag("fuel", ICUtils.writeInventory(fuel));
+        nbt.setTag("inventory", ICUtils.writeInventory(inventory));
         cooking.writeNBT(nbt);
         nbt.setInteger("fuelNext", fuelNext);
         nbt.setBoolean("doorOpen", doorOpen);
         nbt.setLong("doorTime", doorTime);
         nbt.setInteger("fire", fire);
-        nbt.setTag("rcog", rcog.writeToNBT(new NBTTagCompound()));
-        nbt.setTag("flue", flue.writeToNBT(new NBTTagCompound()));
+        nbt.setTag("tank0", rcog.writeToNBT(new NBTTagCompound()));
+        nbt.setTag("tank1", flue.writeToNBT(new NBTTagCompound()));
     }
 
     private void readOwn(NBTTagCompound nbt) {
-        NBTTagCompound chamberTag = nbt.getCompoundTag("chamber");
-        chamber = chamberTag.isEmpty() ? ItemStack.EMPTY : new ItemStack(chamberTag);
-        fuel = ICUtils.readInventory(nbt.getTagList("fuel", 10), 2);
+        inventory = ICUtils.readInventory(nbt.getTagList("inventory", 10), 3);
         cooking.readNBT(nbt);
         fuelNext = nbt.getInteger("fuelNext");
         doorOpen = nbt.getBoolean("doorOpen");
         doorTime = nbt.getLong("doorTime");
         fire = nbt.getInteger("fire");
-        FluidTanks.read(rcog, nbt.getCompoundTag("rcog"));
-        FluidTanks.read(flue, nbt.getCompoundTag("flue"));
+        FluidTanks.read(rcog, nbt.getCompoundTag("tank0"));
+        FluidTanks.read(flue, nbt.getCompoundTag("tank1"));
     }
 
     @Override public void writeCustomNBT(@Nonnull NBTTagCompound nbt, boolean descPacket) {
@@ -174,10 +170,8 @@ public class TileEntityCokeOvenMaster extends TileEntityCokeOvenSlave implements
 
     @Override public void disassemble() {
         if (!world.isRemote) {
-            for (ItemStack stack : fuel) { dropStack(stack); }
-            dropStack(chamber);
-            fuel.clear();
-            chamber = ItemStack.EMPTY;
+            for (ItemStack stack : inventory) { dropStack(stack); }
+            inventory.clear();
         }
         super.disassemble();
     }
@@ -187,9 +181,9 @@ public class TileEntityCokeOvenMaster extends TileEntityCokeOvenSlave implements
         world.spawnEntity(new EntityItem(world, getPos().getX() + .5, getPos().getY() + .5, getPos().getZ() + .5, stack.copy()));
     }
 
-    @Override public NonNullList<ItemStack> getInventory() { return fuel; }
+    @Override public NonNullList<ItemStack> getInventory() { return inventory; }
 
-    @Override public boolean isStackValid(int slot, ItemStack stack) { return CokeOvenStacks.isFuel(stack); }
+    @Override public boolean isStackValid(int slot, ItemStack stack) { return slot == 0 ? CokeOvenStacks.isCoalBlock(stack) : CokeOvenStacks.isFuel(stack); }
 
     @Override public void doGraphicalUpdates(int slot) {
         world.getChunk(getPos()).markDirty();
@@ -198,9 +192,9 @@ public class TileEntityCokeOvenMaster extends TileEntityCokeOvenSlave implements
 
     @Override public boolean getIsActive() { return cooking.cooking() && !cooking.paused(); }
 
-    public ItemStack getChamber() { return chamber; }
+    public ItemStack getChamber() { return inventory.get(0); }
 
-    public void setChamber(ItemStack stack) { chamber = stack; }
+    public void setChamber(ItemStack stack) { inventory.set(0, stack); }
 
     public boolean isDoorOpen() { return doorOpen; }
 
