@@ -168,6 +168,12 @@ public class ModBlockState extends BlockStateProvider {
         simpleBlock(block("fluid_pipe"), existing("fluid_pipe"));
         heatingElement();
         industrialPump();
+        steelLadder();
+    }
+
+    private void steelLadder() {
+        ModelFile model = cutout(models().withExistingParent("steel_ladder", mcLoc("block/ladder")).texture("particle", tex("metal/steel_ladder")).texture("texture", tex("metal/steel_ladder")), true);
+        horizontalBlock(block("steel_ladder"), model);
     }
 
     private void stone() {

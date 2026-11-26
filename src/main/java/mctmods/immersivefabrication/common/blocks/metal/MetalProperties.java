@@ -20,6 +20,8 @@ public final class MetalProperties {
 
     public static Properties engineering() { return Properties.of().mapColor(MapColor.METAL).sound(SoundType.METAL).strength(3.0F, 15.0F).requiresCorrectToolForDrops(); }
 
+    public static Properties ladder() { return engineering().noOcclusion(); }
+
     public static Properties fence() { return engineering().isViewBlocking((state, level, pos) -> false); }
 
     public static Properties frame() { return fence().noOcclusion(); }

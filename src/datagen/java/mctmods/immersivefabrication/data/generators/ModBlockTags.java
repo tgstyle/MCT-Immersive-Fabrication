@@ -25,7 +25,7 @@ public class ModBlockTags extends BlockTagsProvider {
     private static final String[] ALUMINUM = {"aluminum"};
     private static final String[] NEEDS_IRON_METALS = {"lead", "silver", "nickel", "uranium"};
     private static final String[] NEEDS_IRON_STORAGE = {"lead", "silver", "nickel", "uranium", "constantan", "steel"};
-    private static final String[] MACHINES = {"fluid_pipe", "fluid_placer", "heating_element", "metal_barrel", "industrial_pump"};
+    private static final String[] MACHINES = {"fluid_pipe", "fluid_placer", "heating_element", "metal_barrel", "industrial_pump", "steel_ladder"};
     private static final String[] BRICKS = {"coke_brick", "blast_brick", "blast_brick_reinforced", "alloy_brick", "coal_coke_block"};
 
     public ModBlockTags(PackOutput output, CompletableFuture<Provider> lookupProvider, ExistingFileHelper existingFileHelper) { super(output, lookupProvider, ImmersiveFabrication.MODID, existingFileHelper); }
@@ -89,7 +89,7 @@ public class ModBlockTags extends BlockTagsProvider {
     }
 
     private void addMinecraft() {
-        blocks(BlockTags.CLIMBABLE, scaffoldings());
+        blocks(BlockTags.CLIMBABLE, join(scaffoldings(), new String[]{"steel_ladder"}));
         blocks(BlockTags.FENCES, "steel_fence", "aluminum_fence", "treated_wood_fence");
         blocks(BlockTags.LOGS, "treated_log");
         blocks(BlockTags.WOODEN_FENCES, "treated_wood_fence");

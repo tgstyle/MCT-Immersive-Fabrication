@@ -17,6 +17,7 @@ import mctmods.immersivefabrication.common.blocks.metal.MetalProperties;
 import mctmods.immersivefabrication.common.blocks.metal.structure.FluidPipeBlock;
 import mctmods.immersivefabrication.common.blocks.metal.structure.HeatingElementBlock;
 import mctmods.immersivefabrication.common.blocks.metal.structure.IndustrialPumpBlock;
+import mctmods.immersivefabrication.common.blocks.metal.structure.SteelLadderBlock;
 import mctmods.immersivefabrication.common.blocks.plant.flax.FlaxBlock;
 import mctmods.immersivefabrication.common.blocks.stone.StoneProperties;
 import mctmods.immersivefabrication.common.blocks.wooden.TreatedLogBlock;
@@ -66,6 +67,7 @@ public final class IFabBlocks {
         for (String structure : IFabBlockNames.STRUCTURES) { full(structure, MetalProperties::engineering); }
         FLUID_PIPE = add("fluid_pipe", () -> new FluidPipeBlock(MetalProperties.engineering().noOcclusion().dynamicShape()));
         HEATING_ELEMENT = add("heating_element", () -> new HeatingElementBlock(MetalProperties.engineering()));
+        add("steel_ladder", SteelLadderBlock::new);
         INDUSTRIAL_PUMP = add("industrial_pump", () -> new IndustrialPumpBlock(MetalProperties.engineering().noOcclusion().pushReaction(PushReaction.BLOCK)));
     }
 

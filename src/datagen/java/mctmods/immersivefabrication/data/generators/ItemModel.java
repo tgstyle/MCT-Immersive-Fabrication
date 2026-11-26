@@ -66,6 +66,8 @@ public class ItemModel extends ItemModelProvider {
         Set<String> blocks = new LinkedHashSet<>(IFabBlocks.ENTRIES.keySet());
         blocks.addAll(IFabBlocks.WIRES.keySet());
         blocks.removeAll(OBJ_ITEMS);
+        blocks.remove("steel_ladder");
         blocks.forEach(this::blockItem);
+        withExistingParent("steel_ladder", mcLoc("item/generated")).texture("layer0", modLoc("block/metal/steel_ladder"));
     }
 }
