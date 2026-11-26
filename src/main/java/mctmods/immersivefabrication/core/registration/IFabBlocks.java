@@ -31,6 +31,7 @@ import mctmods.immersivefabrication.core.IFabCommonConfig;
 
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.FenceBlock;
+import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
@@ -101,6 +102,7 @@ public final class IFabBlocks {
         STRUCTURE.put(StructureType.HEATING_ELEMENT, block(StructureType.HEATING_ELEMENT.id(), HeatingElementBlock::new, IFabBlockProps.metal(3.0F, 15.0F)));
         STRUCTURE.put(StructureType.METAL_BARREL, block(StructureType.METAL_BARREL.id(), Block::new, IFabBlockProps.metal(3.0F, 15.0F)));
         STRUCTURE.put(StructureType.INDUSTRIAL_PUMP, block(StructureType.INDUSTRIAL_PUMP.id(), IndustrialPumpBlock::new, IFabBlockProps.metal(3.0F, 15.0F).noOcclusion().pushReaction(PushReaction.BLOCK)));
+        STRUCTURE.put(StructureType.STEEL_LADDER, block(StructureType.STEEL_LADDER.id(), LadderBlock::new, IFabBlockProps.metal(3.0F, 15.0F).noOcclusion()));
     }
 
     private IFabBlocks() {}

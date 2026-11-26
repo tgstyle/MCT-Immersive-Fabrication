@@ -136,6 +136,11 @@ public class ModBlockState extends BlockStateProvider {
         getVariantBuilder(block("industrial_pump")).partialState().with(IndustrialPumpBlock.HALF, DoubleBlockHalf.LOWER).modelForState().modelFile(existing("industrial_pump_lower")).addModel().partialState().with(IndustrialPumpBlock.HALF, DoubleBlockHalf.UPPER).modelForState().modelFile(existing("industrial_pump")).addModel();
     }
 
+    private void steelLadder() {
+        ModelFile model = cutout(models().withExistingParent("steel_ladder", mcLoc("block/ladder")).texture("particle", tex("metal/steel_ladder")).texture("texture", tex("metal/steel_ladder")), true);
+        getVariantBuilder(block("steel_ladder")).forAllStatesExcept(state -> ConfiguredModel.builder().modelFile(model).rotationY((int) (state.getValue(BlockStateProperties.HORIZONTAL_FACING).toYRot() + 180.0F) % 360).build(), BlockStateProperties.WATERLOGGED);
+    }
+
     private void flax() {
         for (FlaxStage stage : FlaxStage.values()) {
             String name = "flax_" + stage.getSerializedName();
@@ -173,6 +178,7 @@ public class ModBlockState extends BlockStateProvider {
         simpleBlock(block("fluid_pipe"), existing("fluid_pipe"));
         heatingElement();
         industrialPump();
+        steelLadder();
     }
 
     private void stone() {
