@@ -30,15 +30,15 @@ public class CokeOvenMenu extends BaseContainerMenu {
     }
 
     public static CokeOvenMenu makeClient(MenuType<CokeOvenMenu> type, int id, Inventory invPlayer) {
-        return new CokeOvenMenu(BaseContainerMenu.clientCtx(type, id), invPlayer, new CokeOvenFuel(NonNullList.withSize(2, ItemStack.EMPTY), () -> {}), new MarkableFluidTank(CokeOvenRules.TANK, v -> {}), new MarkableFluidTank(CokeOvenRules.TANK, v -> {}), null);
+        return new CokeOvenMenu(BaseContainerMenu.clientCtx(type, id), invPlayer, new CokeOvenFuel(NonNullList.withSize(3, ItemStack.EMPTY), () -> {}), new MarkableFluidTank(CokeOvenRules.TANK, v -> {}), new MarkableFluidTank(CokeOvenRules.TANK, v -> {}), null);
     }
 
     protected CokeOvenMenu(BaseContainerMenu.MenuContext ctx, Inventory inventoryPlayer, IItemHandler fuel, MarkableFluidTank rcog, MarkableFluidTank flue, @Nullable CokeOvenLogic.State state) {
         super(ctx);
         this.rcog = rcog;
         this.flue = flue;
-        addSlot(new ModSlot.Fuel(fuel, 0, 39, 41));
-        addSlot(new ModSlot.Fuel(fuel, 1, 123, 41));
+        addSlot(new ModSlot.Fuel(fuel, 1, 39, 41));
+        addSlot(new ModSlot.Fuel(fuel, 2, 123, 41));
         ownSlotCount = 2;
         addPlayerInventorySlots(inventoryPlayer);
         addGenericData(MenuSyncData.fluid(rcog));

@@ -16,15 +16,10 @@ public final class CokeOvenOutput {
 
     public static boolean pushCoke(CokeOvenLogic.State state) {
         if (!CokeOvenStacks.isCokeBlock(state.getChamber())) { return false; }
-        ItemStack one = ItemHandlerHelper.copyStackWithSize(state.getChamber(), 1);
-        for (CapabilityReference<IItemHandler> target : state.getCokeTargets()) {
-            IItemHandler handler = target.getNullable();
-            if (handler != null && ItemHandlerHelper.insertItemStacked(handler, one, false).isEmpty()) {
-                state.setChamber(ItemStack.EMPTY);
-                return true;
-            }
-        }
-        return false;
+        IItemHandler handler = state.getCokeTarget().getNullable();
+        if (handler == null || !ItemHandlerHelper.insertItemStacked(handler, ItemHandlerHelper.copyStackWithSize(state.getChamber(), 1), false).isEmpty()) { return false; }
+        state.setChamber(ItemStack.EMPTY);
+        return true;
     }
 
     public static void pushFluid(CapabilityReference<IFluidHandler> target, IFluidTank tank) {

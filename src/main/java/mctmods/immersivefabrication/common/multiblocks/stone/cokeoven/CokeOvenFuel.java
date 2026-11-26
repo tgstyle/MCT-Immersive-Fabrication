@@ -13,7 +13,7 @@ public class CokeOvenFuel extends ItemStackHandler {
         this.changed = changed;
     }
 
-    @Override public boolean isItemValid(int slot, @Nonnull ItemStack stack) { return CokeOvenStacks.isFuel(stack); }
+    @Override public boolean isItemValid(int slot, @Nonnull ItemStack stack) { return slot == 0 ? CokeOvenStacks.isCoalBlock(stack) : CokeOvenStacks.isFuel(stack); }
 
     @Override protected void onContentsChanged(int slot) { changed.run(); }
 }
