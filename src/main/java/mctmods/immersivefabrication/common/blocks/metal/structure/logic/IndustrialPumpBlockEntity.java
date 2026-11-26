@@ -2,6 +2,7 @@ package mctmods.immersivefabrication.common.blocks.metal.structure.logic;
 
 import mctmods.immersivefabrication.common.blocks.metal.structure.IndustrialPumpBlock;
 import mctmods.immersivefabrication.common.util.FluidBlocks;
+import mctmods.immersivefabrication.common.util.FluidTanks;
 import mctmods.immersivefabrication.common.util.PumpFaces;
 import mctmods.immersivefabrication.common.util.PumpSources;
 import mctmods.immersivefabrication.core.IFabCommonConfig;
@@ -248,7 +249,7 @@ public class IndustrialPumpBlockEntity extends BaseBlockEntity implements IServe
         sideConfig = saved.length == 6 ? saved : PumpFaces.defaults();
         if (nbt.contains("dummy", Tag.TAG_BYTE)) { dummy = nbt.getBoolean("dummy"); }
         active = nbt.getBoolean("active");
-        tank.readFromNBT(nbt.getCompound("tank"));
+        FluidTanks.read(tank, nbt.getCompound("tank"));
         energy.setStoredEnergy(nbt.getInt("ifluxEnergy"));
         if (descPacket && level != null) {
             requestModelDataUpdate();

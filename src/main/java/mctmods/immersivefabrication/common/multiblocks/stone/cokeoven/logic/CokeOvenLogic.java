@@ -9,6 +9,7 @@ import mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.CokeOvenIn
 import mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.CokeOvenOutput;
 import mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.CokeOvenRules;
 import mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.CokeOvenStacks;
+import mctmods.immersivefabrication.common.util.FluidTanks;
 import mctmods.immersivefabrication.core.registration.IFabMenuTypes;
 
 import com.immersiveconvergence.api.multiblock.IDataReloadAware;
@@ -232,8 +233,8 @@ public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, ISe
             doorOpen = nbt.getBoolean("doorOpen");
             doorTime = nbt.getLong("doorTime");
             fire = nbt.getInt("fire");
-            rcog.setFluid(FluidStack.loadFluidStackFromNBT(nbt.getCompound("rcog")));
-            flue.setFluid(FluidStack.loadFluidStackFromNBT(nbt.getCompound("flue")));
+            FluidTanks.read(rcog, nbt.getCompound("rcog"));
+            FluidTanks.read(flue, nbt.getCompound("flue"));
         }
 
         @Override public void writeSyncNBT(CompoundTag nbt) { writeSaveNBT(nbt); }
