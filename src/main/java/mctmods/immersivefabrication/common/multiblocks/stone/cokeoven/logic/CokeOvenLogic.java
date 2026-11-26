@@ -9,6 +9,7 @@ import mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.CokeOvenIn
 import mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.CokeOvenOutput;
 import mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.CokeOvenRules;
 import mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.CokeOvenStacks;
+import mctmods.immersivefabrication.common.util.FluidTanks;
 import mctmods.immersivefabrication.core.registration.IFabMenuTypes;
 
 import com.immersiveconvergence.api.multiblock.MultiblockPOIHelper;
@@ -240,8 +241,8 @@ public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, ISe
             doorOpen = nbt.getBoolean("doorOpen");
             doorTime = nbt.getLong("doorTime");
             fire = nbt.getInt("fire");
-            rcog.setFluid(FluidStack.parseOptional(provider, nbt.getCompound("rcog")));
-            flue.setFluid(FluidStack.parseOptional(provider, nbt.getCompound("flue")));
+            FluidTanks.read(rcog, provider, nbt.getCompound("rcog"));
+            FluidTanks.read(flue, provider, nbt.getCompound("flue"));
         }
 
         private ListTag writeFuel(Provider provider) {

@@ -2,6 +2,7 @@ package mctmods.immersivefabrication.common.blocks.metal.structure.logic;
 
 import mctmods.immersivefabrication.common.blocks.metal.structure.IndustrialPumpBlock;
 import mctmods.immersivefabrication.common.util.FluidBlocks;
+import mctmods.immersivefabrication.common.util.FluidTanks;
 import mctmods.immersivefabrication.common.util.PumpFaces;
 import mctmods.immersivefabrication.common.util.PumpSources;
 import mctmods.immersivefabrication.core.IFabCommonConfig;
@@ -255,7 +256,7 @@ public final class IndustrialPumpBlockEntity extends BaseBlockEntity implements 
 
     @Override protected void loadAdditional(@Nonnull CompoundTag tag, @Nonnull HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        tank.readFromNBT(registries, tag.getCompound("tank"));
+        FluidTanks.read(tank, registries, tag.getCompound("tank"));
     }
 
     @Override protected void saveAdditional(@Nonnull CompoundTag tag, @Nonnull HolderLookup.Provider registries) {
