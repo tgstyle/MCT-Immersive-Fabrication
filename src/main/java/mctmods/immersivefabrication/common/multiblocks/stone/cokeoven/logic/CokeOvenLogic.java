@@ -26,7 +26,6 @@ import com.immersiveconvergence.api.multiblock.blocks.util.CapabilityPosition;
 import com.immersiveconvergence.api.multiblock.blocks.util.ShapeType;
 import com.immersiveconvergence.api.util.MarkableFluidTank;
 import com.immersiveconvergence.api.util.MultiTankFluidHandler;
-import java.util.Comparator;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -56,8 +55,8 @@ public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, ISe
     private static BlockPos MASTER_POI;
     private static CapabilityPosition FLUID_OUTPUT0_POI;
     private static CapabilityPosition FLUID_OUTPUT1_POI;
-    private static List<CapabilityPosition> ITEM_INPUT_POIS;
-    private static List<BlockPos> ITEM_OUTPUT_POIS;
+    private static CapabilityPosition ITEM_INPUT0_POI;
+    private static CapabilityPosition ITEM_OUTPUT0_POI;
 
     private static final MultiblockGui<State> GUI = new MultiblockGui<>(IFabMenuTypes.COKE_OVEN);
 
@@ -82,9 +81,9 @@ public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, ISe
         Level level = mbLevel.getRawLevel();
         boolean wasActive = state.isActive();
         boolean wasPaused = state.cooking.paused();
-        boolean wanted = CokeOvenStacks.isCoalBlock(state.chamber) && !state.doorOpen;
+        boolean wanted = CokeOvenStacks.isCoalBlock(state.getChamber()) && !state.doorOpen;
         int[] burnTimes = new int[2];
-        for (int i = 0; i < 2; i++) { burnTimes[i] = CokeOvenStacks.burnTime(state.fuel.get(i)); }
+        for (int i = 0; i < 2; i++) { burnTimes[i] = CokeOvenStacks.burnTime(state.inventory.get(i + 1)); }
         Fluid flueFluid = CokeOvenFluids.flueGas();
         CokeOvenCooking.Result result = state.cooking.tick(wanted, burnTimes, state.rcog.getFluidAmount(), state.flue.getFluidAmount(), flueFluid != Fluids.EMPTY);
         boolean changed = result.finished;
@@ -96,8 +95,8 @@ public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, ISe
         }
         if (result.gas > 0) { state.rcog.fill(new FluidStack(CokeOvenFluids.rawGas(), result.gas), FluidAction.EXECUTE); }
         if (result.flue > 0 && flueFluid != Fluids.EMPTY) { state.flue.fill(new FluidStack(flueFluid, result.flue), FluidAction.EXECUTE); }
-        if (result.finished) { state.chamber = CokeOvenStacks.cokeBlock(); }
-        boolean pushed = level.getGameTime() % 8 == 0 && CokeOvenOutput.pushCoke(mbLevel, state, ITEM_OUTPUT_POIS);
+        if (result.finished) { state.setChamber(CokeOvenStacks.cokeBlock()); }
+        boolean pushed = level.getGameTime() % 8 == 0 && CokeOvenOutput.pushCoke(mbLevel, state, ITEM_OUTPUT0_POI);
         changed |= pushed;
         CokeOvenOutput.pushFluid(level, mbLevel.toAbsolute(FLUID_OUTPUT0_POI.posInMultiblock()), state.rcog);
         CokeOvenOutput.pushFluid(level, mbLevel.toAbsolute(FLUID_OUTPUT1_POI.posInMultiblock()), state.flue);
@@ -111,7 +110,7 @@ public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, ISe
     }
 
     @Override public void registerCapabilities(IMultiblockComponent.CapabilityRegistrar<State> register) {
-        register.register(Capabilities.ItemHandler.BLOCK, (state, position) -> ITEM_INPUT_POIS.contains(position) ? state.input : null);
+        register.register(Capabilities.ItemHandler.BLOCK, (state, position) -> ITEM_INPUT0_POI.equals(position) ? state.input : null);
         register.register(Capabilities.FluidHandler.BLOCK, (state, position) -> {
             if (FLUID_OUTPUT0_POI.equals(position)) { return state.rcogCap; }
             return FLUID_OUTPUT1_POI.equals(position) ? state.flueCap : null;
@@ -130,13 +129,12 @@ public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, ISe
         DOOR_POI = MultiblockPOIHelper.getPosList(pois, "trigger").getFirst();
         FLUID_OUTPUT0_POI = MultiblockPOIHelper.getCapabilityPosition(pois, "fluid_output0");
         FLUID_OUTPUT1_POI = MultiblockPOIHelper.getCapabilityPosition(pois, "fluid_output1");
-        ITEM_INPUT_POIS = MultiblockPOIHelper.getCapabilityPositions(pois, "item_input0");
-        ITEM_OUTPUT_POIS = MultiblockPOIHelper.getPosList(pois, "item_output0").stream().sorted(Comparator.<BlockPos>comparingInt(BlockPos::getX).thenComparingInt(cell -> -cell.getZ())).toList();
+        ITEM_INPUT0_POI = MultiblockPOIHelper.getCapabilityPosition(pois, "item_input0");
+        ITEM_OUTPUT0_POI = MultiblockPOIHelper.getCapabilityPosition(pois, "item_output0");
     }
 
     public static class State implements IMultiblockState {
-        private ItemStack chamber = ItemStack.EMPTY;
-        private final NonNullList<ItemStack> fuel = NonNullList.withSize(2, ItemStack.EMPTY);
+        private final NonNullList<ItemStack> inventory = NonNullList.withSize(3, ItemStack.EMPTY);
         private final MarkableFluidTank rcog;
         private final MarkableFluidTank flue;
         private final IFluidHandler rcogCap;
@@ -166,11 +164,11 @@ public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, ISe
 
         public boolean isActive() { return cooking.cooking() && !cooking.paused(); }
 
-        public ItemStack getChamber() { return chamber; }
+        public ItemStack getChamber() { return inventory.getFirst(); }
 
-        public void setChamber(ItemStack stack) { chamber = stack; }
+        public void setChamber(ItemStack stack) { inventory.set(0, stack); }
 
-        public NonNullList<ItemStack> getFuel() { return fuel; }
+        public NonNullList<ItemStack> getInventory() { return inventory; }
 
         public int getFuelNext() { return fuelNext; }
 
@@ -198,19 +196,17 @@ public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, ISe
         public void markChanged() { onChanged.run(); }
 
         private void consumeFuel(int slot) {
-            ItemStack stack = fuel.get(slot);
+            ItemStack stack = inventory.get(slot + 1);
             ItemStack container = stack.hasCraftingRemainingItem() ? stack.getCraftingRemainingItem() : ItemStack.EMPTY;
             stack.shrink(1);
-            if (stack.isEmpty()) { fuel.set(slot, container); }
+            if (stack.isEmpty()) { inventory.set(slot + 1, container); }
         }
 
         private void dropContents(Consumer<ItemStack> drop) {
-            for (ItemStack stack : fuel) {
+            for (ItemStack stack : inventory) {
                 if (!stack.isEmpty()) { drop.accept(stack.copy()); }
             }
-            if (!chamber.isEmpty()) { drop.accept(chamber.copy()); }
-            fuel.clear();
-            chamber = ItemStack.EMPTY;
+            inventory.clear();
         }
 
         @Override public void writeSaveNBT(CompoundTag nbt, Provider provider) { write(nbt, provider); }
@@ -222,33 +218,31 @@ public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, ISe
         @Override public void readSyncNBT(CompoundTag nbt, Provider provider) { read(nbt, provider); }
 
         private void write(CompoundTag nbt, Provider provider) {
-            nbt.put("chamber", chamber.saveOptional(provider));
-            nbt.put("fuel", writeFuel(provider));
+            nbt.put("inventory", writeInventory(provider));
             cooking.writeNBT(nbt);
             nbt.putInt("fuelNext", fuelNext);
             nbt.putBoolean("doorOpen", doorOpen);
             nbt.putLong("doorTime", doorTime);
             nbt.putInt("fire", fire);
-            nbt.put("rcog", rcog.getFluid().saveOptional(provider));
-            nbt.put("flue", flue.getFluid().saveOptional(provider));
+            nbt.put("tank0", rcog.getFluid().saveOptional(provider));
+            nbt.put("tank1", flue.getFluid().saveOptional(provider));
         }
 
         private void read(CompoundTag nbt, Provider provider) {
-            chamber = ItemStack.parseOptional(provider, nbt.getCompound("chamber"));
-            readFuel(nbt.getList("fuel", Tag.TAG_COMPOUND), provider);
+            readInventory(nbt.getList("inventory", Tag.TAG_COMPOUND), provider);
             cooking.readNBT(nbt);
             fuelNext = nbt.getInt("fuelNext");
             doorOpen = nbt.getBoolean("doorOpen");
             doorTime = nbt.getLong("doorTime");
             fire = nbt.getInt("fire");
-            FluidTanks.read(rcog, provider, nbt.getCompound("rcog"));
-            FluidTanks.read(flue, provider, nbt.getCompound("flue"));
+            FluidTanks.read(rcog, provider, nbt.getCompound("tank0"));
+            FluidTanks.read(flue, provider, nbt.getCompound("tank1"));
         }
 
-        private ListTag writeFuel(Provider provider) {
+        private ListTag writeInventory(Provider provider) {
             ListTag list = new ListTag();
-            for (int i = 0; i < fuel.size(); i++) {
-                ItemStack stack = fuel.get(i);
+            for (int i = 0; i < inventory.size(); i++) {
+                ItemStack stack = inventory.get(i);
                 if (stack.isEmpty()) { continue; }
                 CompoundTag itemTag = new CompoundTag();
                 itemTag.putByte("Slot", (byte) i);
@@ -257,12 +251,12 @@ public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, ISe
             return list;
         }
 
-        private void readFuel(ListTag list, Provider provider) {
-            fuel.clear();
+        private void readInventory(ListTag list, Provider provider) {
+            inventory.clear();
             for (int i = 0; i < list.size(); i++) {
                 CompoundTag itemTag = list.getCompound(i);
                 int slot = itemTag.getByte("Slot") & 255;
-                if (slot < fuel.size()) { fuel.set(slot, ItemStack.parseOptional(provider, itemTag)); }
+                if (slot < inventory.size()) { inventory.set(slot, ItemStack.parseOptional(provider, itemTag)); }
             }
         }
     }

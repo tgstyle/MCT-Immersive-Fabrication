@@ -15,8 +15,7 @@ public class CokeOvenInput implements IItemHandler {
     @Override public int getSlots() { return 3; }
 
     @Override @Nonnull public ItemStack getStackInSlot(int slot) {
-        if (slot == 0) { return state.getChamber(); }
-        if (slot == 1 || slot == 2) { return state.getFuel().get(slot - 1); }
+        if (slot >= 0 && slot < 3) { return state.getInventory().get(slot); }
         return ItemStack.EMPTY;
     }
 
@@ -37,14 +36,14 @@ public class CokeOvenInput implements IItemHandler {
     }
 
     private ItemStack insertFuel(ItemStack stack, boolean simulate) {
-        NonNullList<ItemStack> fuel = state.getFuel();
+        NonNullList<ItemStack> inventory = state.getInventory();
         ItemStack remaining = stack.copy();
         int first = state.getFuelNext() == 0 ? 0 : 1;
         int limit = stack.getMaxStackSize();
         boolean moved = false;
         for (int i = 0; i < 2; i++) {
-            int index = i == 0 ? first : 1 - first;
-            ItemStack current = fuel.get(index);
+            int index = (i == 0 ? first : 1 - first) + 1;
+            ItemStack current = inventory.get(index);
             int room;
             if (current.isEmpty()) { room = limit; }
             else if (ItemStack.isSameItemSameComponents(current, remaining)) { room = limit - current.getCount(); }
@@ -52,7 +51,7 @@ public class CokeOvenInput implements IItemHandler {
             int amount = Math.min(remaining.getCount(), room);
             if (amount <= 0) { continue; }
             if (!simulate) {
-                if (current.isEmpty()) { fuel.set(index, stack.copyWithCount(amount)); }
+                if (current.isEmpty()) { inventory.set(index, stack.copyWithCount(amount)); }
                 else { current.grow(amount); }
             }
             remaining.shrink(amount);
