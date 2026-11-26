@@ -1,0 +1,7 @@
+{
+	"parent": "minecraft:block/ladder",
+	"textures": {
+		"particle": "immersivefabrication:blocks/metal/steel_ladder",
+		"texture": "immersivefabrication:blocks/metal/steel_ladder"
+	}
+}

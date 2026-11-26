@@ -65,6 +65,7 @@ public final class IFabItems {
             event.getRegistry().register(item);
         }
         event.getRegistry().register(new ItemBlock(IFabBlocks.treatedLog).setRegistryName(Objects.requireNonNull(IFabBlocks.treatedLog.getRegistryName())));
+        event.getRegistry().register(new ItemBlock(IFabBlocks.steelLadder).setRegistryName(Objects.requireNonNull(IFabBlocks.steelLadder.getRegistryName())));
         IFabOreDicts.register();
     }
 }

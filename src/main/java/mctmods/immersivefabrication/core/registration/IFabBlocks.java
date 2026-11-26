@@ -28,6 +28,7 @@ import mctmods.immersivefabrication.common.blocks.metal.decoration.MetalDecorati
 import mctmods.immersivefabrication.common.blocks.metal.decoration.MetalFenceType;
 import mctmods.immersivefabrication.common.blocks.metal.decoration.ScaffoldingBlock;
 import mctmods.immersivefabrication.common.blocks.metal.decoration.ScaffoldingType;
+import mctmods.immersivefabrication.common.blocks.metal.ladder.SteelLadderBlock;
 import mctmods.immersivefabrication.common.blocks.metal.ore.OreType;
 import mctmods.immersivefabrication.common.blocks.metal.storage.StorageType;
 import mctmods.immersivefabrication.common.blocks.metal.structure.StructureBlock;
@@ -89,6 +90,7 @@ public final class IFabBlocks {
     public static ICBlockBase<StructureType> structure;
     public static StoneMultiblockBlock stoneMultiblock;
     public static FlaxBlock flax;
+    public static SteelLadderBlock steelLadder;
     public static TerminalLvBlock terminalLv;
     public static InsulatorLvBlock insulatorLv;
     public static TerminalMvBlock terminalMv;
@@ -125,6 +127,8 @@ public final class IFabBlocks {
         tile(TileEntityCokeOvenSlave.class, "coke_oven_slave");
         tile(TileEntityCokeOvenMaster.class, "coke_oven");
         flax = new FlaxBlock();
+        steelLadder = new SteelLadderBlock();
+        strength(steelLadder, 3.0F, 15.0F);
         if (IFabCommonConfig.wires()) { registerWireBlocks(); }
     }
 
@@ -218,7 +222,7 @@ public final class IFabBlocks {
 
     @SubscribeEvent public static void onRegisterBlocks(RegistryEvent.Register<Block> event) {
         for (Block block : IFabContext.BLOCKS) { event.getRegistry().register(block.setRegistryName(new ResourceLocation(ImmersiveFabrication.MODID, ((ICBlockBase<?>)block).name))); }
-        event.getRegistry().registerAll(flax, treatedLog);
+        event.getRegistry().registerAll(flax, treatedLog, steelLadder);
         if (IFabCommonConfig.wires()) { registerWireTiles(); }
     }
 

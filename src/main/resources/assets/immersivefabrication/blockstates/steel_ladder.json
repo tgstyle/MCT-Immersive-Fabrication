@@ -1,0 +1,8 @@
+{
+	"variants": {
+		"facing=north": {"model": "immersivefabrication:steel_ladder"},
+		"facing=east": {"model": "immersivefabrication:steel_ladder", "y": 90},
+		"facing=south": {"model": "immersivefabrication:steel_ladder", "y": 180},
+		"facing=west": {"model": "immersivefabrication:steel_ladder", "y": 270}
+	}
+}

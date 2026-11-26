@@ -87,6 +87,7 @@ public final class IFabModels {
         for (Item item : IFabContext.ITEMS) { if (item instanceof ICItemBase) { registerItem((ICItemBase)item); } }
         for (IFabFluidBlock fluid : IFabFluids.BLOCKS) { registerFluid(fluid); }
         ModelLoader.setCustomModelResourceLocation(Item.getItemFromBlock(IFabBlocks.treatedLog), 0, new ModelResourceLocation(Objects.requireNonNull(IFabBlocks.treatedLog.getRegistryName()), "inventory"));
+        ModelLoader.setCustomModelResourceLocation(Item.getItemFromBlock(IFabBlocks.steelLadder), 0, new ModelResourceLocation(Objects.requireNonNull(IFabBlocks.steelLadder.getRegistryName()), "inventory"));
     }
 
     private static void registerFitting(Block block) {

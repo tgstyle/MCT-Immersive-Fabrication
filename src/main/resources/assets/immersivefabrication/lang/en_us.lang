@@ -169,6 +169,7 @@ tile.immersivefabrication.treated_wood_stairs_vertical.stairs.name=Vertical Trea
 tile.immersivefabrication.treated_wood_stairs_packaged.stairs.name=Packaged Treated Wood Stairs
 tile.immersivefabrication.treated_wood_fence.treated_wood.name=Treated Wood Fence
 tile.immersivefabrication.treated_log.name=Treated Log
+tile.immersivefabrication.steel_ladder.name=Steel Ladder
 tile.immersivefabrication.structure.fluid_pipe.name=Fluid Pipe
 tile.immersivefabrication.structure.fluid_placer.name=Fluid Outlet
 tile.immersivefabrication.structure.heating_element.name=Heating Element
