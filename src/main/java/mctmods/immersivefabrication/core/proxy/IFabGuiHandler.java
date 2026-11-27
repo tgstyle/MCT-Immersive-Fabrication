@@ -2,8 +2,11 @@ package mctmods.immersivefabrication.core.proxy;
 
 import mctmods.immersivefabrication.ImmersiveFabrication;
 import mctmods.immersivefabrication.common.gui.ContainerCokeOven;
+import mctmods.immersivefabrication.common.gui.ContainerTarStill;
 import mctmods.immersivefabrication.common.gui.IFabGuiIds;
 import mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.logic.TileEntityCokeOvenMaster;
+
+import mctmods.immersivefabrication.common.multiblocks.stone.tarstill.logic.TileEntityTarStillMaster;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.tileentity.TileEntity;
@@ -16,6 +19,7 @@ public class IFabGuiHandler implements IGuiHandler {
     @Override public Object getServerGuiElement(int id, EntityPlayer player, World world, int x, int y, int z) {
         TileEntity tile = world.getTileEntity(new BlockPos(x, y, z));
         if (id == IFabGuiIds.COKE_OVEN && tile instanceof TileEntityCokeOvenMaster) { return new ContainerCokeOven(player.inventory, (TileEntityCokeOvenMaster) tile); }
+        if (id == IFabGuiIds.TAR_STILL && tile instanceof TileEntityTarStillMaster) { return new ContainerTarStill(player.inventory, (TileEntityTarStillMaster) tile); }
         return null;
     }
 

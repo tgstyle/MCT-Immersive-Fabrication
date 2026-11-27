@@ -2,6 +2,8 @@ package mctmods.immersivefabrication.common.multiblocks.stone;
 
 import mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.logic.TileEntityCokeOvenMaster;
 import mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.logic.TileEntityCokeOvenSlave;
+import mctmods.immersivefabrication.common.multiblocks.stone.tarstill.logic.TileEntityTarStillMaster;
+import mctmods.immersivefabrication.common.multiblocks.stone.tarstill.logic.TileEntityTarStillSlave;
 import mctmods.immersivefabrication.core.util.IFabContext;
 
 import com.immersiveconvergence.api.block.ICBlockMultiblock;
@@ -38,6 +40,8 @@ public class StoneMultiblockBlock extends ICBlockMultiblock<StoneMultiblockType>
         switch (type) {
             case COKE_OVEN: return new TileEntityCokeOvenMaster();
             case COKE_OVEN_SLAVE: return new TileEntityCokeOvenSlave();
+            case TAR_STILL: return new TileEntityTarStillMaster();
+            case TAR_STILL_SLAVE: return new TileEntityTarStillSlave();
         }
         return null;
     }

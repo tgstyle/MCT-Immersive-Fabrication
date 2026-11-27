@@ -1,6 +1,6 @@
 package mctmods.immersivefabrication.common.gui;
 
-import mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.CokeOvenStacks;
+import mctmods.immersivefabrication.common.multiblocks.stone.StoneMultiblocks;
 import mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.logic.TileEntityCokeOvenMaster;
 
 import com.immersiveconvergence.api.gui.ICContainerBase;
@@ -24,6 +24,6 @@ public class ContainerCokeOven extends ICContainerBase<TileEntityCokeOvenMaster>
     private class FuelSlot extends ICSlot {
         FuelSlot(int id, int x, int y) { super(ContainerCokeOven.this, inv, id, x, y); }
 
-        @Override public boolean isItemValid(@Nonnull ItemStack stack) { return CokeOvenStacks.isFuel(stack); }
+        @Override public boolean isItemValid(@Nonnull ItemStack stack) { return StoneMultiblocks.isFuel(stack); }
     }
 }

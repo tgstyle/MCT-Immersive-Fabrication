@@ -2,12 +2,15 @@ package mctmods.immersivefabrication.core.proxy;
 
 import mctmods.immersivefabrication.ImmersiveFabrication;
 import mctmods.immersivefabrication.client.gui.GuiCokeOven;
+import mctmods.immersivefabrication.client.gui.GuiTarStill;
 import mctmods.immersivefabrication.client.renderer.CokeOvenRenderer;
 import mctmods.immersivefabrication.client.renderer.IndustrialPumpRenderer;
 import mctmods.immersivefabrication.common.blocks.metal.structure.logic.TileEntityIndustrialPump;
 import mctmods.immersivefabrication.common.gui.IFabGuiIds;
 import mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.CokeOvenMultiblock;
 import mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.logic.TileEntityCokeOvenMaster;
+import mctmods.immersivefabrication.common.multiblocks.stone.tarstill.TarStillMultiblock;
+import mctmods.immersivefabrication.common.multiblocks.stone.tarstill.logic.TileEntityTarStillMaster;
 
 import com.immersiveconvergence.api.client.split.SplitModelHandler;
 import net.minecraft.entity.player.EntityPlayer;
@@ -23,11 +26,13 @@ public class ClientProxy extends CommonProxy {
         ClientRegistry.bindTileEntitySpecialRenderer(TileEntityIndustrialPump.class, new IndustrialPumpRenderer());
         ClientRegistry.bindTileEntitySpecialRenderer(TileEntityCokeOvenMaster.class, new CokeOvenRenderer());
         SplitModelHandler.register(ImmersiveFabrication.MODID, "stone_multiblock_coke_oven", () -> CokeOvenMultiblock.instance);
+        SplitModelHandler.register(ImmersiveFabrication.MODID, "stone_multiblock_tar_still", () -> TarStillMultiblock.instance);
     }
 
     @Override public Object guiClient(int id, EntityPlayer player, World world, int x, int y, int z) {
         TileEntity tile = world.getTileEntity(new BlockPos(x, y, z));
         if (id == IFabGuiIds.COKE_OVEN && tile instanceof TileEntityCokeOvenMaster) { return new GuiCokeOven(player.inventory, (TileEntityCokeOvenMaster) tile); }
+        if (id == IFabGuiIds.TAR_STILL && tile instanceof TileEntityTarStillMaster) { return new GuiTarStill(player.inventory, (TileEntityTarStillMaster) tile); }
         return null;
     }
 }

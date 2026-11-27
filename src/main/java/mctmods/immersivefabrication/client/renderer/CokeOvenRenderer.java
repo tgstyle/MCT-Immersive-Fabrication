@@ -1,7 +1,7 @@
 package mctmods.immersivefabrication.client.renderer;
 
 import mctmods.immersivefabrication.client.models.IFabModels;
-import mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.CokeOvenFacing;
+import mctmods.immersivefabrication.common.multiblocks.stone.StoneMultiblocks;
 import mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.CokeOvenRules;
 import mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.logic.TileEntityCokeOvenMaster;
 
@@ -40,7 +40,7 @@ public class CokeOvenRenderer extends TileEntitySpecialRenderer<TileEntityCokeOv
         if (oven.isDummy() || !oven.formed || !oven.getWorld().isBlockLoaded(oven.getPos(), false)) { return; }
         GlStateManager.pushMatrix();
         GlStateManager.translate(x + 0.5D, y + 0.5D, z + 0.5D);
-        GlStateManager.rotate(CokeOvenFacing.yRotation(oven.getFacing()), 0.0F, 1.0F, 0.0F);
+        GlStateManager.rotate(StoneMultiblocks.yRotation(oven.getFacing()), 0.0F, 1.0F, 0.0F);
         GlStateManager.translate(-0.5D, -0.5D, -0.5D);
         drawDoor(oven, partialTicks);
         GlStateManager.translate(0.0D, 0.0D, CHAMBER_Z);

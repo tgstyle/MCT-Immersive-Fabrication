@@ -1,80 +1,52 @@
 package mctmods.immersivefabrication.common.multiblocks.stone.cokeoven;
 
+import mctmods.immersivefabrication.common.multiblocks.stone.StoneItemInput;
+import mctmods.immersivefabrication.common.multiblocks.stone.StoneMultiblocks;
 import mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.logic.TileEntityCokeOvenMaster;
 
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.NonNullList;
-import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemHandlerHelper;
 
 import javax.annotation.Nonnull;
 
-public class CokeOvenInput implements IItemHandler {
-    private final TileEntityCokeOvenMaster master;
+public class CokeOvenInput extends StoneItemInput {
+    private final TileEntityCokeOvenMaster oven;
 
-    public CokeOvenInput(TileEntityCokeOvenMaster master) { this.master = master; }
+    public CokeOvenInput(TileEntityCokeOvenMaster oven) {
+        super(oven);
+        this.oven = oven;
+    }
 
     @Override public int getSlots() { return 3; }
 
     @Override @Nonnull public ItemStack getStackInSlot(int slot) {
-        if (slot >= 0 && slot < 3) { return master.getInventory().get(slot); }
+        if (slot >= 0 && slot < 3) { return oven.getInventory().get(slot); }
         return ItemStack.EMPTY;
     }
 
     @Override @Nonnull public ItemStack insertItem(int slot, @Nonnull ItemStack stack, boolean simulate) {
         if (stack.isEmpty()) { return stack; }
         if (CokeOvenStacks.isCoalBlock(stack)) { return insertChamber(stack, simulate); }
-        if (!CokeOvenStacks.isFuel(stack)) { return stack; }
+        if (!StoneMultiblocks.isFuel(stack)) { return stack; }
         return insertFuel(stack, simulate);
     }
 
     private ItemStack insertChamber(ItemStack stack, boolean simulate) {
-        if (!master.getChamber().isEmpty()) { return stack; }
+        if (!oven.getChamber().isEmpty()) { return stack; }
         if (!simulate) {
-            master.setChamber(ItemHandlerHelper.copyStackWithSize(stack, 1));
+            oven.setChamber(ItemHandlerHelper.copyStackWithSize(stack, 1));
             sync(0);
         }
         return stack.getCount() > 1 ? ItemHandlerHelper.copyStackWithSize(stack, stack.getCount() - 1) : ItemStack.EMPTY;
     }
 
     private ItemStack insertFuel(ItemStack stack, boolean simulate) {
-        NonNullList<ItemStack> inventory = master.getInventory();
-        ItemStack remaining = stack.copy();
-        int first = master.getFuelNext() == 0 ? 0 : 1;
-        int limit = stack.getMaxStackSize();
-        boolean moved = false;
-        for (int i = 0; i < 2; i++) {
-            int index = (i == 0 ? first : 1 - first) + 1;
-            ItemStack current = inventory.get(index);
-            int room;
-            if (current.isEmpty()) { room = limit; }
-            else if (ItemHandlerHelper.canItemStacksStack(current, remaining)) { room = limit - current.getCount(); }
-            else { continue; }
-            int amount = Math.min(remaining.getCount(), room);
-            if (amount <= 0) { continue; }
-            if (!simulate) {
-                if (current.isEmpty()) { inventory.set(index, ItemHandlerHelper.copyStackWithSize(stack, amount)); }
-                else { current.grow(amount); }
-            }
-            remaining.shrink(amount);
-            moved = true;
-            if (remaining.isEmpty()) { break; }
-        }
-        if (moved && !simulate) {
-            master.setFuelNext(1 - first);
+        int first = oven.getFuelNext() == 0 ? 0 : 1;
+        ItemStack remaining = insertStacked(oven.getInventory().subList(1, 3), first, stack, simulate);
+        if (remaining.getCount() < stack.getCount() && !simulate) {
+            oven.setFuelNext(1 - first);
             sync(1);
         }
-        return remaining.isEmpty() ? ItemStack.EMPTY : remaining;
+        return remaining;
     }
-
-    private void sync(int slot) {
-        master.doGraphicalUpdates(slot);
-        master.requestClientSync();
-    }
-
-    @Override @Nonnull public ItemStack extractItem(int slot, int amount, boolean simulate) { return ItemStack.EMPTY; }
-
-    @Override public int getSlotLimit(int slot) { return 64; }
-
-    @Override public boolean isItemValid(int slot, @Nonnull ItemStack stack) { return insertItem(slot, stack, true).getCount() < stack.getCount(); }
 }

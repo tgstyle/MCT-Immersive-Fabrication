@@ -16,7 +16,7 @@ import mctmods.immersivefabrication.ImmersiveFabrication;
 import mctmods.immersivefabrication.common.blocks.metal.structure.StructureBlock;
 import mctmods.immersivefabrication.common.blocks.metal.structure.logic.TileEntityFluidPipe;
 import mctmods.immersivefabrication.common.fluids.IFabFluidBlock;
-import mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.CokeOvenFacing;
+import mctmods.immersivefabrication.common.multiblocks.stone.StoneMultiblocks;
 import mctmods.immersivefabrication.common.util.FenceBlock;
 import mctmods.immersivefabrication.core.registration.IFabBlocks;
 import mctmods.immersivefabrication.core.registration.IFabFluids;
@@ -125,20 +125,27 @@ public final class IFabModels {
     private static IModelState moved(TRSRTransformation transform) { return part -> part.isPresent() ? Optional.empty() : Optional.of(transform); }
 
     @SubscribeEvent(priority = EventPriority.HIGH) public static void bakeCokeOven(ModelBakeEvent event) {
-        IModel model = objModel("block/multiblock/stone/coke_oven/coke_oven.obj");
+        IModel model = bakeStone(event, "block/multiblock/stone/coke_oven/coke_oven.obj", "stone_multiblock_coke_oven", COKE_OVEN_BODY);
+        event.getModelRegistry().putObject(cokeOvenDoor(), bakePart(model, COKE_OVEN_DOOR, part -> Optional.empty()));
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGH) public static void bakeTarStill(ModelBakeEvent event) { bakeStone(event, "block/multiblock/stone/tar_still/tar_still.obj", "stone_multiblock_tar_still", ICObjParts.BODY); }
+
+    private static IModel bakeStone(ModelBakeEvent event, String objPath, String blockstate, String bodyPart) {
+        IModel model = objModel(objPath);
         ResourceLocation name = Objects.requireNonNull(IFabBlocks.stoneMultiblock.getRegistryName());
         IRegistry<ModelResourceLocation, IBakedModel> registry = event.getModelRegistry();
         Map<Float, IBakedModel> bodies = new HashMap<>();
         for (ModelResourceLocation key : new ArrayList<>(registry.getKeys())) {
             String variant = key.getVariant();
-            if (!key.getNamespace().equals(name.getNamespace()) || !key.getPath().equals("stone_multiblock_coke_oven") || !"false".equals(SplitModelHandler.variantValue(variant, "_0multiblockslave"))) { continue; }
+            if (!key.getNamespace().equals(name.getNamespace()) || !key.getPath().equals(blockstate) || !"false".equals(SplitModelHandler.variantValue(variant, "_0multiblockslave"))) { continue; }
             String facingName = SplitModelHandler.variantValue(variant, "facing");
             EnumFacing facing = facingName == null ? null : EnumFacing.byName(facingName);
             if (facing == null) { continue; }
-            float rotation = CokeOvenFacing.yRotation(facing);
-            registry.putObject(key, bodies.computeIfAbsent(rotation, angle -> bakePart(model, COKE_OVEN_BODY, moved(TRSRTransformation.blockCenterToCorner(new TRSRTransformation(null, TRSRTransformation.quatFromXYZDegrees(new Vector3f(0.0F, angle, 0.0F)), null, null))))));
+            float rotation = StoneMultiblocks.yRotation(facing);
+            registry.putObject(key, bodies.computeIfAbsent(rotation, angle -> bakePart(model, bodyPart, moved(TRSRTransformation.blockCenterToCorner(new TRSRTransformation(null, TRSRTransformation.quatFromXYZDegrees(new Vector3f(0.0F, angle, 0.0F)), null, null))))));
         }
-        registry.putObject(cokeOvenDoor(), bakePart(model, COKE_OVEN_DOOR, part -> Optional.empty()));
+        return model;
     }
 
     private static ModelResourceLocation cokeOvenDoor() { return new ModelResourceLocation(Objects.requireNonNull(IFabBlocks.stoneMultiblock.getRegistryName()), "inventory,type=coke_oven_door"); }

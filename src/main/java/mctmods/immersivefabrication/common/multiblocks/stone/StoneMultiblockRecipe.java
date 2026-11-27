@@ -1,4 +1,4 @@
-package mctmods.immersivefabrication.common.multiblocks.stone.cokeoven;
+package mctmods.immersivefabrication.common.multiblocks.stone;
 
 import com.immersiveconvergence.api.crafting.ICMultiblockRecipe;
 import net.minecraft.item.ItemStack;
@@ -10,7 +10,7 @@ import net.minecraftforge.fluids.FluidStack;
 import java.util.Collections;
 import java.util.List;
 
-public class CokeOvenRecipe implements ICMultiblockRecipe {
+public class StoneMultiblockRecipe implements ICMultiblockRecipe {
     @Override public List<FluidStack> getFluidInputs() { return Collections.emptyList(); }
 
     @Override public NonNullList<ItemStack> getItemOutputs() { return NonNullList.create(); }
@@ -28,6 +28,4 @@ public class CokeOvenRecipe implements ICMultiblockRecipe {
     @Override public int getMultipleProcessTicks() { return 1; }
 
     @Override public NBTTagCompound writeToNBT(NBTTagCompound nbt) { return nbt; }
-
-    @SuppressWarnings("unused") public static CokeOvenRecipe loadFromNBT(NBTTagCompound tag) { return new CokeOvenRecipe(); }
 }

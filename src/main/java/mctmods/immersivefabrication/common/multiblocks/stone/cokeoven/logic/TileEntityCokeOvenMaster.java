@@ -1,5 +1,7 @@
 package mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.logic;
 
+import mctmods.immersivefabrication.common.multiblocks.stone.StoneItemInputHolder;
+import mctmods.immersivefabrication.common.multiblocks.stone.StoneMultiblocks;
 import mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.CokeOvenCooking;
 import mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.CokeOvenFluids;
 import mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.CokeOvenInput;
@@ -8,31 +10,25 @@ import mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.CokeOvenRu
 import mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.CokeOvenStacks;
 import mctmods.immersivefabrication.common.util.FluidTanks;
 
-import com.immersiveconvergence.ImmersiveConvergence;
 import com.immersiveconvergence.api.multiblock.ICBlockInterfaces;
 import com.immersiveconvergence.api.network.ITileSyncReceiver;
-import com.immersiveconvergence.api.network.TileSyncMessage;
 import com.immersiveconvergence.api.util.ICFluidTank;
 import com.immersiveconvergence.api.util.ICUtils;
 import com.immersiveconvergence.api.util.IICInventory;
-import net.minecraft.entity.item.EntityItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.tileentity.TileEntityFurnace;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumParticleTypes;
 import net.minecraft.util.NonNullList;
 import net.minecraft.util.math.BlockPos;
-import net.minecraftforge.event.ForgeEventFactory;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.IFluidTank;
-import net.minecraftforge.fml.common.network.NetworkRegistry;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
-public class TileEntityCokeOvenMaster extends TileEntityCokeOvenSlave implements IICInventory, ITileSyncReceiver, ICBlockInterfaces.IActiveState, ICFluidTank.TankListener {
+public class TileEntityCokeOvenMaster extends TileEntityCokeOvenSlave implements IICInventory, ITileSyncReceiver, ICBlockInterfaces.IActiveState, ICFluidTank.TankListener, StoneItemInputHolder {
     private NonNullList<ItemStack> inventory = NonNullList.withSize(3, ItemStack.EMPTY);
     private final ICFluidTank rcog = new ICFluidTank(CokeOvenRules.TANK, this);
     private final ICFluidTank flue = new ICFluidTank(CokeOvenRules.TANK, this);
@@ -59,7 +55,9 @@ public class TileEntityCokeOvenMaster extends TileEntityCokeOvenSlave implements
         return iTank == 0 && isPoI("fluid_output0", side, position) || iTank == 1 && isPoI("fluid_output1", side, position);
     }
 
-    public CokeOvenInput getInput() { return input; }
+    @Override protected boolean canFillTankFrom(int iTank, @Nonnull EnumFacing side, @Nonnull FluidStack resource, BlockPos position) { return false; }
+
+    @Override public CokeOvenInput getInput() { return input; }
 
     @Override public TileEntityCokeOvenMaster master() { return this; }
 
@@ -77,13 +75,13 @@ public class TileEntityCokeOvenMaster extends TileEntityCokeOvenSlave implements
         boolean wasPaused = cooking.paused();
         boolean wanted = CokeOvenStacks.isCoalBlock(getChamber()) && !doorOpen;
         int[] burnTimes = new int[2];
-        for (int i = 0; i < 2; i++) { burnTimes[i] = burnTime(inventory.get(i + 1)); }
+        for (int i = 0; i < 2; i++) { burnTimes[i] = StoneMultiblocks.burnTime(inventory.get(i + 1)); }
         Fluid flueFluid = CokeOvenFluids.flueGas();
         CokeOvenCooking.Result result = cooking.tick(wanted, burnTimes, rcog.getFluidAmount(), flue.getFluidAmount(), flueFluid != null);
         boolean changed = result.finished;
         for (int i = 0; i < 2; i++) {
             if (result.consume[i]) {
-                consumeFuel(i);
+                StoneMultiblocks.consumeOne(inventory, i + 1);
                 changed = true;
             }
         }
@@ -92,8 +90,8 @@ public class TileEntityCokeOvenMaster extends TileEntityCokeOvenSlave implements
         if (result.finished) { setChamber(CokeOvenStacks.cokeBlock()); }
         boolean pushed = world.getTotalWorldTime() % 8 == 0 && CokeOvenOutput.pushCoke(world, this);
         changed |= pushed;
-        CokeOvenOutput.pushFluid(world, poiWorldPos("fluid_output0"), rcog);
-        CokeOvenOutput.pushFluid(world, poiWorldPos("fluid_output1"), flue);
+        StoneMultiblocks.pushFluid(this, "fluid_output0", rcog);
+        StoneMultiblocks.pushFluid(this, "fluid_output1", flue);
         if (fire > 0) {
             fire--;
             changed = true;
@@ -105,20 +103,6 @@ public class TileEntityCokeOvenMaster extends TileEntityCokeOvenSlave implements
         }
         else if (result.finished || pushed || active && world.getTotalWorldTime() % 8 == 0) { notifyNearbyClients(); }
         if (changed || active) { world.getChunk(getPos()).markDirty(); }
-    }
-
-    private static int burnTime(ItemStack stack) {
-        if (stack.isEmpty()) { return 0; }
-        int time = ForgeEventFactory.getItemBurnTime(stack);
-        if (time < 0) { time = TileEntityFurnace.getItemBurnTime(stack); }
-        return Math.max(time, 0);
-    }
-
-    private void consumeFuel(int slot) {
-        ItemStack stack = inventory.get(slot + 1);
-        ItemStack container = stack.getItem().hasContainerItem(stack) ? stack.getItem().getContainerItem(stack) : ItemStack.EMPTY;
-        stack.shrink(1);
-        if (stack.isEmpty()) { inventory.set(slot + 1, container); }
     }
 
     private void writeOwn(NBTTagCompound nbt) {
@@ -153,12 +137,13 @@ public class TileEntityCokeOvenMaster extends TileEntityCokeOvenSlave implements
         readOwn(nbt);
     }
 
-    private void notifyNearbyClients() {
+    private NBTTagCompound ownTag() {
         NBTTagCompound tag = new NBTTagCompound();
         writeOwn(tag);
-        BlockPos center = getPos();
-        ImmersiveConvergence.packetHandler.sendToAllTracking(new TileSyncMessage(this, tag), new NetworkRegistry.TargetPoint(world.provider.getDimension(), center.getX(), center.getY(), center.getZ(), 0));
+        return tag;
     }
+
+    private void notifyNearbyClients() { StoneMultiblocks.notifyNearby(this, ownTag()); }
 
     @Override public void receiveMessageFromServer(NBTTagCompound message) { readOwn(message); }
 
@@ -170,25 +155,17 @@ public class TileEntityCokeOvenMaster extends TileEntityCokeOvenSlave implements
 
     @Override public void disassemble() {
         if (!world.isRemote) {
-            for (ItemStack stack : inventory) { dropStack(stack); }
+            StoneMultiblocks.dropAll(world, getPos(), inventory);
             inventory.clear();
         }
         super.disassemble();
     }
 
-    private void dropStack(ItemStack stack) {
-        if (stack.isEmpty()) { return; }
-        world.spawnEntity(new EntityItem(world, getPos().getX() + .5, getPos().getY() + .5, getPos().getZ() + .5, stack.copy()));
-    }
-
     @Override public NonNullList<ItemStack> getInventory() { return inventory; }
 
-    @Override public boolean isStackValid(int slot, ItemStack stack) { return slot == 0 ? CokeOvenStacks.isCoalBlock(stack) : CokeOvenStacks.isFuel(stack); }
+    @Override public boolean isStackValid(int slot, ItemStack stack) { return slot == 0 ? CokeOvenStacks.isCoalBlock(stack) : StoneMultiblocks.isFuel(stack); }
 
-    @Override public void doGraphicalUpdates(int slot) {
-        world.getChunk(getPos()).markDirty();
-        markContainingBlockForUpdate(null);
-    }
+    @Override public void doGraphicalUpdates(int slot) { StoneMultiblocks.saveAndSync(this, null); }
 
     @Override public boolean getIsActive() { return cooking.cooking() && !cooking.paused(); }
 
@@ -209,11 +186,7 @@ public class TileEntityCokeOvenMaster extends TileEntityCokeOvenSlave implements
 
     public void setFire(int ticks) { fire = ticks; }
 
-    public void sync() {
-        world.getChunk(getPos()).markDirty();
-        markContainingBlockForUpdate(null);
-        notifyNearbyClients();
-    }
+    public void sync() { StoneMultiblocks.saveAndSync(this, ownTag()); }
 
     public int getFuelNext() { return fuelNext; }
 

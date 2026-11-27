@@ -6,7 +6,6 @@ import mctmods.immersivefabrication.core.registration.IFabBlocks;
 import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
-import net.minecraft.tileentity.TileEntityFurnace;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
@@ -26,10 +25,6 @@ public final class CokeOvenStacks {
     public static boolean isCoalBlock(ItemStack stack) { return hasOre(stack, "blockCoal"); }
 
     public static boolean isCokeBlock(ItemStack stack) { return hasOre(stack, "blockFuelCoke"); }
-
-    public static int burnTime(ItemStack stack) { return TileEntityFurnace.getItemBurnTime(stack); }
-
-    public static boolean isFuel(ItemStack stack) { return !stack.isEmpty() && burnTime(stack) > 0; }
 
     private static boolean hasOre(ItemStack stack, String name) {
         if (stack.isEmpty()) { return false; }
