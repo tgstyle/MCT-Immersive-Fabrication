@@ -1,7 +1,8 @@
 package mctmods.immersivefabrication.common.gui;
 
-import mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.CokeOvenFuel;
+import mctmods.immersivefabrication.common.multiblocks.stone.StoneMultiblocks;
 import mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.CokeOvenRules;
+import mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.CokeOvenStacks;
 import mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.logic.CokeOvenLogic;
 
 import com.immersiveconvergence.api.gui.BaseContainerMenu;
@@ -26,11 +27,11 @@ public class CokeOvenMenu extends BaseContainerMenu {
 
     public static CokeOvenMenu makeServer(MenuType<CokeOvenMenu> type, int id, Inventory invPlayer, BaseContainerMenu.MultiblockMenuContext<CokeOvenLogic.State> ctx) {
         CokeOvenLogic.State state = ctx.mbContext().getState();
-        return new CokeOvenMenu(BaseContainerMenu.multiblockCtx(type, id, ctx), invPlayer, new CokeOvenFuel(state.getInventory(), state::changed), state.getRcog(), state.getFlue(), state);
+        return new CokeOvenMenu(BaseContainerMenu.multiblockCtx(type, id, ctx), invPlayer, new StoneMultiblocks.Slots(state.getInventory(), state::changed, CokeOvenMenu::validSlot), state.getRcog(), state.getFlue(), state);
     }
 
     public static CokeOvenMenu makeClient(MenuType<CokeOvenMenu> type, int id, Inventory invPlayer) {
-        return new CokeOvenMenu(BaseContainerMenu.clientCtx(type, id), invPlayer, new CokeOvenFuel(NonNullList.withSize(3, ItemStack.EMPTY), () -> {}), new MarkableFluidTank(CokeOvenRules.TANK, v -> {}), new MarkableFluidTank(CokeOvenRules.TANK, v -> {}), null);
+        return new CokeOvenMenu(BaseContainerMenu.clientCtx(type, id), invPlayer, new StoneMultiblocks.Slots(NonNullList.withSize(3, ItemStack.EMPTY), () -> {}, CokeOvenMenu::validSlot), new MarkableFluidTank(CokeOvenRules.TANK, v -> {}), new MarkableFluidTank(CokeOvenRules.TANK, v -> {}), null);
     }
 
     protected CokeOvenMenu(BaseContainerMenu.MenuContext ctx, Inventory inventoryPlayer, IItemHandler fuel, MarkableFluidTank rcog, MarkableFluidTank flue, @Nullable CokeOvenLogic.State state) {
@@ -66,4 +67,6 @@ public class CokeOvenMenu extends BaseContainerMenu {
     public boolean isPaused() { return paused != 0; }
 
     public ItemStack getChamber() { return chamber; }
+
+    private static boolean validSlot(int slot, ItemStack stack) { return slot == 0 ? CokeOvenStacks.isCoalBlock(stack) : StoneMultiblocks.isFuel(stack); }
 }

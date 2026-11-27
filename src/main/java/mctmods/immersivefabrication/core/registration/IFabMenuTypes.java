@@ -2,7 +2,9 @@ package mctmods.immersivefabrication.core.registration;
 
 import mctmods.immersivefabrication.ImmersiveFabrication;
 import mctmods.immersivefabrication.common.gui.CokeOvenMenu;
+import mctmods.immersivefabrication.common.gui.TarStillMenu;
 import mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.logic.CokeOvenLogic;
+import mctmods.immersivefabrication.common.multiblocks.stone.tarstill.logic.TarStillLogic;
 
 import com.immersiveconvergence.api.gui.ArgContainer;
 import com.immersiveconvergence.api.gui.BaseContainerMenu;
@@ -19,6 +21,7 @@ import java.util.function.Supplier;
 public final class IFabMenuTypes {
     public static final DeferredRegister<MenuType<?>> REGISTER = DeferredRegister.create(ForgeRegistries.MENU_TYPES, ImmersiveFabrication.MODID);
     public static final MultiblockContainer<CokeOvenLogic.State, CokeOvenMenu> COKE_OVEN = new MultiblockContainer<>(ArgContainer.registerType(REGISTER, "coke_oven", (type, id, inv, buffer) -> CokeOvenMenu.makeClient(type, id, inv)), CokeOvenMenu::makeServer);
+    public static final MultiblockContainer<TarStillLogic.State, TarStillMenu> TAR_STILL = new MultiblockContainer<>(ArgContainer.registerType(REGISTER, "tar_still", (type, id, inv, buffer) -> TarStillMenu.makeClient(type, id, inv)), TarStillMenu::makeServer);
 
     private IFabMenuTypes() {}
 

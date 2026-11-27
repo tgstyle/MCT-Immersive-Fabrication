@@ -204,10 +204,10 @@ public class ModBlockState extends BlockStateProvider {
         transformers();
     }
 
-    private void cokeOven() {
-        ModelFile body = existing("coke_oven");
-        ModelFile empty = models().getBuilder("coke_oven_empty").texture("particle", modLoc("multiblock/stone/coke_oven"));
-        getVariantBuilder(IFabMultiblocks.COKE_OVEN.block().get()).forAllStates(state -> {
+    private void multiblock(Block block, String name) {
+        ModelFile body = existing(name);
+        ModelFile empty = models().getBuilder(name + "_empty").texture("particle", modLoc("multiblock/stone/" + name));
+        getVariantBuilder(block).forAllStates(state -> {
             if (state.getValue(ModProperties.MULTIBLOCKSLAVE)) { return ConfiguredModel.builder().modelFile(empty).build(); }
             return ConfiguredModel.builder().modelFile(body).rotationY((int) ((state.getValue(BlockStateProperties.HORIZONTAL_FACING).toYRot() + 180) % 360)).build();
         });
@@ -225,7 +225,8 @@ public class ModBlockState extends BlockStateProvider {
         wood();
         wires();
         flax();
-        cokeOven();
+        multiblock(IFabMultiblocks.COKE_OVEN.block().get(), "coke_oven");
+        multiblock(IFabMultiblocks.TAR_STILL.block().get(), "tar_still");
         fluids();
     }
 }

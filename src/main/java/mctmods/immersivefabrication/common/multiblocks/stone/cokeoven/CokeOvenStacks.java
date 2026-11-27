@@ -9,7 +9,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraftforge.common.ForgeHooks;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.registries.ForgeRegistries;
 
@@ -30,8 +29,4 @@ public final class CokeOvenStacks {
     public static boolean isCoalBlock(ItemStack stack) { return stack.is(COAL_BLOCK); }
 
     public static boolean isCokeBlock(ItemStack stack) { return stack.is(COKE_BLOCK); }
-
-    public static int burnTime(ItemStack stack) { return ForgeHooks.getBurnTime(stack, null); }
-
-    public static boolean isFuel(ItemStack stack) { return !stack.isEmpty() && burnTime(stack) > 0; }
 }

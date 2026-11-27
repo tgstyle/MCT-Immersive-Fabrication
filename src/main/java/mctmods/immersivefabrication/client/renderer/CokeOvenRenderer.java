@@ -1,7 +1,7 @@
 package mctmods.immersivefabrication.client.renderer;
 
 import mctmods.immersivefabrication.client.models.CokeOvenModels;
-import mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.CokeOvenFacing;
+import mctmods.immersivefabrication.common.multiblocks.stone.StoneMultiblocks;
 import mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.CokeOvenRules;
 import mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.logic.CokeOvenLogic;
 
@@ -52,7 +52,7 @@ public class CokeOvenRenderer implements BlockEntityRenderer<MultiblockBlockEnti
         Direction facing = oven.getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING);
         poseStack.pushPose();
         poseStack.translate(0.5D, 0.5D, 0.5D);
-        poseStack.mulPose(Axis.YP.rotationDegrees(CokeOvenFacing.yRotation(facing)));
+        poseStack.mulPose(Axis.YP.rotationDegrees(StoneMultiblocks.yRotation(facing)));
         poseStack.translate(-0.5D, -0.5D, -0.5D);
         drawDoor(oven.getBlockPos(), level, state, partialTicks, poseStack, buffer, packedLight);
         poseStack.translate(0.0D, 0.0D, CHAMBER_Z);

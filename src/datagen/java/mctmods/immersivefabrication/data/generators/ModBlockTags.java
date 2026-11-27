@@ -104,6 +104,7 @@ public class ModBlockTags extends BlockTagsProvider {
         String[] pickaxe = join(suffixed(IFabBlockNames.STORAGE_METALS, "_block"), oreBlocks(IFabBlockNames.ORE_METALS), cladding, IFabBlockNames.ENGINEERING, frame("steel"), frame("aluminum"), withVariants(IFabBlockNames.CONCRETES), BRICKS, suffixed(IFabBlockNames.BRICKS, "_slab"), MACHINES);
         IntrinsicTagAppender<Block> appender = blocks(BlockTags.MINEABLE_WITH_PICKAXE, pickaxe);
         appender.add(IFabMultiblocks.COKE_OVEN.block().get());
+        appender.add(IFabMultiblocks.TAR_STILL.block().get());
         for (String id : IFabBlocks.WIRES.keySet()) { appender.addOptional(ResourceLocation.fromNamespaceAndPath(ImmersiveFabrication.MODID, id)); }
     }
 }

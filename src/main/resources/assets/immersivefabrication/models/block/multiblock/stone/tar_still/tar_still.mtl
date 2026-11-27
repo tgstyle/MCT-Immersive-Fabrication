@@ -1,0 +1,6 @@
+# Made in Blockbench 5.2.2
+newmtl m_c3fbc141-3cd5-91db-d854-e6b91b35fbfa
+map_Kd immersivefabrication:multiblock/stone/tar_still
+newmtl m_4c4df8bd-963a-9a90-49e0-340f265dd759
+map_Kd immersivefabrication:multiblock/stone/fluid_pipe_iron
+newmtl none

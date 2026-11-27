@@ -2,12 +2,7 @@ package mctmods.immersivefabrication.common.multiblocks.stone.cokeoven;
 
 import mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.logic.CokeOvenLogic;
 
-import com.immersiveconvergence.api.multiblock.util.CapabilityReference;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.IFluidTank;
-import net.minecraftforge.fluids.capability.IFluidHandler;
-import net.minecraftforge.fluids.capability.IFluidHandler.FluidAction;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemHandlerHelper;
 
@@ -20,17 +15,5 @@ public final class CokeOvenOutput {
         if (handler == null || !ItemHandlerHelper.insertItemStacked(handler, ItemHandlerHelper.copyStackWithSize(state.getChamber(), 1), false).isEmpty()) { return false; }
         state.setChamber(ItemStack.EMPTY);
         return true;
-    }
-
-    public static void pushFluid(CapabilityReference<IFluidHandler> target, IFluidTank tank) {
-        if (tank.getFluidAmount() <= 0) { return; }
-        IFluidHandler handler = target.getNullable();
-        if (handler == null) { return; }
-        FluidStack offer = tank.drain(tank.getFluidAmount(), FluidAction.SIMULATE);
-        if (offer.isEmpty()) { return; }
-        int accepted = handler.fill(offer, FluidAction.SIMULATE);
-        if (accepted <= 0) { return; }
-        FluidStack taken = tank.drain(accepted, FluidAction.EXECUTE);
-        if (!taken.isEmpty()) { handler.fill(taken, FluidAction.EXECUTE); }
     }
 }

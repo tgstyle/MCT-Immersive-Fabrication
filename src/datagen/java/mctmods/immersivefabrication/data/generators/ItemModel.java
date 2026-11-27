@@ -41,8 +41,8 @@ public class ItemModel extends ItemModelProvider {
 
     private ResourceLocation forgeLoc() { return ResourceLocation.fromNamespaceAndPath("forge", "item/bucket"); }
 
-    private void cokeOven() {
-        ItemModelBuilder.TransformsBuilder transforms = withExistingParent("coke_oven", modLoc("block/coke_oven")).transforms();
+    private void multiblockItem(String name) {
+        ItemModelBuilder.TransformsBuilder transforms = withExistingParent(name, modLoc("block/" + name)).transforms();
         transforms.transform(ItemDisplayContext.GUI).rotation(30, 225, 0).scale(0.1591F);
         transforms.transform(ItemDisplayContext.GROUND).scale(0.0625F);
         transforms.transform(ItemDisplayContext.FIXED).scale(0.0625F);
@@ -61,7 +61,8 @@ public class ItemModel extends ItemModelProvider {
         for (String flat : FLAT) { generated(flat, flat); }
         for (String bucket : BUCKETS) { generated(bucket + "_bucket", "fluid_containers_bucket_" + bucket); }
         withExistingParent("raw_coke_oven_gas_bucket", forgeLoc()).customLoader(DynamicFluidContainerModelBuilder::begin).fluid(IFabFluids.RAW_COKE_OVEN_GAS.getStill()).flipGas(true);
-        cokeOven();
+        multiblockItem("coke_oven");
+        multiblockItem("tar_still");
         for (String tool : HANDHELD) { withExistingParent(tool, mcLoc("item/handheld")).texture("layer0", tex(tool)); }
         Set<String> blocks = new LinkedHashSet<>(IFabBlocks.ENTRIES.keySet());
         blocks.addAll(IFabBlocks.WIRES.keySet());

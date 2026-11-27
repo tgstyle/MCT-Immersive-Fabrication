@@ -6,6 +6,7 @@ import com.immersiveconvergence.api.fluid.FluidEntry;
 
 import mctmods.immersivefabrication.ImmersiveFabrication;
 import mctmods.immersivefabrication.client.gui.CokeOvenScreen;
+import mctmods.immersivefabrication.client.gui.TarStillScreen;
 import mctmods.immersivefabrication.client.models.CokeOvenModels;
 import mctmods.immersivefabrication.client.models.FluidPipeGeometryLoader;
 import mctmods.immersivefabrication.client.models.FluidPipeTint;
@@ -43,6 +44,7 @@ public final class IFabClientSetup {
         event.enqueueWork(() -> {
             FluidEntry.registerRenderLayers(IFabFluids.ENTRIES);
             MenuScreens.register(IFabMenuTypes.COKE_OVEN.getType(), CokeOvenScreen::new);
+            MenuScreens.register(IFabMenuTypes.TAR_STILL.getType(), TarStillScreen::new);
         });
     }
 
