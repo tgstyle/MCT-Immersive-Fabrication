@@ -1,5 +1,6 @@
 package mctmods.immersivefabrication;
 
+import mctmods.immersivefabrication.client.util.ItGuiPackInstaller;
 import mctmods.immersivefabrication.core.IFabCommonConfig;
 import mctmods.immersivefabrication.core.proxy.CommonProxy;
 import mctmods.immersivefabrication.core.proxy.IFabGuiHandler;
@@ -12,9 +13,12 @@ import mctmods.immersivefabrication.core.registration.IFabWireTypes;
 import mctmods.immersivefabrication.core.registration.IFabWorldGen;
 
 import net.minecraftforge.fluids.FluidRegistry;
+import net.minecraftforge.fml.common.FMLCommonHandler;
+import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.Mod.EventHandler;
 import net.minecraftforge.fml.common.SidedProxy;
+import net.minecraftforge.fml.common.event.FMLConstructionEvent;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPostInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
@@ -35,6 +39,10 @@ public class ImmersiveFabrication {
     public static CommonProxy proxy;
 
     static { FluidRegistry.enableUniversalBucket(); }
+
+    @EventHandler public void construct(FMLConstructionEvent event) {
+        if (FMLCommonHandler.instance().getSide().isClient() && Loader.isModLoaded("immersivetech")) { ItGuiPackInstaller.install(); }
+    }
 
     @EventHandler public void preInit(FMLPreInitializationEvent event) {
         IFabFluids.register();
