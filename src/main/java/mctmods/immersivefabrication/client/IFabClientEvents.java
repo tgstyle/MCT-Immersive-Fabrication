@@ -10,6 +10,7 @@ import mctmods.immersivefabrication.client.models.IndustrialPumpGeometryLoader;
 import mctmods.immersivefabrication.client.models.IndustrialPumpModels;
 import mctmods.immersivefabrication.client.renderer.CokeOvenRenderer;
 import mctmods.immersivefabrication.client.renderer.IndustrialPumpRenderer;
+import mctmods.immersivefabrication.client.util.ItGuiPackInstaller;
 import mctmods.immersivefabrication.common.blocks.metal.structure.StructureType;
 import mctmods.immersivefabrication.core.IFabCommonConfig;
 import mctmods.immersivefabrication.core.registration.IFabBlockEntities;
@@ -29,6 +30,7 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.event.AddPackFindersEvent;
 
 import java.util.List;
 
@@ -43,6 +45,8 @@ public final class IFabClientEvents {
         event.register(IFabMenuTypes.COKE_OVEN.getType(), CokeOvenScreen::new);
         event.register(IFabMenuTypes.TAR_STILL.getType(), TarStillScreen::new);
     }
+
+    @SubscribeEvent public static void onAddPackFinders(AddPackFindersEvent event) { ItGuiPackInstaller.install(event); }
 
     @SubscribeEvent public static void onRegisterAdditional(ModelEvent.RegisterAdditional event) {
         if (IFabCommonConfig.wires()) {
