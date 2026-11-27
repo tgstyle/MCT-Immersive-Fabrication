@@ -14,6 +14,7 @@ import mctmods.immersivefabrication.client.models.IndustrialPumpGeometryLoader;
 import mctmods.immersivefabrication.client.models.IndustrialPumpModels;
 import mctmods.immersivefabrication.client.renderer.CokeOvenRenderer;
 import mctmods.immersivefabrication.client.renderer.IndustrialPumpRenderer;
+import mctmods.immersivefabrication.client.util.ItGuiPackInstaller;
 import mctmods.immersivefabrication.core.IFabCommonConfig;
 import mctmods.immersivefabrication.core.registration.IFabBlockEntities;
 import mctmods.immersivefabrication.core.registration.IFabBlocks;
@@ -30,6 +31,7 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.ModelEvent;
 import net.minecraftforge.client.event.RegisterColorHandlersEvent;
+import net.minecraftforge.event.AddPackFindersEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
@@ -47,6 +49,8 @@ public final class IFabClientSetup {
             MenuScreens.register(IFabMenuTypes.TAR_STILL.getType(), TarStillScreen::new);
         });
     }
+
+    @SubscribeEvent public static void onAddPackFinders(AddPackFindersEvent event) { ItGuiPackInstaller.install(event); }
 
     @SubscribeEvent public static void onRegisterAdditional(ModelEvent.RegisterAdditional event) {
         if (IFabCommonConfig.wires()) { SplitModelHandler.register(IFabBlocks.TRANSFORMER_HV.get(), TRANSFORMER_HV_PARTS, Direction.SOUTH); }
