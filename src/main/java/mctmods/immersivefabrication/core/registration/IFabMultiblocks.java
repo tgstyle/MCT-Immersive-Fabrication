@@ -3,6 +3,8 @@ package mctmods.immersivefabrication.core.registration;
 import mctmods.immersivefabrication.ImmersiveFabrication;
 import mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.CokeOvenMultiblock;
 import mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.logic.CokeOvenLogic;
+import mctmods.immersivefabrication.common.multiblocks.stone.tarstill.TarStillMultiblock;
+import mctmods.immersivefabrication.common.multiblocks.stone.tarstill.logic.TarStillLogic;
 import mctmods.immersivefabrication.common.util.IFabBlockProps;
 
 import com.immersiveconvergence.api.block.ModBlockItem;
@@ -19,6 +21,13 @@ public final class IFabMultiblocks {
             .customBEs(IFabBlockEntities.REGISTER)
             .structure(() -> CokeOvenMultiblock.INSTANCE)
             .build();
+    public static final ResourceLocation TAR_STILL_ID = ResourceLocation.fromNamespaceAndPath(ImmersiveFabrication.MODID, "tar_still");
+    public static final MultiblockRegistration<TarStillLogic.State> TAR_STILL = new MultiblockBuilder<>(new TarStillLogic(), TAR_STILL_ID)
+            .notMirrored()
+            .customBlock(IFabBlocks.REGISTER, IFabItems.REGISTER, r -> new MultiblockPartBlockNonMirror<>(IFabBlockProps.stone(2.0F, 10.0F).noOcclusion(), r), ModBlockItem::new)
+            .customBEs(IFabBlockEntities.REGISTER)
+            .structure(() -> TarStillMultiblock.INSTANCE)
+            .build();
 
     private static boolean registered;
 
@@ -30,5 +39,6 @@ public final class IFabMultiblocks {
         if (registered) { return; }
         registered = true;
         MultiblockRegistry.register(CokeOvenMultiblock.INSTANCE);
+        MultiblockRegistry.register(TarStillMultiblock.INSTANCE);
     }
 }

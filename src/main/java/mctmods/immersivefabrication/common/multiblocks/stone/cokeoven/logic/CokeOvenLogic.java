@@ -2,6 +2,7 @@ package mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.logic;
 
 import mctmods.immersivefabrication.common.multiblocks.IFabShapes;
 import mctmods.immersivefabrication.common.multiblocks.MultiblockGui;
+import mctmods.immersivefabrication.common.multiblocks.stone.StoneMultiblocks;
 import mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.CokeOvenCooking;
 import mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.CokeOvenDoor;
 import mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.CokeOvenFluids;
@@ -30,11 +31,11 @@ import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup.Provider;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
@@ -83,13 +84,13 @@ public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, ISe
         boolean wasPaused = state.cooking.paused();
         boolean wanted = CokeOvenStacks.isCoalBlock(state.getChamber()) && !state.doorOpen;
         int[] burnTimes = new int[2];
-        for (int i = 0; i < 2; i++) { burnTimes[i] = CokeOvenStacks.burnTime(state.inventory.get(i + 1)); }
+        for (int i = 0; i < 2; i++) { burnTimes[i] = StoneMultiblocks.burnTime(state.inventory.get(i + 1)); }
         Fluid flueFluid = CokeOvenFluids.flueGas();
         CokeOvenCooking.Result result = state.cooking.tick(wanted, burnTimes, state.rcog.getFluidAmount(), state.flue.getFluidAmount(), flueFluid != Fluids.EMPTY);
         boolean changed = result.finished;
         for (int i = 0; i < 2; i++) {
             if (result.consume[i]) {
-                state.consumeFuel(i);
+                StoneMultiblocks.consumeOne(state.inventory, i + 1);
                 changed = true;
             }
         }
@@ -98,8 +99,8 @@ public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, ISe
         if (result.finished) { state.setChamber(CokeOvenStacks.cokeBlock()); }
         boolean pushed = level.getGameTime() % 8 == 0 && CokeOvenOutput.pushCoke(mbLevel, state, ITEM_OUTPUT0_POI);
         changed |= pushed;
-        CokeOvenOutput.pushFluid(level, mbLevel.toAbsolute(FLUID_OUTPUT0_POI.posInMultiblock()), state.rcog);
-        CokeOvenOutput.pushFluid(level, mbLevel.toAbsolute(FLUID_OUTPUT1_POI.posInMultiblock()), state.flue);
+        StoneMultiblocks.pushFluid(level, mbLevel.toAbsolute(FLUID_OUTPUT0_POI.posInMultiblock()), Direction.UP, state.rcog);
+        StoneMultiblocks.pushFluid(level, mbLevel.toAbsolute(FLUID_OUTPUT1_POI.posInMultiblock()), Direction.UP, state.flue);
         if (state.fire > 0) {
             state.fire--;
             changed = true;
@@ -122,7 +123,7 @@ public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, ISe
         return GUI.open(ctx, posInMultiblock, player, hand, isClient);
     }
 
-    @Override public void dropExtraItems(State state, Consumer<ItemStack> drop) { state.dropContents(drop); }
+    @Override public void dropExtraItems(State state, Consumer<ItemStack> drop) { StoneMultiblocks.dropAll(state.inventory, drop); }
 
     private static void loadPois(List<PoIJSONSchema> pois) {
         MASTER_POI = MultiblockPOIHelper.getPosList(pois, "master").getFirst();
@@ -195,20 +196,6 @@ public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, ISe
 
         public void markChanged() { onChanged.run(); }
 
-        private void consumeFuel(int slot) {
-            ItemStack stack = inventory.get(slot + 1);
-            ItemStack container = stack.hasCraftingRemainingItem() ? stack.getCraftingRemainingItem() : ItemStack.EMPTY;
-            stack.shrink(1);
-            if (stack.isEmpty()) { inventory.set(slot + 1, container); }
-        }
-
-        private void dropContents(Consumer<ItemStack> drop) {
-            for (ItemStack stack : inventory) {
-                if (!stack.isEmpty()) { drop.accept(stack.copy()); }
-            }
-            inventory.clear();
-        }
-
         @Override public void writeSaveNBT(CompoundTag nbt, Provider provider) { write(nbt, provider); }
 
         @Override public void readSaveNBT(CompoundTag nbt, Provider provider) { read(nbt, provider); }
@@ -218,7 +205,7 @@ public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, ISe
         @Override public void readSyncNBT(CompoundTag nbt, Provider provider) { read(nbt, provider); }
 
         private void write(CompoundTag nbt, Provider provider) {
-            nbt.put("inventory", writeInventory(provider));
+            nbt.put("inventory", StoneMultiblocks.writeInventory(inventory, provider));
             cooking.writeNBT(nbt);
             nbt.putInt("fuelNext", fuelNext);
             nbt.putBoolean("doorOpen", doorOpen);
@@ -229,7 +216,7 @@ public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, ISe
         }
 
         private void read(CompoundTag nbt, Provider provider) {
-            readInventory(nbt.getList("inventory", Tag.TAG_COMPOUND), provider);
+            StoneMultiblocks.readInventory(nbt.getList("inventory", Tag.TAG_COMPOUND), inventory, provider);
             cooking.readNBT(nbt);
             fuelNext = nbt.getInt("fuelNext");
             doorOpen = nbt.getBoolean("doorOpen");
@@ -237,27 +224,6 @@ public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, ISe
             fire = nbt.getInt("fire");
             FluidTanks.read(rcog, provider, nbt.getCompound("tank0"));
             FluidTanks.read(flue, provider, nbt.getCompound("tank1"));
-        }
-
-        private ListTag writeInventory(Provider provider) {
-            ListTag list = new ListTag();
-            for (int i = 0; i < inventory.size(); i++) {
-                ItemStack stack = inventory.get(i);
-                if (stack.isEmpty()) { continue; }
-                CompoundTag itemTag = new CompoundTag();
-                itemTag.putByte("Slot", (byte) i);
-                list.add(stack.save(provider, itemTag));
-            }
-            return list;
-        }
-
-        private void readInventory(ListTag list, Provider provider) {
-            inventory.clear();
-            for (int i = 0; i < list.size(); i++) {
-                CompoundTag itemTag = list.getCompound(i);
-                int slot = itemTag.getByte("Slot") & 255;
-                if (slot < inventory.size()) { inventory.set(slot, ItemStack.parseOptional(provider, itemTag)); }
-            }
         }
     }
 }

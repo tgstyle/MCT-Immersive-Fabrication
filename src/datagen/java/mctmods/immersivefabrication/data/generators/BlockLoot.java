@@ -93,6 +93,7 @@ public class BlockLoot extends BlockLootSubProvider {
         IFabBlocks.ALL.forEach((id, block) -> entry(id, block.get()));
         table(IFabBlocks.FLAX.get(), flax(IFabBlocks.FLAX.get()));
         table(IFabMultiblocks.COKE_OVEN.block().get(), LootTable.lootTable());
+        table(IFabMultiblocks.TAR_STILL.block().get(), LootTable.lootTable());
     }
 
     @Override @Nonnull protected Iterable<Block> getKnownBlocks() { return known; }

@@ -48,8 +48,8 @@ public class ItemModel extends ItemModelProvider {
 
     private void blockItem(String id) { withExistingParent(id, modLoc("block/" + BLOCK_PARENTS.getOrDefault(id, id))); }
 
-    private void cokeOven() {
-        ItemModelBuilder.TransformsBuilder transforms = withExistingParent("coke_oven", modLoc("block/coke_oven")).transforms();
+    private void multiblock(String name) {
+        ItemModelBuilder.TransformsBuilder transforms = withExistingParent(name, modLoc("block/" + name)).transforms();
         transforms.transform(ItemDisplayContext.GUI).rotation(30, 225, 0).scale(0.1591F);
         transforms.transform(ItemDisplayContext.GROUND).scale(0.0625F);
         transforms.transform(ItemDisplayContext.FIXED).scale(0.0625F);
@@ -67,7 +67,8 @@ public class ItemModel extends ItemModelProvider {
         for (String spool : SPOOLS) { generated("spool_" + spool, "spools/" + spool); }
         for (String flat : FLAT) { generated(flat, flat); }
         for (String bucket : BUCKETS) { generated(bucket + "_bucket", "fluid_containers_bucket_" + bucket); }
-        cokeOven();
+        multiblock("coke_oven");
+        multiblock("tar_still");
         generated("steel_ladder", modLoc("block/metal/steel_ladder"));
         getBuilder("raw_coke_oven_gas_bucket").parent(new ModelFile.UncheckedModelFile("neoforge:item/bucket")).customLoader(DynamicFluidContainerModelBuilder::begin).fluid(IFabFluids.RAW_COKE_OVEN_GAS.getStill()).flipGas(true);
         for (String tool : TOOLS) { withExistingParent(tool, mcLoc("item/handheld")).texture("layer0", tex(tool)); }

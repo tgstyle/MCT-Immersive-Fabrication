@@ -31,8 +31,4 @@ public final class CokeOvenStacks {
     public static boolean isCoalBlock(ItemStack stack) { return stack.is(Tags.Items.STORAGE_BLOCKS_COAL); }
 
     public static boolean isCokeBlock(ItemStack stack) { return stack.is(COKE_BLOCKS); }
-
-    public static int burnTime(ItemStack stack) { return stack.getBurnTime(null); }
-
-    public static boolean isFuel(ItemStack stack) { return !stack.isEmpty() && burnTime(stack) > 0; }
 }

@@ -90,6 +90,7 @@
     "immersivefabrication:industrial_pump",
     "immersivefabrication:steel_ladder",
     "immersivefabrication:coke_oven",
+    "immersivefabrication:tar_still",
     {
       "id": "immersivefabrication:terminal_lv",
       "required": false

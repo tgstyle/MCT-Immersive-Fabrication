@@ -2,6 +2,7 @@ package mctmods.immersivefabrication.client;
 
 import mctmods.immersivefabrication.ImmersiveFabrication;
 import mctmods.immersivefabrication.client.gui.CokeOvenScreen;
+import mctmods.immersivefabrication.client.gui.TarStillScreen;
 import mctmods.immersivefabrication.client.models.CokeOvenModels;
 import mctmods.immersivefabrication.client.models.FluidPipeGeometryLoader;
 import mctmods.immersivefabrication.client.models.FluidPipeTint;
@@ -38,7 +39,10 @@ public final class IFabClientEvents {
 
     private IFabClientEvents() {}
 
-    @SubscribeEvent public static void onRegisterMenuScreens(RegisterMenuScreensEvent event) { event.register(IFabMenuTypes.COKE_OVEN.getType(), CokeOvenScreen::new); }
+    @SubscribeEvent public static void onRegisterMenuScreens(RegisterMenuScreensEvent event) {
+        event.register(IFabMenuTypes.COKE_OVEN.getType(), CokeOvenScreen::new);
+        event.register(IFabMenuTypes.TAR_STILL.getType(), TarStillScreen::new);
+    }
 
     @SubscribeEvent public static void onRegisterAdditional(ModelEvent.RegisterAdditional event) {
         if (IFabCommonConfig.wires()) {

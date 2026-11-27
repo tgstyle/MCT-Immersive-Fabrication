@@ -1,6 +1,7 @@
 package mctmods.immersivefabrication.data.generators;
 
 import com.immersiveconvergence.api.fluid.FluidEntry;
+import com.immersiveconvergence.api.multiblock.blocks.MultiblockRegistration;
 import com.immersiveconvergence.api.wires.fittings.ICPlatedFittingBlock;
 
 import mctmods.immersivefabrication.ImmersiveFabrication;
@@ -209,10 +210,10 @@ public class ModBlockState extends BlockStateProvider {
         transformers();
     }
 
-    private void cokeOven() {
-        ModelFile body = existing("coke_oven");
-        ModelFile empty = models().getBuilder("coke_oven_empty").texture("particle", modLoc("multiblock/stone/coke_oven"));
-        Block block = IFabMultiblocks.COKE_OVEN.block().get();
+    private void multiblock(MultiblockRegistration<?> registration, String name) {
+        ModelFile body = existing(name);
+        ModelFile empty = models().getBuilder(name + "_empty").texture("particle", modLoc("multiblock/stone/" + name));
+        Block block = registration.block().get();
         BooleanProperty slave = (BooleanProperty) Objects.requireNonNull(block.getStateDefinition().getProperty("multiblockslave"));
         DirectionProperty facing = (DirectionProperty) Objects.requireNonNull(block.getStateDefinition().getProperty("facing"));
         getVariantBuilder(block).forAllStates(state -> {
@@ -233,7 +234,8 @@ public class ModBlockState extends BlockStateProvider {
         wood();
         wires();
         flax();
-        cokeOven();
+        multiblock(IFabMultiblocks.COKE_OVEN, "coke_oven");
+        multiblock(IFabMultiblocks.TAR_STILL, "tar_still");
         fluids();
     }
 }
