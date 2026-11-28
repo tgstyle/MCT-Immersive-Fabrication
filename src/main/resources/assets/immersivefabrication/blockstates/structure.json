@@ -5,7 +5,6 @@
 		"inventory,type=fluid_pipe": [{"model": "immersivefabrication:metal_device/fluid_pipe.obj", "custom": {"flip-v": true}}],
 		"inventory,type=fluid_placer": [{"textures": {"all": "immersivefabrication:blocks/metal/fluid_placer_side_none"}}],
 		"inventory,type=heating_element": [{"model": "immersivefabrication:heating_element"}],
-		"inventory,type=metal_barrel": [{"textures": {"end": "immersivefabrication:blocks/metal/barrel_iron_none", "side": "immersivefabrication:blocks/metal/barrel_iron_side"}, "model": "cube_column"}],
 		"inventory,type=industrial_pump": [{
 			"model": "immersivefabrication:metal_device/industrial_pump.obj",
 			"custom": {"flip-v": true},
@@ -32,7 +31,6 @@
 			"fluid_pipe": {"model": "immersivefabrication:metal_device/fluid_pipe.obj", "custom": {"flip-v": true}},
 			"fluid_placer": {"textures": {"all": "immersivefabrication:blocks/metal/fluid_placer_side_none"}},
 			"heating_element": {"model": "immersivefabrication:heating_element"},
-			"metal_barrel": {"textures": {"end": "immersivefabrication:blocks/metal/barrel_iron_none", "side": "immersivefabrication:blocks/metal/barrel_iron_side"}, "model": "cube_column"},
 			"industrial_pump": {"model": "immersivefabrication:metal_device/industrial_pump_top.obj", "custom": {"flip-v": true}},
 			"industrial_pump_top": {"model": "immersivefabrication:metal_device/industrial_pump_top.obj", "custom": {"flip-v": true}}
 		},

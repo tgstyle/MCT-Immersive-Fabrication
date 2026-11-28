@@ -5,6 +5,7 @@ import mctmods.immersivefabrication.core.IFabCommonConfig;
 import mctmods.immersivefabrication.core.proxy.CommonProxy;
 import mctmods.immersivefabrication.core.proxy.IFabGuiHandler;
 import mctmods.immersivefabrication.core.registration.IFabBlocks;
+import mctmods.immersivefabrication.core.registration.IFabDataFixes;
 import mctmods.immersivefabrication.core.registration.IFabFluids;
 import mctmods.immersivefabrication.core.registration.IFabItems;
 import mctmods.immersivefabrication.core.registration.IFabMultiblocks;
@@ -47,6 +48,7 @@ public class ImmersiveFabrication {
     @EventHandler public void preInit(FMLPreInitializationEvent event) {
         IFabFluids.register();
         IFabBlocks.register();
+        IFabDataFixes.register();
         if (IFabCommonConfig.wires()) { IFabWireTypes.register(); }
         IFabItems.register();
         IFabWorldGen.register();
