@@ -164,7 +164,6 @@ public class ModBlockState extends BlockStateProvider {
             if (name.equals("coil_acsr")) { column(name, "metal/coil_acsr_side", "metal/coil_acsr_top"); } else { cube(name, "metal/" + name); }
         }
         cube("fluid_placer", "metal/fluid_placer_side_none");
-        column("metal_barrel", "metal/barrel_iron_side", "metal/barrel_iron_none");
         simpleBlock(block("fluid_pipe"), existing("fluid_pipe"));
         heatingElement();
         industrialPump();

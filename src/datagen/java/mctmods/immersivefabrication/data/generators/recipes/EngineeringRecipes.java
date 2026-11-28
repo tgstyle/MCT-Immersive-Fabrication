@@ -20,7 +20,6 @@ public final class EngineeringRecipes extends RecipeBase {
         shaped(FOLDER, "heating_element", "heating_element", 1, "ICI/CBC/IRI", 'I', tag("ingots/iron"), 'R', tag("dusts/redstone"), 'C', tag("ingots/copper"), 'B', tag("wires/copper"));
         shaped(FOLDER, "heavy_fabrication", "heavy_fabrication", 2, "IGI/PEP/IGI", 'I', tag("ingots/steel"), 'E', tag("ingots/aluminum"), 'G', in("assembly_steel"), 'P', vanilla(Items.PISTON));
         shaped(FOLDER, "light_fabrication", "light_fabrication", 2, "IGI/CCC/IGI", 'I', tag("ingots/iron"), 'C', tag("ingots/copper"), 'G', in("assembly_iron"));
-        shaped(FOLDER, "metal_barrel", "metal_barrel", 1, "SSS/B B/BBB", 'B', tag("sheetmetals/iron"), 'S', in("iron_cladding_slab"));
         shaped(FOLDER, "radiator", "radiator", 2, "ICI/CBC/ICI", 'I', tag("ingots/steel"), 'C', tag("ingots/copper"), 'B', vanilla(Items.WATER_BUCKET));
         shaped(FOLDER, "redstone_fabrication", "redstone_fabrication", 2, "IRI/RCR/IRI", 'I', tag("ingots/iron"), 'C', tag("ingots/copper"), 'R', tag("dusts/redstone"));
         decorated(recipe -> new BareResultFinishedRecipe(recipe, null, true), () -> mixIn(DYE_GROUP, FOLDER, "fluid_pipe_undye", "fluid_pipe", 1, in("fluid_pipe")));
