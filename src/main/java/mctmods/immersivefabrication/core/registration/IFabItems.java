@@ -35,8 +35,9 @@ public class IFabItems {
 
     public static final DeferredItem<Item> SEED_FLAX = REGISTER.register("seed_flax", () -> new FlaxSeedItem(IFabBlocks.FLAX.get()));
 
+    public static final DeferredItem<Item> SCREWDRIVER = REGISTER.register("screwdriver", () -> new ScrewdriverItem(new Item.Properties().stacksTo(1)));
+
     static {
-        REGISTER.register("screwdriver", () -> new ScrewdriverItem(new Item.Properties().stacksTo(1)));
         for (String id : MATERIAL_IDS) { REGISTER.registerSimpleItem(id); }
         for (OreType type : OreType.values()) { RAW_ITEMS.put(type, REGISTER.registerSimpleItem(type.rawId())); }
         for (String form : IFabMetals.FORMS) {
