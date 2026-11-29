@@ -65,6 +65,8 @@ public final class MaterialRecipes extends RecipeBase {
 
     private void smelting() {
         for (String metal : SMELTED) { smelt(metal + "_dust", metal + "_dust", VANILLA_INGOTS.containsKey(metal) ? VANILLA_INGOTS.get(metal) : item(metal + "_ingot"), 0.5F); }
-        for (String metal : IFabBlockNames.ORE_METALS) { smelt(metal + "_ore", metal + "_ore", item(metal + "_ingot"), 1.0F); }
+        for (String metal : IFabBlockNames.ORE_METALS) {
+            for (String source : new String[]{metal + "_ore", "deepslate_" + metal + "_ore", "raw_" + metal}) { smelt(source, source, item(metal + "_ingot"), 1.0F); }
+        }
     }
 }
