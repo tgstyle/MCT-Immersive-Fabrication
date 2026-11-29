@@ -12,7 +12,7 @@ public class IFabManualGeneral {
         ICManual.addEntry("ifabIntro", IFabManual.CAT_IFAB, ICManual.text("ifabIntro0"));
         ICManual.addEntry("ifabHammer", IFabManual.CAT_IFAB, ICManual.crafting("ifabHammer0", new ItemStack(IFabItems.hammer)), ICManual.text("ifabHammer1"));
         ICManual.addEntry("ifabCutters", IFabManual.CAT_IFAB, ICManual.crafting("ifabCutters0", new ItemStack(IFabItems.cutters)), ICManual.text("ifabCutters1"));
-        ICManual.addEntry("ifabScrewdriver", IFabManual.CAT_IFAB, ICManual.text("ifabScrewdriver0"));
+        ICManual.addEntry("ifabScrewdriver", IFabManual.CAT_IFAB, ICManual.crafting("ifabScrewdriver0", new ItemStack(IFabItems.screwdriver)), ICManual.text("ifabScrewdriver1"));
         ICManual.addEntry("ifabOres", IFabManual.CAT_IFAB, ICManual.text("ifabOres0"));
         ICManual.addEntry("ifabMaterials", IFabManual.CAT_IFAB, ICManual.text("ifabMaterials0"), ICManual.text("ifabMaterials1"));
         ICManual.addEntry("ifabFlax", IFabManual.CAT_IFAB, ICManual.text("ifabFlax0"), ICManual.text("ifabFlax1"));
