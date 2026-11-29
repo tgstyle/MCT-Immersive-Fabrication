@@ -29,6 +29,7 @@ import java.util.stream.Stream;
 public class ModItemTags extends ItemTagsProvider {
     private static final String[] WIRES = {"aluminum", "copper", "acsr"};
     private static final String[] FENCE_METALS = {"aluminum", "steel"};
+    private static final String[] TREATED = {"treated_wood", "treated_wood_slab"};
     private static final Map<String, String> ALIASES = Map.of("hop_graphite", "graphite", "saltpeter", "niter");
 
     private final Map<String, Item> registered = IFabItems.REGISTER.getEntries().stream().collect(Collectors.toMap(holder -> holder.getId().getPath(), DeferredHolder::get));
@@ -90,6 +91,7 @@ public class ModItemTags extends ItemTagsProvider {
         copyGroup("sheetmetals", TagNames.CLADDING_METALS);
         String[] storage = join(TagNames.STORAGE_METALS, Arrays.stream(TagNames.ORE_METALS).map(metal -> "raw_" + metal).toArray(String[]::new));
         copyGroup("storage_blocks", join(storage, "coal_coke"));
+        for (String name : TREATED) { copy(TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("immersiveengineering", name)), key("immersiveengineering", name)); }
     }
 
     private void copyGroup(String path, String[] children) {
@@ -117,7 +119,6 @@ public class ModItemTags extends ItemTagsProvider {
 
     private void addMinecraft() {
         copy(BlockTags.FENCES, ItemTags.FENCES);
-        copy(BlockTags.LOGS, ItemTags.LOGS);
         copy(BlockTags.SLABS, ItemTags.SLABS);
         copy(BlockTags.STAIRS, ItemTags.STAIRS);
         copy(BlockTags.WOODEN_FENCES, ItemTags.WOODEN_FENCES);
