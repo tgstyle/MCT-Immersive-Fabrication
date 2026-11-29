@@ -3,7 +3,6 @@ package mctmods.immersivefabrication.data.generators;
 import mctmods.immersivefabrication.ImmersiveFabrication;
 import mctmods.immersivefabrication.common.util.IFabBlockNames;
 import mctmods.immersivefabrication.common.util.IFabItemNames;
-import mctmods.immersivefabrication.core.registration.IFabBlocks;
 import mctmods.immersivefabrication.core.registration.IFabItems;
 
 import net.minecraft.core.HolderLookup.Provider;
@@ -89,6 +88,7 @@ public class ModItemTags extends ItemTagsProvider {
         copyGroup("sheetmetals", IFabBlockNames.CLADDING_METALS);
         String[] storage = join(IFabBlockNames.STORAGE_METALS, Arrays.stream(IFabBlockNames.ORE_METALS).map(metal -> "raw_" + metal).toArray(String[]::new));
         copyGroup("storage_blocks", join(storage, "coal_coke"));
+        for (String name : TREATED) { copy(blockKey(name), key("forge", name)); }
     }
 
     private void copyGroup(String path, String[] children) {
@@ -103,12 +103,6 @@ public class ModItemTags extends ItemTagsProvider {
         for (String wire : WIRES) {
             tag(key("forge", "wires/" + wire)).add(ResourceKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(ImmersiveFabrication.MODID, wire + "_wire")));
             tag(key("forge", "wires")).addTag(key("forge", "wires/" + wire));
-        }
-        IntrinsicTagAppender<Item> wood = tag(key("forge", TREATED[0]));
-        IntrinsicTagAppender<Item> slabs = tag(key("forge", TREATED[1]));
-        for (String style : IFabBlockNames.TREATED_WOOD) {
-            wood.add(Objects.requireNonNull(IFabBlocks.ENTRIES.get("treated_wood_" + style), style).get().asItem());
-            slabs.add(Objects.requireNonNull(IFabBlocks.ENTRIES.get("treated_wood_" + style + "_slab"), style).get().asItem());
         }
     }
 

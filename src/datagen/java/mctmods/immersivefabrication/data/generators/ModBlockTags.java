@@ -80,12 +80,12 @@ public class ModBlockTags extends BlockTagsProvider {
         parent("sheetmetals", IFabBlockNames.CLADDING_METALS, metal -> new String[]{metal + "_cladding"});
         String[] storage = join(IFabBlockNames.STORAGE_METALS, map(IFabBlockNames.ORE_METALS, metal -> "raw_" + metal), new String[]{"coal_coke"});
         parent("storage_blocks", storage, name -> new String[]{name + "_block"});
+        blocks(key("forge", "treated_wood"), treatedWood());
+        blocks(key("forge", "treated_wood_slab"), suffixed(treatedWood(), "_slab"));
     }
 
     private void addImmersiveEngineering() {
         for (String metal : IFabBlockNames.FRAME_METALS) { blocks(key("immersiveengineering", "scaffoldings/" + metal), scaffoldings(metal)); }
-        blocks(key("immersiveengineering", "treated_wood"), treatedWood());
-        blocks(key("immersiveengineering", "treated_wood_slab"), suffixed(treatedWood(), "_slab"));
     }
 
     private void addMinecraft() {
