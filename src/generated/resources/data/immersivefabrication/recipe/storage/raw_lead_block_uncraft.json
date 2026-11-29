@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "immersivefabrication:raw_lead_block"
+    }
+  ],
+  "result": {
+    "count": 9,
+    "id": "immersivefabrication:raw_lead"
+  }
+}

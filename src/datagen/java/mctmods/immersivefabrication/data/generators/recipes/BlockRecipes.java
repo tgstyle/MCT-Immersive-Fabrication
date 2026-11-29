@@ -84,6 +84,7 @@ public final class BlockRecipes extends RecipeBase {
     private void wood() {
         String horizontal = "treated_wood_" + STYLES[0];
         shaped("wood", "treated_wood", horizontal, 8, "WWW/WCW/WWW", 'W', Ingredient.of(ItemTags.PLANKS), 'C', in("creosote_bucket"));
+        shaped("wood", "treated_log", "treated_log", 8, "LLL/LBL/LLL", 'L', Ingredient.of(ItemTags.LOGS), 'B', in("creosote_bucket"));
         shaped("wood", "treated_wood_fence", "treated_wood_fence", 3, "WSW/WSW", 'W', Ingredient.of(item(horizontal), item("treated_wood_" + STYLES[1]), item("treated_wood_" + STYLES[2])), 'S', tag("rods/treated_wood"));
         for (int style = 0; style < STYLES.length; style++) { family("wood", "treated_wood", STYLES[style], style, "treated_wood_" + STYLES[style], "treated_wood_" + STYLES[(style + 1) % STYLES.length], 'W'); }
     }
@@ -96,5 +97,10 @@ public final class BlockRecipes extends RecipeBase {
             shapeless("storage", metal + "_nuggets", tag("ingots/" + metal), metal + "_nugget", 9);
         }
         shapeless("storage", "copper_nuggets", tag("ingots/copper"), "copper_nugget", 9);
+        for (String metal : TagNames.ORE_METALS) {
+            String block = "raw_" + metal + "_block";
+            shaped("storage", block, block, 1, "RRR/RRR/RRR", 'R', in("raw_" + metal));
+            shapeless("storage", block + "_uncraft", in(block), "raw_" + metal, 9);
+        }
     }
 }
