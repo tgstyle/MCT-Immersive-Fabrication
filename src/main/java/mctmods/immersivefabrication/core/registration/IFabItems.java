@@ -31,11 +31,11 @@ public class IFabItems {
 
     public static final List<String> MATERIAL_IDS = List.of("graphite_ingot", "graphite_dust", "coke_dust", "niter_dust", "sulfur_dust", "flax_fiber", "linen", "coal_coke", "slag", "assembly_iron", "assembly_steel", "vacuum_tube", "circuit_board");
     public static final DeferredItem<Item> HAMMER = REGISTER.register("hammer", () -> new HammerItem(new Item.Properties().durability(HammerItem.DURABILITY)));
+    public static final DeferredItem<Item> CUTTERS = REGISTER.register("cutters", () -> new CuttersItem(new Item.Properties().durability(CuttersItem.DURABILITY)));
 
     public static final DeferredItem<Item> SEED_FLAX = REGISTER.register("seed_flax", () -> new FlaxSeedItem(IFabBlocks.FLAX.get()));
 
     static {
-        REGISTER.register("cutters", () -> new CuttersItem(new Item.Properties().durability(CuttersItem.DURABILITY)));
         REGISTER.register("screwdriver", () -> new ScrewdriverItem(new Item.Properties().stacksTo(1)));
         for (String id : MATERIAL_IDS) { REGISTER.registerSimpleItem(id); }
         for (OreType type : OreType.values()) { RAW_ITEMS.put(type, REGISTER.registerSimpleItem(type.rawId())); }

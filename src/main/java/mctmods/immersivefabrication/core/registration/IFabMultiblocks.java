@@ -29,15 +29,9 @@ public final class IFabMultiblocks {
             .structure(() -> TarStillMultiblock.INSTANCE)
             .build();
 
-    private static boolean registered;
-
     private IFabMultiblocks() {}
 
-    public static void forceClassLoad() {}
-
     public static void register() {
-        if (registered) { return; }
-        registered = true;
         MultiblockRegistry.register(CokeOvenMultiblock.INSTANCE);
         MultiblockRegistry.register(TarStillMultiblock.INSTANCE);
     }

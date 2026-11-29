@@ -3,6 +3,7 @@ package mctmods.immersivefabrication.client;
 import mctmods.immersivefabrication.ImmersiveFabrication;
 import mctmods.immersivefabrication.client.gui.CokeOvenScreen;
 import mctmods.immersivefabrication.client.gui.TarStillScreen;
+import mctmods.immersivefabrication.client.manual.IFabManual;
 import mctmods.immersivefabrication.client.models.CokeOvenModels;
 import mctmods.immersivefabrication.client.models.FluidPipeGeometryLoader;
 import mctmods.immersivefabrication.client.models.FluidPipeTint;
@@ -26,6 +27,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
@@ -45,6 +47,8 @@ public final class IFabClientEvents {
         event.register(IFabMenuTypes.COKE_OVEN.getType(), CokeOvenScreen::new);
         event.register(IFabMenuTypes.TAR_STILL.getType(), TarStillScreen::new);
     }
+
+    @SubscribeEvent public static void onClientSetup(FMLClientSetupEvent event) { event.enqueueWork(IFabManual::register); }
 
     @SubscribeEvent public static void onAddPackFinders(AddPackFindersEvent event) { ItGuiPackInstaller.install(event); }
 
