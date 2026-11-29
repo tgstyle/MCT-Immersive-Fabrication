@@ -3,6 +3,7 @@ package mctmods.immersivefabrication.core.proxy;
 import mctmods.immersivefabrication.ImmersiveFabrication;
 import mctmods.immersivefabrication.client.gui.GuiCokeOven;
 import mctmods.immersivefabrication.client.gui.GuiTarStill;
+import mctmods.immersivefabrication.client.manual.IFabManual;
 import mctmods.immersivefabrication.client.renderer.CokeOvenRenderer;
 import mctmods.immersivefabrication.client.renderer.IndustrialPumpRenderer;
 import mctmods.immersivefabrication.common.blocks.metal.structure.logic.TileEntityIndustrialPump;
@@ -27,6 +28,11 @@ public class ClientProxy extends CommonProxy {
         ClientRegistry.bindTileEntitySpecialRenderer(TileEntityCokeOvenMaster.class, new CokeOvenRenderer());
         SplitModelHandler.register(ImmersiveFabrication.MODID, "stone_multiblock_coke_oven", () -> CokeOvenMultiblock.instance);
         SplitModelHandler.register(ImmersiveFabrication.MODID, "stone_multiblock_tar_still", () -> TarStillMultiblock.instance);
+    }
+
+    @Override public void postInit() {
+        super.postInit();
+        IFabManual.register();
     }
 
     @Override public Object guiClient(int id, EntityPlayer player, World world, int x, int y, int z) {

@@ -1,0 +1,21 @@
+package mctmods.immersivefabrication.client.manual;
+
+import mctmods.immersivefabrication.core.registration.IFabItems;
+
+import com.immersiveconvergence.api.manual.ICManual;
+
+import net.minecraft.item.ItemStack;
+
+public class IFabManualGeneral {
+
+    public static void register() {
+        ICManual.addEntry("ifabIntro", IFabManual.CAT_IFAB, ICManual.text("ifabIntro0"));
+        ICManual.addEntry("ifabHammer", IFabManual.CAT_IFAB, ICManual.crafting("ifabHammer0", new ItemStack(IFabItems.hammer)), ICManual.text("ifabHammer1"));
+        ICManual.addEntry("ifabCutters", IFabManual.CAT_IFAB, ICManual.crafting("ifabCutters0", new ItemStack(IFabItems.cutters)), ICManual.text("ifabCutters1"));
+        ICManual.addEntry("ifabScrewdriver", IFabManual.CAT_IFAB, ICManual.text("ifabScrewdriver0"));
+        ICManual.addEntry("ifabOres", IFabManual.CAT_IFAB, ICManual.text("ifabOres0"));
+        ICManual.addEntry("ifabMaterials", IFabManual.CAT_IFAB, ICManual.text("ifabMaterials0"), ICManual.text("ifabMaterials1"));
+        ICManual.addEntry("ifabFlax", IFabManual.CAT_IFAB, ICManual.text("ifabFlax0"), ICManual.text("ifabFlax1"));
+        ICManual.addEntry("ifabDecoration", IFabManual.CAT_IFAB, ICManual.text("ifabDecoration0"), ICManual.text("ifabDecoration1"));
+    }
+}
