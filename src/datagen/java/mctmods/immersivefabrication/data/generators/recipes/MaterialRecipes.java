@@ -57,6 +57,7 @@ public final class MaterialRecipes extends RecipeBase {
     private void tools() {
         shaped("tools", "cutters", "cutters", 1, "SI/ S", 'I', tag("ingots/iron"), 'S', tag("rods/wooden"));
         shaped("tools", "hammer", "hammer", 1, " IF/ SI/S  ", 'I', tag("ingots/iron"), 'S', tag("rods/wooden"), 'F', vanilla(Items.STRING));
+        shaped("tools", "screwdriver", "screwdriver", 1, " I/S ", 'I', tag("rods/iron"), 'S', tag("rods/wooden"));
     }
 
     private void smelt(String name, String source, Item result, float experience) {
