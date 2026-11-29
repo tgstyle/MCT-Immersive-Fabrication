@@ -10,16 +10,19 @@ import net.minecraft.advancements.critereon.StatePropertiesPredicate;
 import net.minecraft.data.loot.BlockLootSubProvider;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
+import net.minecraft.world.level.storage.loot.functions.ApplyBonusCount;
 import net.minecraft.world.level.storage.loot.functions.CopyNbtFunction;
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
 import net.minecraft.world.level.storage.loot.predicates.ExplosionCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition;
+import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.providers.nbt.ContextNbtProvider;
 import net.minecraft.world.level.storage.loot.providers.number.BinomialDistributionGenerator;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
@@ -68,10 +71,12 @@ public class BlockLoot extends BlockLootSubProvider {
     }
 
     private LootTable.Builder flax(Block block) {
-        return LootTable.lootTable().withPool(LootPool.lootPool()
-                .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(block).setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(FlaxBlock.TYPE, "stage5")))
-                .add(LootItem.lootTableItem(item("flax_fiber")).apply(SetItemCountFunction.setCount(BinomialDistributionGenerator.binomial(3, 0.75F))))
-                .add(LootItem.lootTableItem(IFabItems.SEEDS.get())));
+        LootItemCondition.Builder ripe = LootItemBlockStatePropertyCondition.hasBlockStateProperties(block).setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(FlaxBlock.TYPE, "stage5"));
+        return LootTable.lootTable()
+                .withPool(LootPool.lootPool().when(ripe).add(LootItem.lootTableItem(item("flax_fiber"))
+                        .apply(SetItemCountFunction.setCount(BinomialDistributionGenerator.binomial(3, 0.75F)))
+                        .apply(ApplyBonusCount.addBonusBinomialDistributionCount(Enchantments.BLOCK_FORTUNE, 0.75F, 0))))
+                .withPool(LootPool.lootPool().when(ripe).add(LootItem.lootTableItem(IFabItems.SEEDS.get())));
     }
 
     @Override protected void generate() {

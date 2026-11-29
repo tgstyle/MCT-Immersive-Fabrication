@@ -24,10 +24,34 @@
                 "p": 0.75
               },
               "function": "minecraft:set_count"
+            },
+            {
+              "enchantment": "minecraft:fortune",
+              "formula": "minecraft:binomial_with_bonus_count",
+              "function": "minecraft:apply_bonus",
+              "parameters": {
+                "extra": 0,
+                "probability": 0.75
+              }
             }
           ],
           "name": "immersivefabrication:flax_fiber"
-        },
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "block": "immersivefabrication:flax",
+          "condition": "minecraft:block_state_property",
+          "properties": {
+            "type": "stage5"
+          }
+        }
+      ],
+      "entries": [
         {
           "type": "minecraft:item",
           "name": "immersivefabrication:seed_flax"
