@@ -16,9 +16,11 @@ public final class CokeOvenDoor {
 
     public static boolean use(IMultiblockContext<CokeOvenLogic.State> ctx, BlockPos cell, Player player, InteractionHand hand, Direction side, boolean isClient) {
         IMultiblockLevel level = ctx.getLevel();
-        if (!CokeOvenLogic.DOOR_POI.equals(cell) || side != level.getOrientation().front().getOpposite() || player.isShiftKeyDown()) { return false; }
-        if (isClient) { return true; }
         CokeOvenLogic.State state = ctx.getState();
+        Direction face = level.getOrientation().front().getOpposite();
+        boolean inside = state.isDoorOpen() && side == face && level.toAbsolute(cell).equals(level.toAbsolute(CokeOvenLogic.DOOR_POI).relative(face.getClockWise()));
+        if (!CokeOvenLogic.DOOR_POI.equals(cell) && !inside) { return false; }
+        if (isClient) { return true; }
         long now = level.getRawLevel().getGameTime();
         ItemStack held = player.getItemInHand(hand);
         ItemStack chamber = state.getChamber();
@@ -30,15 +32,17 @@ public final class CokeOvenDoor {
             }
             state.setDoor(true, now);
         }
-        else if (CokeOvenStacks.isCoalBlock(held) && chamber.isEmpty()) {
-            state.setChamber(held.copyWithCount(1));
-            if (!player.getAbilities().instabuild) { held.shrink(1); }
-        }
-        else if (held.isEmpty() && !chamber.isEmpty()) {
+        else if (CokeOvenStacks.isCokeBlock(chamber)) {
             ItemHandlerHelper.giveItemToPlayer(player, chamber, hand == InteractionHand.MAIN_HAND ? player.getInventory().selected : -1);
             state.setChamber(ItemStack.EMPTY);
         }
-        else { state.setDoor(false, now); }
+        else {
+            if (chamber.isEmpty() && CokeOvenStacks.isCoalBlock(held)) {
+                state.setChamber(held.copyWithCount(1));
+                if (!player.getAbilities().instabuild) { held.shrink(1); }
+            }
+            state.setDoor(false, now);
+        }
         ctx.markDirtyAndSync();
         return true;
     }
