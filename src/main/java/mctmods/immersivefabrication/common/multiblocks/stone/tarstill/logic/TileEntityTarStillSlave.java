@@ -19,7 +19,7 @@ public class TileEntityTarStillSlave extends StoneSlaveBase<TileEntityTarStillSl
 
     @Override protected int guiId() { return IFabGuiIds.TAR_STILL; }
 
-    @Override protected boolean guiCell() { return !isDummy(); }
+    @Override protected boolean guiCell() { return true; }
 
     @Override protected boolean useDoor(EntityPlayer player, EnumHand hand, ItemStack heldItem, EnumFacing side) { return false; }
 }
