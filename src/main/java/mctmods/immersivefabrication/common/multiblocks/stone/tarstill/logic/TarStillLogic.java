@@ -54,7 +54,6 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 public class TarStillLogic implements IMultiblockLogic<TarStillLogic.State>, IServerTickableComponent<TarStillLogic.State> {
-    private static BlockPos DOOR_CELL;
     private static MultiblockFace GAS_PORT;
     private static MultiblockFace CREOSOTE_PORT;
     private static MultiblockFace ITEM_INPUT_PORT;
@@ -95,7 +94,6 @@ public class TarStillLogic implements IMultiblockLogic<TarStillLogic.State>, ISe
     }
 
     @Override public InteractionResult click(IMultiblockContext<State> ctx, BlockPos posInMultiblock, Player player, InteractionHand hand, BlockHitResult absoluteHit, boolean isClient) {
-        if (!DOOR_CELL.equals(posInMultiblock)) { return InteractionResult.PASS; }
         return GUI.open(ctx, posInMultiblock, player, hand, isClient);
     }
 
@@ -106,7 +104,6 @@ public class TarStillLogic implements IMultiblockLogic<TarStillLogic.State>, ISe
     @Override public Function<BlockPos, VoxelShape> shapeGetter(ShapeType shapeType) { return IFabShapes.get("tar_still").getter; }
 
     private static void loadPois(List<PoIJSONSchema> pois) {
-        DOOR_CELL = MultiblockPOIHelper.getPosList(pois, "trigger").get(0);
         GAS_PORT = port(pois, "fluid_input0");
         CREOSOTE_PORT = port(pois, "fluid_output0");
         ITEM_INPUT_PORT = port(pois, "item_input0");
