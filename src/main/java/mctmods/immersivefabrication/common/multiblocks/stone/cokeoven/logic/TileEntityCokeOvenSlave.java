@@ -22,5 +22,8 @@ public class TileEntityCokeOvenSlave extends StoneSlaveBase<TileEntityCokeOvenSl
 
     @Override protected boolean guiCell() { return true; }
 
-    @Override protected boolean useDoor(EntityPlayer player, EnumHand hand, ItemStack heldItem, EnumFacing side) { return CokeOvenDoor.use(master(), player, hand, heldItem, side, posInMultiblock()); }
+    @Override protected boolean useDoor(EntityPlayer player, EnumHand hand, ItemStack heldItem, EnumFacing side) {
+        TileEntityCokeOvenMaster m = master();
+        return m != null && CokeOvenDoor.use(m, player, hand, heldItem, side, posInMultiblock(), getPos());
+    }
 }

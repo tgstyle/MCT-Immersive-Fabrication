@@ -14,8 +14,10 @@ public final class CokeOvenDoor {
 
     private CokeOvenDoor() {}
 
-    public static boolean use(TileEntityCokeOvenMaster master, EntityPlayer player, EnumHand hand, ItemStack held, EnumFacing side, BlockPos cell) {
-        if (!DOOR_CELL.equals(cell) || side != master.getFacing().getOpposite() || player.isSneaking()) { return false; }
+    public static boolean use(TileEntityCokeOvenMaster master, EntityPlayer player, EnumHand hand, ItemStack held, EnumFacing side, BlockPos cell, BlockPos pos) {
+        EnumFacing front = master.getFacing().getOpposite();
+        boolean inside = master.isDoorOpen() && side == front && pos.equals(master.getPos().offset(master.getFacing().rotateYCCW()));
+        if (!DOOR_CELL.equals(cell) && !inside) { return false; }
         if (master.getWorld().isRemote) { return true; }
         long now = master.getWorld().getTotalWorldTime();
         ItemStack chamber = master.getChamber();
@@ -27,15 +29,17 @@ public final class CokeOvenDoor {
             }
             master.setDoor(true, now);
         }
-        else if (CokeOvenStacks.isCoalBlock(held) && chamber.isEmpty()) {
-            master.setChamber(ItemHandlerHelper.copyStackWithSize(held, 1));
-            if (!player.capabilities.isCreativeMode) { held.shrink(1); }
-        }
-        else if (held.isEmpty() && !chamber.isEmpty()) {
+        else if (CokeOvenStacks.isCokeBlock(chamber)) {
             ItemHandlerHelper.giveItemToPlayer(player, chamber, hand == EnumHand.MAIN_HAND ? player.inventory.currentItem : -1);
             master.setChamber(ItemStack.EMPTY);
         }
-        else { master.setDoor(false, now); }
+        else {
+            if (chamber.isEmpty() && CokeOvenStacks.isCoalBlock(held)) {
+                master.setChamber(ItemHandlerHelper.copyStackWithSize(held, 1));
+                if (!player.capabilities.isCreativeMode) { held.shrink(1); }
+            }
+            master.setDoor(false, now);
+        }
         master.sync();
         return true;
     }
