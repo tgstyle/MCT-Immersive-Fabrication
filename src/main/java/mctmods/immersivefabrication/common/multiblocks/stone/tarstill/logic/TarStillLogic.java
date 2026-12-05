@@ -49,7 +49,6 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 
 public class TarStillLogic implements IMultiblockLogic<TarStillLogic.State>, IServerTickableComponent<TarStillLogic.State> {
-    private static BlockPos DOOR_POI;
     private static CapabilityPosition FLUID_INPUT0_POI;
     private static CapabilityPosition FLUID_OUTPUT0_POI;
     private static CapabilityPosition ITEM_INPUT0_POI;
@@ -88,7 +87,6 @@ public class TarStillLogic implements IMultiblockLogic<TarStillLogic.State>, ISe
     }
 
     @Override public ItemInteractionResult click(IMultiblockContext<State> ctx, BlockPos posInMultiblock, Player player, InteractionHand hand, BlockHitResult absoluteHit, boolean isClient) {
-        if (!DOOR_POI.equals(posInMultiblock)) { return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION; }
         return GUI.open(ctx, posInMultiblock, player, hand, isClient);
     }
 
@@ -100,7 +98,6 @@ public class TarStillLogic implements IMultiblockLogic<TarStillLogic.State>, ISe
     }
 
     private static void loadPois(List<PoIJSONSchema> pois) {
-        DOOR_POI = MultiblockPOIHelper.getPosList(pois, "trigger").getFirst();
         FLUID_INPUT0_POI = MultiblockPOIHelper.getCapabilityPosition(pois, "fluid_input0");
         FLUID_OUTPUT0_POI = MultiblockPOIHelper.getCapabilityPosition(pois, "fluid_output0");
         ITEM_INPUT0_POI = MultiblockPOIHelper.getCapabilityPosition(pois, "item_input0");
