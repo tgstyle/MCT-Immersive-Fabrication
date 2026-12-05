@@ -1,9 +1,10 @@
 {
-  "parent": "minecraft:block/slab_top",
+  "parent": "immersivefabrication:block/scaffolding_slab_top",
   "render_type": "minecraft:cutout",
   "textures": {
-    "bottom": "immersivefabrication:block/metal/scaffolding_aluminum",
+    "bottom": "immersivefabrication:block/metal/scaffolding_aluminum_bottom",
+    "particle": "immersivefabrication:block/metal/scaffolding_aluminum",
     "side": "immersivefabrication:block/metal/scaffolding_aluminum",
-    "top": "immersivefabrication:block/metal/scaffolding_aluminum"
+    "top": "immersivefabrication:block/metal/scaffolding_aluminum_top"
   }
 }
