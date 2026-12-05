@@ -51,49 +51,57 @@ public class ModBlockState extends BlockStateProvider {
 
     private static void place(PartialBlockstate state, ModelFile model, int[] rotation) { state.modelForState().modelFile(model).rotationX(rotation[0]).rotationY(rotation[1]).addModel(); }
 
-    private static BlockModelBuilder cutout(BlockModelBuilder model, boolean cutout) {
-        if (cutout) { model.renderType("minecraft:cutout"); }
-        return model;
-    }
+    private static BlockModelBuilder cutout(BlockModelBuilder model) { return model.renderType("minecraft:cutout"); }
 
     private void cube(String id, String texture) { simpleBlock(block(id), models().cubeAll(id, tex(texture))); }
 
     private void column(String id, String side, String end) { simpleBlock(block(id), models().cubeColumn(id, tex(side), tex(end))); }
 
-    private void slabs(String id, ModelFile base, ResourceLocation side, ResourceLocation end, boolean cutout) {
-        ModelFile bottom = cutout(models().slab(id + "_slab", side, side, end), cutout);
-        ModelFile top = cutout(models().slabTop(id + "_slab_top", side, side, end), cutout);
+    private void slabs(String id, ModelFile base, ResourceLocation side, ResourceLocation end) {
+        ModelFile bottom = models().slab(id + "_slab", side, side, end);
+        ModelFile top = models().slabTop(id + "_slab_top", side, side, end);
         slabBlock((SlabBlock) block(id + "_slab"), bottom, top, base);
     }
 
-    private void stairs(String id, ResourceLocation side, ResourceLocation end, boolean cutout) {
-        ModelFile straight = cutout(models().stairs(id + "_stairs", side, side, end), cutout);
-        ModelFile inner = cutout(models().stairsInner(id + "_stairs_inner", side, side, end), cutout);
-        ModelFile outer = cutout(models().stairsOuter(id + "_stairs_outer", side, side, end), cutout);
+    private void stairs(String id, ResourceLocation side, ResourceLocation end) {
+        ModelFile straight = models().stairs(id + "_stairs", side, side, end);
+        ModelFile inner = models().stairsInner(id + "_stairs_inner", side, side, end);
+        ModelFile outer = models().stairsOuter(id + "_stairs_outer", side, side, end);
         stairsBlock((StairBlock) block(id + "_stairs"), straight, inner, outer);
     }
 
     private void family(String id, String texture, boolean withStairs) {
         ModelFile base = models().cubeAll(id, tex(texture));
         simpleBlock(block(id), base);
-        slabs(id, base, tex(texture), tex(texture), false);
-        if (withStairs) { stairs(id, tex(texture), tex(texture), false); }
+        slabs(id, base, tex(texture), tex(texture));
+        if (withStairs) { stairs(id, tex(texture), tex(texture)); }
     }
 
     private void brick(String id, String texture) {
         ModelFile base = models().cubeAll(id, tex(texture));
         simpleBlock(block(id), base);
-        slabs(id, base, tex(texture), tex(texture), false);
+        slabs(id, base, tex(texture), tex(texture));
+    }
+
+    private ModelFile scaffoldingModel(String name, String parent, String metal, String infix, String shape) {
+        String prefix = "metal/scaffolding_" + metal + infix;
+        BlockModelBuilder model = models().withExistingParent(name, modLoc("block/" + parent));
+        model.texture("side", tex("metal/scaffolding_" + metal)).texture("particle", tex("metal/scaffolding_" + metal));
+        model.texture("top", tex(prefix + "_top")).texture("bottom", tex(prefix + "_bottom"));
+        if (shape != null) { model.texture("step", tex(prefix + "_stairs" + shape + "_top")).texture("step_bottom", tex(prefix + "_stairs" + shape + "_bottom")); }
+        return cutout(model);
     }
 
     private void scaffolding(String metal, String type) {
         String id = metal + "_scaffolding_" + type;
-        ResourceLocation side = tex("metal/scaffolding_" + metal);
-        ResourceLocation end = type.equals("standard") ? side : tex("metal/scaffolding_" + metal + "_" + type);
-        ModelFile base = cutout(type.equals("standard") ? models().cubeAll(id, side) : models().cubeBottomTop(id, side, side, end), true);
+        String infix = type.equals("standard") ? "" : "_" + type.substring(0, type.indexOf('_'));
+        ModelFile base = scaffoldingModel(id, "scaffolding", metal, infix, null);
         simpleBlock(block(id), base);
-        slabs(id, base, side, end, true);
-        stairs(id, side, end, true);
+        slabBlock((SlabBlock) block(id + "_slab"), scaffoldingModel(id + "_slab", "scaffolding_slab", metal, infix, null), scaffoldingModel(id + "_slab_top", "scaffolding_slab_top", metal, infix, null), base);
+        ModelFile straight = scaffoldingModel(id + "_stairs", "scaffolding_stairs", metal, infix, "");
+        ModelFile inner = scaffoldingModel(id + "_stairs_inner", "scaffolding_stairs_inner", metal, infix, "_inner");
+        ModelFile outer = scaffoldingModel(id + "_stairs_outer", "scaffolding_stairs_outer", metal, infix, "_outer");
+        stairsBlock((StairBlock) block(id + "_stairs"), straight, inner, outer);
     }
 
     private void fence(String id, String texture) {
@@ -138,14 +146,14 @@ public class ModBlockState extends BlockStateProvider {
     }
 
     private void steelLadder() {
-        ModelFile model = cutout(models().withExistingParent("steel_ladder", mcLoc("block/ladder")).texture("particle", tex("metal/steel_ladder")).texture("texture", tex("metal/steel_ladder")), true);
+        ModelFile model = cutout(models().withExistingParent("steel_ladder", mcLoc("block/ladder")).texture("particle", tex("metal/steel_ladder")).texture("texture", tex("metal/steel_ladder")));
         getVariantBuilder(block("steel_ladder")).forAllStatesExcept(state -> ConfiguredModel.builder().modelFile(model).rotationY((int) (state.getValue(BlockStateProperties.HORIZONTAL_FACING).toYRot() + 180.0F) % 360).build(), BlockStateProperties.WATERLOGGED);
     }
 
     private void flax() {
         for (FlaxStage stage : FlaxStage.values()) {
             String name = "flax_" + stage.getSerializedName();
-            ModelFile model = cutout(models().crop(name, tex("flax/" + stage.getSerializedName())), true);
+            ModelFile model = cutout(models().crop(name, tex("flax/" + stage.getSerializedName())));
             getVariantBuilder(IFabBlocks.FLAX.get()).partialState().with(FlaxBlock.TYPE, stage).modelForState().modelFile(model).addModel();
         }
     }

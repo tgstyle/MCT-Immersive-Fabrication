@@ -1,7 +1,10 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "immersivefabrication:block/scaffolding",
   "render_type": "minecraft:cutout",
   "textures": {
-    "all": "immersivefabrication:block/metal/scaffolding_steel"
+    "bottom": "immersivefabrication:block/metal/scaffolding_steel_bottom",
+    "particle": "immersivefabrication:block/metal/scaffolding_steel",
+    "side": "immersivefabrication:block/metal/scaffolding_steel",
+    "top": "immersivefabrication:block/metal/scaffolding_steel_top"
   }
 }

@@ -1,9 +1,12 @@
 {
-  "parent": "minecraft:block/inner_stairs",
+  "parent": "immersivefabrication:block/scaffolding_stairs_inner",
   "render_type": "minecraft:cutout",
   "textures": {
-    "bottom": "immersivefabrication:block/metal/scaffolding_aluminum",
+    "bottom": "immersivefabrication:block/metal/scaffolding_aluminum_wooden_bottom",
+    "particle": "immersivefabrication:block/metal/scaffolding_aluminum",
     "side": "immersivefabrication:block/metal/scaffolding_aluminum",
+    "step": "immersivefabrication:block/metal/scaffolding_aluminum_wooden_stairs_inner_top",
+    "step_bottom": "immersivefabrication:block/metal/scaffolding_aluminum_wooden_stairs_inner_bottom",
     "top": "immersivefabrication:block/metal/scaffolding_aluminum_wooden_top"
   }
 }
