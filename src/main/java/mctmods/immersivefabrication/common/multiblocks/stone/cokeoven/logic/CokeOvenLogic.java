@@ -16,6 +16,7 @@ import mctmods.immersivefabrication.core.registration.IFabMenuTypes;
 import com.immersiveconvergence.api.multiblock.IDataReloadAware;
 import com.immersiveconvergence.api.multiblock.MultiblockPOIHelper;
 import com.immersiveconvergence.api.multiblock.PoIJSONSchema;
+import com.immersiveconvergence.api.multiblock.ShapeData;
 import com.immersiveconvergence.api.multiblock.blocks.component.IClientTickableComponent;
 import com.immersiveconvergence.api.multiblock.blocks.component.IServerTickableComponent;
 import com.immersiveconvergence.api.multiblock.blocks.env.IInitialMultiblockContext;
@@ -52,6 +53,7 @@ import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.fluids.capability.IFluidHandler.FluidAction;
 import net.minecraftforge.items.IItemHandler;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -159,7 +161,7 @@ public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, ISe
         private final StoredCapability<IItemHandler> inputCap;
         private final StoredCapability<IFluidHandler> rcogCap;
         private final StoredCapability<IFluidHandler> flueCap;
-        private CapabilityReference<IItemHandler> cokeTarget;
+        private List<CapabilityReference<IItemHandler>> cokeTargets;
         private CapabilityReference<IFluidHandler> rcogTarget;
         private CapabilityReference<IFluidHandler> flueTarget;
 
@@ -178,9 +180,22 @@ public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, ISe
         @Override public void onDataReload(IInitialMultiblockContext<?> context) { bind(context); }
 
         private void bind(IInitialMultiblockContext<?> ctx) {
-            this.cokeTarget = ctx.getCapabilityAt(ForgeCapabilities.ITEM_HANDLER, MultiblockPOIHelper.opposing(ITEM_OUTPUT_PORT.face(), ITEM_OUTPUT_PORT.posInMultiblock()));
+            this.cokeTargets = cokeTargets(ctx);
             this.rcogTarget = ctx.getCapabilityAt(ForgeCapabilities.FLUID_HANDLER, MultiblockPOIHelper.opposing(RCOG_PORT.face(), RCOG_PORT.posInMultiblock()));
             this.flueTarget = ctx.getCapabilityAt(ForgeCapabilities.FLUID_HANDLER, MultiblockPOIHelper.opposing(FLUE_PORT.face(), FLUE_PORT.posInMultiblock()));
+        }
+
+        private static List<CapabilityReference<IItemHandler>> cokeTargets(IInitialMultiblockContext<?> ctx) {
+            ShapeData shape = IFabShapes.get("coke_oven");
+            List<CapabilityReference<IItemHandler>> targets = new ArrayList<>();
+            targets.add(ctx.getCapabilityAt(ForgeCapabilities.ITEM_HANDLER, MultiblockPOIHelper.opposing(ITEM_OUTPUT_PORT.face(), ITEM_OUTPUT_PORT.posInMultiblock())));
+            for (int z = 0; z < shape.length; z++) {
+                for (int x = 0; x < shape.width; x++) {
+                    BlockPos cell = new BlockPos(x, 0, z);
+                    if (!cell.equals(ITEM_OUTPUT_PORT.posInMultiblock())) { targets.add(ctx.getCapabilityAt(ForgeCapabilities.ITEM_HANDLER, MultiblockPOIHelper.opposing(RelativeBlockFace.DOWN, cell))); }
+                }
+            }
+            return targets;
         }
 
         public void changed() {
@@ -247,6 +262,6 @@ public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, ISe
 
         public MarkableFluidTank getFlue() { return flue; }
 
-        public CapabilityReference<IItemHandler> getCokeTarget() { return cokeTarget; }
+        public List<CapabilityReference<IItemHandler>> getCokeTargets() { return cokeTargets; }
     }
 }
