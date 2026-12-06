@@ -8,6 +8,7 @@ import mctmods.immersivefabrication.core.registration.IFabFluids;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.client.model.generators.ItemModelBuilder;
 import net.neoforged.neoforge.client.model.generators.ItemModelProvider;
 import net.neoforged.neoforge.client.model.generators.ModelFile;
@@ -26,7 +27,6 @@ public class ItemModel extends ItemModelProvider {
     private static final String[] ASSEMBLIES = {"iron", "steel"};
     private static final String[] TOOLS = {"cutters", "hammer", "screwdriver"};
     private static final String[] FLAT = {"flax_fiber", "linen", "coal_coke", "slag", "vacuum_tube", "circuit_board", "treated_rod", "seed_flax"};
-    private static final String[] BUCKETS = {"biodiesel", "creosote"};
 
     public ItemModel(PackOutput output, ExistingFileHelper helper) { super(output, ImmersiveFabrication.MODID, helper); }
 
@@ -45,6 +45,8 @@ public class ItemModel extends ItemModelProvider {
             if (!name.equals("treated")) { generated(name + suffix, "metal/" + folder + "/" + name); }
         }
     }
+
+    private void bucket(String id, Fluid fluid, boolean flipGas) { getBuilder(id).parent(new ModelFile.UncheckedModelFile("neoforge:item/bucket")).customLoader(DynamicFluidContainerModelBuilder::begin).fluid(fluid).flipGas(flipGas); }
 
     private void blockItem(String id) { withExistingParent(id, modLoc("block/" + BLOCK_PARENTS.getOrDefault(id, id))); }
 
@@ -66,11 +68,12 @@ public class ItemModel extends ItemModelProvider {
         for (String assembly : ASSEMBLIES) { generated("assembly_" + assembly, "metal/assemblies/" + assembly); }
         for (String spool : SPOOLS) { generated("spool_" + spool, "spools/" + spool); }
         for (String flat : FLAT) { generated(flat, flat); }
-        for (String bucket : BUCKETS) { generated(bucket + "_bucket", "fluid_containers_bucket_" + bucket); }
+        bucket("creosote_bucket", IFabFluids.CREOSOTE.getStill(), false);
+        bucket("biodiesel_bucket", IFabFluids.BIODIESEL.getStill(), false);
+        bucket("raw_coke_oven_gas_bucket", IFabFluids.RAW_COKE_OVEN_GAS.getStill(), true);
         multiblock("coke_oven");
         multiblock("tar_still");
         generated("steel_ladder", modLoc("block/metal/steel_ladder"));
-        getBuilder("raw_coke_oven_gas_bucket").parent(new ModelFile.UncheckedModelFile("neoforge:item/bucket")).customLoader(DynamicFluidContainerModelBuilder::begin).fluid(IFabFluids.RAW_COKE_OVEN_GAS.getStill()).flipGas(true);
         for (String tool : TOOLS) { withExistingParent(tool, mcLoc("item/handheld")).texture("layer0", tex(tool)); }
         Set<String> blocks = new LinkedHashSet<>(IFabBlocks.ALL.keySet());
         blocks.addAll(IFabBlocks.WIRES.keySet());

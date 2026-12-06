@@ -1,6 +1,6 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "immersivefabrication:item/fluid_containers_bucket_biodiesel"
-  }
+  "parent": "neoforge:item/bucket",
+  "flip_gas": false,
+  "fluid": "immersivefabrication:biodiesel",
+  "loader": "neoforge:fluid_container"
 }

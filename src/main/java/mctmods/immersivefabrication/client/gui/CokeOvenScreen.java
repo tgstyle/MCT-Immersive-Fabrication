@@ -6,8 +6,9 @@ import mctmods.immersivefabrication.common.gui.CokeOvenMenu;
 import mctmods.immersivefabrication.common.multiblocks.stone.logic.CokeOvenLogic;
 
 import com.immersiveconvergence.api.client.gui.BaseContainerScreen;
+import com.immersiveconvergence.api.client.gui.GuiInfoArea;
 import com.mojang.blaze3d.systems.RenderSystem;
-import java.util.function.Consumer;
+import java.util.List;
 import javax.annotation.Nonnull;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -42,8 +43,6 @@ public class CokeOvenScreen extends BaseContainerScreen<CokeOvenMenu> {
     private static final int GAS_FRAME_X = 8;
     private static final int FLUE_FRAME_X = 148;
     private static final int TANK_FRAME_Y = 16;
-    private static final int GAS_FLUID_U = 200;
-    private static final int FLUE_FLUID_U = 220;
 
     public CokeOvenScreen(CokeOvenMenu menu, Inventory inventoryPlayer, Component title) {
         super(menu, inventoryPlayer, title, TEXTURE);
@@ -56,9 +55,9 @@ public class CokeOvenScreen extends BaseContainerScreen<CokeOvenMenu> {
         if (menu.getBurn(1) > 0) { graphics.blit(TEXTURE, leftPos + FLAME_RIGHT_X, topPos + FLAME_Y, FLAME_U, FLAME_V, FLAME_SIZE, FLAME_SIZE); }
         drawChamber(graphics);
         drawArrow(graphics);
-        IFabGuiPainter.tank(graphics, TEXTURE, this, menu.getRcog(), CokeOvenLogic.TANK, GAS_FRAME_X, TANK_FRAME_Y, GAS_FLUID_U);
-        IFabGuiPainter.tank(graphics, TEXTURE, this, menu.getFlue(), CokeOvenLogic.TANK, FLUE_FRAME_X, TANK_FRAME_Y, FLUE_FLUID_U);
     }
+
+    @Override @Nonnull protected List<GuiInfoArea> makeInfoAreas() { return List.of(IFabGuiPainter.fluidArea(this, TEXTURE, menu.getRcog(), GAS_FRAME_X, TANK_FRAME_Y), IFabGuiPainter.fluidArea(this, TEXTURE, menu.getFlue(), FLUE_FRAME_X, TANK_FRAME_Y)); }
 
     private void drawChamber(GuiGraphics graphics) {
         ItemStack chamber = menu.getChamber();
@@ -76,9 +75,4 @@ public class CokeOvenScreen extends BaseContainerScreen<CokeOvenMenu> {
     private void drawArrow(GuiGraphics graphics) { IFabGuiPainter.fillUp(graphics, TEXTURE, this, ARROW_X, ARROW_Y, ARROW_U, ARROW_V, ARROW_W, ARROW_H, menu.getProgress() / ARROW_MAX); }
 
     @Override protected void renderLabels(@Nonnull GuiGraphics graphics, int mouseX, int mouseY) {}
-
-    @Override protected void gatherAdditionalTooltips(int mouseX, int mouseY, Consumer<Component> addLine) {
-        IFabGuiPainter.tankTooltip(this, menu.getRcog(), CokeOvenLogic.TANK, GAS_FRAME_X, TANK_FRAME_Y, mouseX, mouseY, addLine);
-        IFabGuiPainter.tankTooltip(this, menu.getFlue(), CokeOvenLogic.TANK, FLUE_FRAME_X, TANK_FRAME_Y, mouseX, mouseY, addLine);
-    }
 }

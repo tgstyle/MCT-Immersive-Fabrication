@@ -1,12 +1,11 @@
 package mctmods.immersivefabrication.client.util;
 
+import com.immersiveconvergence.api.client.gui.GuiFluidArea;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.network.chat.Component;
+import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
-import java.util.function.Consumer;
+import net.neoforged.neoforge.fluids.IFluidTank;
 
 public final class IFabGuiPainter {
     private static final int FLUID_OFFSET = 2;
@@ -29,17 +28,7 @@ public final class IFabGuiPainter {
         if (width > 0) { graphics.blit(texture, screen.getGuiLeft() + x, screen.getGuiTop() + y, u, v, width, h); }
     }
 
-    public static void tank(GuiGraphics graphics, ResourceLocation texture, AbstractContainerScreen<?> screen, FluidTank tank, int capacity, int frameX, int frameY, int fluidU) {
-        fillUp(graphics, texture, screen, frameX + FLUID_OFFSET, frameY + FLUID_OFFSET, fluidU, TANK_V, FLUID_W, FLUID_H, Math.min(tank.getFluidAmount(), capacity) / (float) capacity);
-        graphics.blit(texture, screen.getGuiLeft() + frameX, screen.getGuiTop() + frameY, GAUGE_U, TANK_V, GAUGE_W, GAUGE_H);
-    }
-
-    public static void tankTooltip(AbstractContainerScreen<?> screen, FluidTank tank, int capacity, int frameX, int frameY, int mouseX, int mouseY, Consumer<Component> addLine) {
-        int x = screen.getGuiLeft() + frameX + FLUID_OFFSET;
-        int y = screen.getGuiTop() + frameY + FLUID_OFFSET;
-        if (mouseX < x || mouseX >= x + FLUID_W || mouseY < y || mouseY >= y + FLUID_H) { return; }
-        FluidStack fluid = tank.getFluid();
-        if (!fluid.isEmpty()) { addLine.accept(fluid.getHoverName()); }
-        addLine.accept(Component.literal(tank.getFluidAmount() + " / " + capacity + " mB"));
+    public static GuiFluidArea fluidArea(AbstractContainerScreen<?> screen, ResourceLocation texture, IFluidTank tank, int frameX, int frameY) {
+        return new GuiFluidArea(tank, new Rect2i(screen.getGuiLeft() + frameX + FLUID_OFFSET, screen.getGuiTop() + frameY + FLUID_OFFSET, FLUID_W, FLUID_H), GAUGE_U, TANK_V, GAUGE_W, GAUGE_H, texture);
     }
 }
