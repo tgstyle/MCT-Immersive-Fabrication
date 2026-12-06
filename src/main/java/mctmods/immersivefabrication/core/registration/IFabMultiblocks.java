@@ -1,6 +1,7 @@
 package mctmods.immersivefabrication.core.registration;
 
 import mctmods.immersivefabrication.ImmersiveFabrication;
+import mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.CokeOvenPartBlock;
 import mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.CokeOvenMultiblock;
 import mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.logic.CokeOvenLogic;
 import mctmods.immersivefabrication.common.multiblocks.stone.tarstill.TarStillMultiblock;
@@ -21,7 +22,7 @@ public final class IFabMultiblocks {
     public static final ResourceLocation COKE_OVEN_ID = ResourceLocation.fromNamespaceAndPath(ImmersiveFabrication.MODID, "coke_oven");
     public static final MultiblockRegistration<CokeOvenLogic.State> COKE_OVEN = new MultiblockBuilder<>(new CokeOvenLogic(), COKE_OVEN_ID)
             .notMirrored()
-            .customBlock(IFabBlocks.REGISTER, IFabItems.REGISTER, r -> new MultiblockPartBlockNonMirror<>(stoneProperties(), r), ModBlockItem::new)
+            .customBlock(IFabBlocks.REGISTER, IFabItems.REGISTER, r -> new CokeOvenPartBlock(stoneProperties(), r), ModBlockItem::new)
             .customBEs(IFabBlockEntities.REGISTER)
             .structure(() -> CokeOvenMultiblock.INSTANCE)
             .build();
