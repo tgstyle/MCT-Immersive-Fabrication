@@ -1,6 +1,6 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "immersivefabrication:item/fluid_containers_bucket_creosote"
-  }
+  "parent": "forge:item/bucket",
+  "flip_gas": false,
+  "fluid": "immersivefabrication:creosote",
+  "loader": "forge:fluid_container"
 }

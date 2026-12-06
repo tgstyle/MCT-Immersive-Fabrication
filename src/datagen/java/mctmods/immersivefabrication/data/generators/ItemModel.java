@@ -8,6 +8,7 @@ import mctmods.immersivefabrication.core.registration.IFabFluids;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraftforge.client.model.generators.ItemModelBuilder;
 import net.minecraftforge.client.model.generators.ItemModelProvider;
 import net.minecraftforge.client.model.generators.loaders.DynamicFluidContainerModelBuilder;
@@ -23,7 +24,6 @@ public class ItemModel extends ItemModelProvider {
     private static final String[] ASSEMBLIES = {"iron", "steel"};
     private static final String[] HANDHELD = {"cutters", "hammer", "screwdriver"};
     private static final String[] FLAT = {"flax_fiber", "linen", "coal_coke", "slag", "vacuum_tube", "circuit_board", "treated_rod", "seed_flax"};
-    private static final String[] BUCKETS = {"biodiesel", "creosote"};
 
     public ItemModel(PackOutput output, ExistingFileHelper helper) { super(output, ImmersiveFabrication.MODID, helper); }
 
@@ -40,6 +40,8 @@ public class ItemModel extends ItemModelProvider {
     private void blockItem(String id) { withExistingParent(id, modLoc("block/" + BLOCK_PARENTS.getOrDefault(id, id))); }
 
     private ResourceLocation forgeLoc() { return ResourceLocation.fromNamespaceAndPath("forge", "item/bucket"); }
+
+    private void bucket(String id, Fluid fluid, boolean flipGas) { withExistingParent(id, forgeLoc()).customLoader(DynamicFluidContainerModelBuilder::begin).fluid(fluid).flipGas(flipGas); }
 
     private void multiblockItem(String name) {
         ItemModelBuilder.TransformsBuilder transforms = withExistingParent(name, modLoc("block/" + name)).transforms();
@@ -59,8 +61,9 @@ public class ItemModel extends ItemModelProvider {
         for (String assembly : ASSEMBLIES) { generated("assembly_" + assembly, "metal/assemblies/" + assembly); }
         for (String spool : SPOOLS) { generated("spool_" + spool, "spools/" + spool); }
         for (String flat : FLAT) { generated(flat, flat); }
-        for (String bucket : BUCKETS) { generated(bucket + "_bucket", "fluid_containers_bucket_" + bucket); }
-        withExistingParent("raw_coke_oven_gas_bucket", forgeLoc()).customLoader(DynamicFluidContainerModelBuilder::begin).fluid(IFabFluids.RAW_COKE_OVEN_GAS.getStill()).flipGas(true);
+        bucket("creosote_bucket", IFabFluids.CREOSOTE.getStill(), false);
+        bucket("biodiesel_bucket", IFabFluids.BIODIESEL.getStill(), false);
+        bucket("raw_coke_oven_gas_bucket", IFabFluids.RAW_COKE_OVEN_GAS.getStill(), true);
         multiblockItem("coke_oven");
         multiblockItem("tar_still");
         for (String tool : HANDHELD) { withExistingParent(tool, mcLoc("item/handheld")).texture("layer0", tex(tool)); }
