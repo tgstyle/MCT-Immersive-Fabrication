@@ -8,10 +8,10 @@ import mctmods.immersivefabrication.client.renderer.CokeOvenRenderer;
 import mctmods.immersivefabrication.client.renderer.IndustrialPumpRenderer;
 import mctmods.immersivefabrication.common.blocks.metal.structure.logic.TileEntityIndustrialPump;
 import mctmods.immersivefabrication.common.gui.IFabGuiIds;
-import mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.CokeOvenMultiblock;
-import mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.logic.TileEntityCokeOvenMaster;
-import mctmods.immersivefabrication.common.multiblocks.stone.tarstill.TarStillMultiblock;
-import mctmods.immersivefabrication.common.multiblocks.stone.tarstill.logic.TileEntityTarStillMaster;
+import mctmods.immersivefabrication.common.multiblocks.stone.CokeOvenMultiblock;
+import mctmods.immersivefabrication.common.multiblocks.stone.TarStillMultiblock;
+import mctmods.immersivefabrication.common.multiblocks.stone.logic.TileEntityCokeOvenMaster;
+import mctmods.immersivefabrication.common.multiblocks.stone.logic.TileEntityTarStillMaster;
 
 import com.immersiveconvergence.api.client.split.SplitModelHandler;
 import net.minecraft.entity.player.EntityPlayer;

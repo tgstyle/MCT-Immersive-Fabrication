@@ -3,7 +3,6 @@ package mctmods.immersivefabrication.common.multiblocks.stone.logic;
 import mctmods.immersivefabrication.common.multiblocks.IFabShapes;
 import mctmods.immersivefabrication.common.multiblocks.stone.StoneItemInputHolder;
 import mctmods.immersivefabrication.common.multiblocks.stone.StoneMultiblock;
-import mctmods.immersivefabrication.common.multiblocks.stone.StoneMultiblockRecipe;
 
 import com.immersiveconvergence.api.crafting.ICMultiblockRecipe;
 import com.immersiveconvergence.api.multiblock.GenericShape;
@@ -25,6 +24,8 @@ import net.minecraftforge.items.CapabilityItemHandler;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import java.util.Collections;
+import java.util.List;
 
 public abstract class StoneSlaveBase<T extends StoneSlaveBase<T, M>, M extends T> extends TileEntityTemplateMultiblock<T, ICMultiblockRecipe, M> implements IGuiTile {
     protected static final IFluidTank[] NO_TANKS = new IFluidTank[0];
@@ -125,5 +126,25 @@ public abstract class StoneSlaveBase<T extends StoneSlaveBase<T, M>, M extends T
         M m = master();
         if (m instanceof StoneItemInputHolder && facing != null && capability == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY && m.isPoI("item_input0", facing, posInMultiblock())) { return (C)((StoneItemInputHolder)m).getInput(); }
         return super.getCapability(capability, facing);
+    }
+
+    private static final class StoneMultiblockRecipe implements ICMultiblockRecipe {
+        @Override public List<FluidStack> getFluidInputs() { return Collections.emptyList(); }
+
+        @Override public NonNullList<ItemStack> getItemOutputs() { return NonNullList.create(); }
+
+        @Override public List<FluidStack> getFluidOutputs() { return Collections.emptyList(); }
+
+        @Override public NonNullList<ItemStack> getActualItemOutputs(TileEntity te) { return NonNullList.create(); }
+
+        @Override public List<FluidStack> getActualFluidOutputs(TileEntity te) { return Collections.emptyList(); }
+
+        @Override public int getTotalProcessTime() { return 0; }
+
+        @Override public int getTotalProcessEnergy() { return 0; }
+
+        @Override public int getMultipleProcessTicks() { return 1; }
+
+        @Override public NBTTagCompound writeToNBT(NBTTagCompound nbt) { return nbt; }
     }
 }

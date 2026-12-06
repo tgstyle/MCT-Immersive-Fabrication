@@ -3,8 +3,7 @@ package mctmods.immersivefabrication.client.gui;
 import mctmods.immersivefabrication.ImmersiveFabrication;
 import mctmods.immersivefabrication.client.util.IFabGuiPainter;
 import mctmods.immersivefabrication.common.gui.ContainerTarStill;
-import mctmods.immersivefabrication.common.multiblocks.stone.tarstill.TarStillRules;
-import mctmods.immersivefabrication.common.multiblocks.stone.tarstill.logic.TileEntityTarStillMaster;
+import mctmods.immersivefabrication.common.multiblocks.stone.logic.TileEntityTarStillMaster;
 
 import com.immersiveconvergence.api.client.gui.GuiICContainerBase;
 import net.minecraft.client.renderer.GlStateManager;
@@ -48,18 +47,18 @@ public class GuiTarStill extends GuiICContainerBase {
         GlStateManager.color(1f, 1f, 1f, 1f);
         mc.getTextureManager().bindTexture(TEXTURE);
         drawTexturedModalRect(guiLeft, guiTop, 0, 0, PANEL_W, PANEL_H);
-        int burnMax = tile.getCooking().burnMax();
-        if (burnMax > 0) { IFabGuiPainter.fillUp(this, FLAME_X, FLAME_Y, FLAME_U, FLAME_V, FLAME_W, FLAME_H, tile.getCooking().burn() / (float) burnMax); }
-        IFabGuiPainter.fillRight(this, ARROW_X, ARROW_Y, ARROW_U, ARROW_V, ARROW_W, ARROW_H, tile.getCooking().progress() / (float) TarStillRules.CYCLE_TICKS);
-        IFabGuiPainter.tank(this, tile.getGas(), TarStillRules.TANK, GAS_FRAME_X, TANK_FRAME_Y, GAS_FLUID_U);
-        IFabGuiPainter.tank(this, tile.getCreosote(), TarStillRules.TANK, CREOSOTE_FRAME_X, TANK_FRAME_Y, CREOSOTE_FLUID_U);
+        int burnMax = tile.getBurnMax();
+        if (burnMax > 0) { IFabGuiPainter.fillUp(this, FLAME_X, FLAME_Y, FLAME_U, FLAME_V, FLAME_W, FLAME_H, tile.getBurn() / (float) burnMax); }
+        IFabGuiPainter.fillRight(this, ARROW_X, ARROW_Y, ARROW_U, ARROW_V, ARROW_W, ARROW_H, tile.getProgress() / (float) TileEntityTarStillMaster.CYCLE_TICKS);
+        IFabGuiPainter.tank(this, tile.getGas(), TileEntityTarStillMaster.TANK, GAS_FRAME_X, TANK_FRAME_Y, GAS_FLUID_U);
+        IFabGuiPainter.tank(this, tile.getCreosote(), TileEntityTarStillMaster.TANK, CREOSOTE_FRAME_X, TANK_FRAME_Y, CREOSOTE_FLUID_U);
     }
 
     @Override protected void renderHoveredToolTip(int mouseX, int mouseY) {
         super.renderHoveredToolTip(mouseX, mouseY);
         List<String> lines = new ArrayList<>();
-        IFabGuiPainter.tankTooltip(this, tile.getGas(), TarStillRules.TANK, GAS_FRAME_X, TANK_FRAME_Y, mouseX, mouseY, lines);
-        IFabGuiPainter.tankTooltip(this, tile.getCreosote(), TarStillRules.TANK, CREOSOTE_FRAME_X, TANK_FRAME_Y, mouseX, mouseY, lines);
+        IFabGuiPainter.tankTooltip(this, tile.getGas(), TileEntityTarStillMaster.TANK, GAS_FRAME_X, TANK_FRAME_Y, mouseX, mouseY, lines);
+        IFabGuiPainter.tankTooltip(this, tile.getCreosote(), TileEntityTarStillMaster.TANK, CREOSOTE_FRAME_X, TANK_FRAME_Y, mouseX, mouseY, lines);
         if (!lines.isEmpty()) { drawHoveringText(lines, mouseX, mouseY); }
     }
 }

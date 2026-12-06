@@ -3,9 +3,7 @@ package mctmods.immersivefabrication.client.gui;
 import mctmods.immersivefabrication.ImmersiveFabrication;
 import mctmods.immersivefabrication.client.util.IFabGuiPainter;
 import mctmods.immersivefabrication.common.gui.ContainerCokeOven;
-import mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.CokeOvenRules;
-import mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.CokeOvenStacks;
-import mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.logic.TileEntityCokeOvenMaster;
+import mctmods.immersivefabrication.common.multiblocks.stone.logic.TileEntityCokeOvenMaster;
 
 import com.immersiveconvergence.api.client.gui.GuiICContainerBase;
 import net.minecraft.client.renderer.GlStateManager;
@@ -58,36 +56,36 @@ public class GuiCokeOven extends GuiICContainerBase {
         GlStateManager.color(1f, 1f, 1f, 1f);
         mc.getTextureManager().bindTexture(TEXTURE);
         drawTexturedModalRect(guiLeft, guiTop, 0, 0, PANEL_W, PANEL_H);
-        if (tile.getCooking().burn(0) > 0) { drawTexturedModalRect(guiLeft + FLAME_LEFT_X, guiTop + FLAME_Y, FLAME_U, FLAME_V, FLAME_SIZE, FLAME_SIZE); }
-        if (tile.getCooking().burn(1) > 0) { drawTexturedModalRect(guiLeft + FLAME_RIGHT_X, guiTop + FLAME_Y, FLAME_U, FLAME_V, FLAME_SIZE, FLAME_SIZE); }
+        if (tile.getBurn(0) > 0) { drawTexturedModalRect(guiLeft + FLAME_LEFT_X, guiTop + FLAME_Y, FLAME_U, FLAME_V, FLAME_SIZE, FLAME_SIZE); }
+        if (tile.getBurn(1) > 0) { drawTexturedModalRect(guiLeft + FLAME_RIGHT_X, guiTop + FLAME_Y, FLAME_U, FLAME_V, FLAME_SIZE, FLAME_SIZE); }
         drawChamber();
         drawArrow();
-        IFabGuiPainter.tank(this, tile.getRcog(), CokeOvenRules.TANK, GAS_FRAME_X, TANK_FRAME_Y, GAS_FLUID_U);
-        IFabGuiPainter.tank(this, tile.getFlue(), CokeOvenRules.TANK, FLUE_FRAME_X, TANK_FRAME_Y, FLUE_FLUID_U);
+        IFabGuiPainter.tank(this, tile.getRcog(), TileEntityCokeOvenMaster.TANK, GAS_FRAME_X, TANK_FRAME_Y, GAS_FLUID_U);
+        IFabGuiPainter.tank(this, tile.getFlue(), TileEntityCokeOvenMaster.TANK, FLUE_FRAME_X, TANK_FRAME_Y, FLUE_FLUID_U);
     }
 
     private void drawChamber() {
         ItemStack chamber = tile.getChamber();
-        if (CokeOvenStacks.isCoalBlock(chamber)) {
+        if (TileEntityCokeOvenMaster.isCoalBlock(chamber)) {
             drawTexturedModalRect(guiLeft + CHAMBER_X, guiTop + CHAMBER_Y, COAL_U, CHAMBER_V, CHAMBER_SIZE, CHAMBER_SIZE);
-            if (tile.getCooking().lit() && !tile.isDoorOpen() && !tile.getCooking().paused()) {
+            if (tile.isLit() && !tile.isDoorOpen() && !tile.isPaused()) {
                 GlStateManager.enableBlend();
                 drawTexturedModalRect(guiLeft + CHAMBER_X, guiTop + CHAMBER_Y, GLOW_U, CHAMBER_V, CHAMBER_SIZE, CHAMBER_SIZE);
                 GlStateManager.disableBlend();
             }
         }
-        else if (CokeOvenStacks.isCokeBlock(chamber)) { drawTexturedModalRect(guiLeft + CHAMBER_X, guiTop + CHAMBER_Y, COKE_U, CHAMBER_V, CHAMBER_SIZE, CHAMBER_SIZE); }
+        else if (TileEntityCokeOvenMaster.isCokeBlock(chamber)) { drawTexturedModalRect(guiLeft + CHAMBER_X, guiTop + CHAMBER_Y, COKE_U, CHAMBER_V, CHAMBER_SIZE, CHAMBER_SIZE); }
     }
 
     private void drawArrow() {
-        IFabGuiPainter.fillUp(this, ARROW_X, ARROW_Y, ARROW_U, ARROW_V, ARROW_W, ARROW_H, tile.getCooking().progress() / ARROW_MAX);
+        IFabGuiPainter.fillUp(this, ARROW_X, ARROW_Y, ARROW_U, ARROW_V, ARROW_W, ARROW_H, tile.getProgress() / ARROW_MAX);
     }
 
     @Override protected void renderHoveredToolTip(int mouseX, int mouseY) {
         super.renderHoveredToolTip(mouseX, mouseY);
         List<String> lines = new ArrayList<>();
-        IFabGuiPainter.tankTooltip(this, tile.getRcog(), CokeOvenRules.TANK, GAS_FRAME_X, TANK_FRAME_Y, mouseX, mouseY, lines);
-        IFabGuiPainter.tankTooltip(this, tile.getFlue(), CokeOvenRules.TANK, FLUE_FRAME_X, TANK_FRAME_Y, mouseX, mouseY, lines);
+        IFabGuiPainter.tankTooltip(this, tile.getRcog(), TileEntityCokeOvenMaster.TANK, GAS_FRAME_X, TANK_FRAME_Y, mouseX, mouseY, lines);
+        IFabGuiPainter.tankTooltip(this, tile.getFlue(), TileEntityCokeOvenMaster.TANK, FLUE_FRAME_X, TANK_FRAME_Y, mouseX, mouseY, lines);
         if (!lines.isEmpty()) { drawHoveringText(lines, mouseX, mouseY); }
     }
 }

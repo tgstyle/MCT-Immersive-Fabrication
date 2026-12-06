@@ -27,7 +27,7 @@ import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
-public class StairsBlock extends ICBlockBase<StairsType> {
+public class StairsBlock extends ICBlockBase<StairsBlock.StairsType> {
     private static final PropertyDirection FACING = BlockHorizontal.FACING;
     private static final PropertyEnum<BlockStairs.EnumHalf> HALF = BlockStairs.HALF;
     private static final PropertyEnum<BlockStairs.EnumShape> SHAPE = BlockStairs.SHAPE;
@@ -143,5 +143,10 @@ public class StairsBlock extends ICBlockBase<StairsType> {
             range[base + (side.getAxisDirection() == EnumFacing.AxisDirection.POSITIVE ? 0 : 1)] = 0.5D;
         }
         return new AxisAlignedBB(range[0], top ? 0.0D : 0.5D, range[2], range[1], top ? 0.5D : 1.0D, range[3]);
+    }
+
+    @SuppressWarnings("unused")
+    public enum StairsType implements IFabBlockEnum {
+        STAIRS
     }
 }

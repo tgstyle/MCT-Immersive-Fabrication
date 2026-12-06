@@ -25,14 +25,21 @@ import net.minecraft.util.ITickable;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraftforge.common.capabilities.Capability;
+import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
 import net.minecraftforge.fluids.capability.IFluidHandler;
+import net.minecraftforge.fluids.capability.IFluidTankProperties;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 public class TileEntityIndustrialPump extends ICTileEntityBase implements ITickable, IICInternalFluxHandler {
     private static final int CAPACITY = 8000;
@@ -43,9 +50,15 @@ public class TileEntityIndustrialPump extends ICTileEntityBase implements ITicka
     private static final int KEEP_PERIOD = 20;
     private static final int ACTIVE_HOLD = PERIOD + 1;
     private static final double DEGREES_PER_TICK = 72.0D;
+    private static final int CLOSED_MAX = 2048;
+    private static final int STEPS = 64;
     final ICFluidTank tank = new ICFluidTank(TANK, this::markDirty);
     private final ICFluxStorage energy = new ICFluxStorage(CAPACITY);
-    private final PumpArea area = new PumpArea();
+    private final ArrayDeque<BlockPos> areaOpen = new ArrayDeque<>();
+    private final List<BlockPos> areaClosed = new ArrayList<>();
+    private final Set<BlockPos> areaSeen = new HashSet<>();
+    @Nullable private Fluid areaFluid;
+    private boolean areaScanning;
     private final PumpFluidHandler[] handlers = new PumpFluidHandler[6];
     private int[] sideConfig = PumpFaces.defaults();
     private boolean dummy;
@@ -68,7 +81,7 @@ public class TileEntityIndustrialPump extends ICTileEntityBase implements ITicka
 
     public void cycle(EnumFacing side) {
         sideConfig[side.getIndex()] = PumpFaces.next(side, sideConfig[side.getIndex()]);
-        area.clear();
+        clearArea();
         markDirty();
         markContainingBlockForUpdate(null);
     }
@@ -96,7 +109,7 @@ public class TileEntityIndustrialPump extends ICTileEntityBase implements ITicka
             for (EnumFacing side : EnumFacing.VALUES) { if (sideConfig[side.getIndex()] == PumpFaces.INPUT && pull(side)) { moved = true; } }
             if (pumpArea()) { moved = true; }
         }
-        area.scan(world);
+        scanArea();
         long time = world.getTotalWorldTime();
         if (moved) { lastMoved = time; }
         boolean running = time - lastMoved <= ACTIVE_HOLD;
@@ -120,19 +133,19 @@ public class TileEntityIndustrialPump extends ICTileEntityBase implements ITicka
     private boolean pumpArea() {
         int phase = (int)Math.floorMod(world.getTotalWorldTime() - (pos.getX() ^ pos.getZ()), PERIOD);
         if (phase % KEEP_PERIOD != 0) { return false; }
-        BlockPos target = area.target();
+        BlockPos target = areaTarget();
         if (target == null) {
-            if (phase == 0 && !area.scanning()) { area.restart(pos, sideConfig); }
+            if (phase == 0 && !areaScanning) { restartArea(pos, sideConfig); }
             return false;
         }
         FluidStack stack = FluidBlocks.source(world, target);
         if (stack == null || !PumpSources.pumps(stack.getFluid())) {
-            area.dropTarget();
+            dropAreaTarget();
             return false;
         }
         IBlockState replacement = PumpSources.replacement(stack.getFluid());
         if (replacement == null && FluidBlocks.adjacentSources(world, target, stack.getFluid()) < IFabCommonConfig.pump.pump_keep_min_sources) {
-            area.dropTarget();
+            dropAreaTarget();
             return false;
         }
         if (replacement != null && phase != 0) { return false; }
@@ -140,12 +153,53 @@ public class TileEntityIndustrialPump extends ICTileEntityBase implements ITicka
         energy.extractEnergy(CONSUMPTION, false);
         if (replacement != null) {
             FluidBlocks.take(world, target, replacement);
-            area.dropTarget();
+            dropAreaTarget();
         }
         tank.fill(stack, true);
         markDirty();
         return true;
     }
+
+    private void clearArea() {
+        areaOpen.clear();
+        areaClosed.clear();
+        areaSeen.clear();
+        areaFluid = null;
+        areaScanning = false;
+    }
+
+    private void restartArea(BlockPos origin, int[] sideConfig) {
+        clearArea();
+        for (EnumFacing side : EnumFacing.VALUES) {
+            if (sideConfig[side.getIndex()] != PumpFaces.INPUT) { continue; }
+            BlockPos start = origin.offset(side);
+            if (areaSeen.add(start)) { areaOpen.addLast(start); }
+        }
+        areaScanning = !areaOpen.isEmpty();
+    }
+
+    private void scanArea() {
+        if (!areaScanning) { return; }
+        int steps = 0;
+        while (steps++ < STEPS && areaClosed.size() < CLOSED_MAX && !areaOpen.isEmpty()) {
+            BlockPos next = areaOpen.pollFirst();
+            Fluid here = FluidBlocks.fluidAt(world, next);
+            if (!areaAccepts(here)) { continue; }
+            areaFluid = here;
+            if (FluidBlocks.source(world, next) != null) { areaClosed.add(next); }
+            for (EnumFacing side : EnumFacing.VALUES) {
+                BlockPos around = next.offset(side);
+                if (areaAccepts(FluidBlocks.fluidAt(world, around)) && areaSeen.add(around)) { areaOpen.addLast(around); }
+            }
+        }
+        areaScanning = areaClosed.size() < CLOSED_MAX && !areaOpen.isEmpty();
+    }
+
+    @Nullable private BlockPos areaTarget() { return areaClosed.isEmpty() ? null : areaClosed.get(areaClosed.size() - 1); }
+
+    private void dropAreaTarget() { areaClosed.remove(areaClosed.size() - 1); }
+
+    private boolean areaAccepts(@Nullable Fluid candidate) { return candidate != null && PumpSources.pumps(candidate) && (areaFluid == null || candidate == areaFluid); }
 
     private int output(FluidStack fs) {
         if (fs.amount <= 0) { return 0; }
@@ -214,7 +268,7 @@ public class TileEntityIndustrialPump extends ICTileEntityBase implements ITicka
     @SuppressWarnings("unchecked") @Override public <T> T getCapability(@Nonnull Capability<T> capability, @Nullable EnumFacing facing) {
         if (capability != CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY || facing == null || dummy || config(facing) == PumpFaces.NONE) { return super.getCapability(capability, facing); }
         int i = facing.getIndex();
-        if (handlers[i] == null) { handlers[i] = new PumpFluidHandler(this, facing); }
+        if (handlers[i] == null) { handlers[i] = new PumpFluidHandler(facing); }
         return (T)handlers[i];
     }
 
@@ -234,5 +288,19 @@ public class TileEntityIndustrialPump extends ICTileEntityBase implements ITicka
         if (descPacket) { nbt.setBoolean("active", active); }
         nbt.setTag("tank", tank.writeToNBT(new NBTTagCompound()));
         energy.writeToNBT(nbt);
+    }
+
+    private final class PumpFluidHandler implements IFluidHandler {
+        private final EnumFacing side;
+
+        private PumpFluidHandler(EnumFacing side) { this.side = side; }
+
+        @Override public IFluidTankProperties[] getTankProperties() { return tank.getTankProperties(); }
+
+        @Override public int fill(FluidStack resource, boolean doFill) { return resource == null || config(side) != PumpFaces.INPUT ? 0 : tank.fill(resource, doFill); }
+
+        @Override @Nullable public FluidStack drain(FluidStack resource, boolean doDrain) { return resource == null || config(side) != PumpFaces.OUTPUT ? null : tank.drain(resource, doDrain); }
+
+        @Override @Nullable public FluidStack drain(int maxDrain, boolean doDrain) { return config(side) != PumpFaces.OUTPUT ? null : tank.drain(maxDrain, doDrain); }
     }
 }

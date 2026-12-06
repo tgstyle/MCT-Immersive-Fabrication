@@ -2,8 +2,7 @@ package mctmods.immersivefabrication.client.renderer;
 
 import mctmods.immersivefabrication.client.models.IFabModels;
 import mctmods.immersivefabrication.common.multiblocks.stone.StoneMultiblocks;
-import mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.CokeOvenRules;
-import mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.logic.TileEntityCokeOvenMaster;
+import mctmods.immersivefabrication.common.multiblocks.stone.logic.TileEntityCokeOvenMaster;
 
 import com.immersiveconvergence.api.client.ICClientUtils;
 import com.immersiveconvergence.api.client.RenderUtils;
@@ -50,9 +49,9 @@ public class CokeOvenRenderer extends TileEntitySpecialRenderer<TileEntityCokeOv
     }
 
     private static float doorAngle(TileEntityCokeOvenMaster oven, float partialTicks) {
-        float t = MathHelper.clamp(((oven.getWorld().getTotalWorldTime() - oven.getDoorTime()) + partialTicks) / CokeOvenRules.DOOR_TICKS, 0.0F, 1.0F);
+        float t = MathHelper.clamp(((oven.getWorld().getTotalWorldTime() - oven.getDoorTime()) + partialTicks) / TileEntityCokeOvenMaster.DOOR_TICKS, 0.0F, 1.0F);
         float eased = t * t * (3.0F - 2.0F * t);
-        return DOOR_SIGN * CokeOvenRules.DOOR_ANGLE * (oven.isDoorOpen() ? eased : 1.0F - eased);
+        return DOOR_SIGN * TileEntityCokeOvenMaster.DOOR_ANGLE * (oven.isDoorOpen() ? eased : 1.0F - eased);
     }
 
     private void drawDoor(TileEntityCokeOvenMaster oven, float partialTicks) {

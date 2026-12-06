@@ -1,8 +1,7 @@
-package mctmods.immersivefabrication.common.multiblocks.stone.tarstill.logic;
+package mctmods.immersivefabrication.common.multiblocks.stone.logic;
 
 import mctmods.immersivefabrication.common.gui.IFabGuiIds;
-import mctmods.immersivefabrication.common.multiblocks.stone.logic.StoneSlaveBase;
-import mctmods.immersivefabrication.common.multiblocks.stone.tarstill.TarStillMultiblock;
+import mctmods.immersivefabrication.common.multiblocks.stone.TarStillMultiblock;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;

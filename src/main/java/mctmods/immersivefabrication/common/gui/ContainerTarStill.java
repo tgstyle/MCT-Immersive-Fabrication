@@ -1,8 +1,7 @@
 package mctmods.immersivefabrication.common.gui;
 
 import mctmods.immersivefabrication.common.multiblocks.stone.StoneMultiblocks;
-import mctmods.immersivefabrication.common.multiblocks.stone.tarstill.TarStillRules;
-import mctmods.immersivefabrication.common.multiblocks.stone.tarstill.logic.TileEntityTarStillMaster;
+import mctmods.immersivefabrication.common.multiblocks.stone.logic.TileEntityTarStillMaster;
 
 import com.immersiveconvergence.api.gui.ICContainerBase;
 import com.immersiveconvergence.api.gui.ICSlot;
@@ -16,10 +15,10 @@ public class ContainerTarStill extends ICContainerBase<TileEntityTarStillMaster>
 
     public ContainerTarStill(InventoryPlayer inventoryPlayer, TileEntityTarStillMaster tile) {
         super(inventoryPlayer, tile);
-        slotCount = TarStillRules.SLOTS;
-        addSlotToContainer(new FuelSlot(TarStillRules.FUEL_SLOT, 39, 41));
-        addSlotToContainer(new ICSlot.FluidContainer(this, inv, TarStillRules.BUCKET_IN, 151, 17, ICSlot.FluidContainer.ANY));
-        addSlotToContainer(new ICSlot.Output(this, inv, TarStillRules.BUCKET_OUT, 151, 50));
+        slotCount = TileEntityTarStillMaster.SLOTS;
+        addSlotToContainer(new FuelSlot(TileEntityTarStillMaster.FUEL_SLOT, 39, 41));
+        addSlotToContainer(new ICSlot.FluidContainer(this, inv, TileEntityTarStillMaster.BUCKET_IN, 151, 17, ICSlot.FluidContainer.ANY));
+        addSlotToContainer(new ICSlot.Output(this, inv, TileEntityTarStillMaster.BUCKET_OUT, 151, 50));
         for (Slot slot : PlayerSlots.playerInventorySlots(inventoryPlayer, 84)) { addSlotToContainer(slot); }
     }
 

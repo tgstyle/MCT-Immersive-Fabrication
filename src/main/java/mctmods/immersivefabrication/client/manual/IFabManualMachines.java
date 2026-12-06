@@ -1,8 +1,8 @@
 package mctmods.immersivefabrication.client.manual;
 
 import mctmods.immersivefabrication.common.blocks.metal.structure.StructureType;
-import mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.CokeOvenMultiblock;
-import mctmods.immersivefabrication.common.multiblocks.stone.tarstill.TarStillMultiblock;
+import mctmods.immersivefabrication.common.multiblocks.stone.CokeOvenMultiblock;
+import mctmods.immersivefabrication.common.multiblocks.stone.TarStillMultiblock;
 import mctmods.immersivefabrication.core.registration.IFabBlocks;
 
 import com.immersiveconvergence.api.manual.ICManual;

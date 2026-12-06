@@ -1,8 +1,8 @@
 package mctmods.immersivefabrication.core.registration;
 
-import mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.CokeOvenMultiblock;
+import mctmods.immersivefabrication.common.multiblocks.stone.CokeOvenMultiblock;
 
-import mctmods.immersivefabrication.common.multiblocks.stone.tarstill.TarStillMultiblock;
+import mctmods.immersivefabrication.common.multiblocks.stone.TarStillMultiblock;
 
 import com.immersiveconvergence.api.multiblock.MultiblockRegistry;
 

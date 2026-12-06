@@ -3,7 +3,6 @@ package mctmods.immersivefabrication.common.blocks.metal.structure;
 import mctmods.immersivefabrication.common.blocks.metal.structure.logic.TileEntityFluidPipe;
 import mctmods.immersivefabrication.common.blocks.metal.structure.logic.TileEntityHeatingElement;
 import mctmods.immersivefabrication.common.blocks.metal.structure.logic.TileEntityIndustrialPump;
-import mctmods.immersivefabrication.common.util.PipeArms;
 import mctmods.immersivefabrication.common.util.PumpFaces;
 import mctmods.immersivefabrication.core.util.IFabContext;
 
@@ -47,6 +46,9 @@ public class StructureBlock extends ICBlockBase<StructureType> {
     public static final IUnlistedProperty<Integer> COLOR = Properties.toUnlisted(PropertyInteger.create("color", 0, 15));
     private static final AxisAlignedBB PIPE_BOX = new AxisAlignedBB(0.25D, 0.0D, 0.25D, 0.75D, 1.0D, 0.75D);
     private static final AxisAlignedBB PUMP_TOP_BOX = new AxisAlignedBB(0.125D, 0.0D, 0.125D, 0.875D, 1.0D, 0.9375D);
+    private static final double ARM_LOW = 0.25D;
+    private static final double ARM_HIGH = 0.75D;
+    private static final double ARM_EDGE = 0.01D;
     private static final AxisAlignedBB[] PIPE_BOXES = pipeBoxes();
     private static final String[] DYES = {"dyeBlack", "dyeRed", "dyeGreen", "dyeBrown", "dyeBlue", "dyePurple", "dyeCyan", "dyeLightGray", "dyeGray", "dyePink", "dyeLime", "dyeYellow", "dyeLightBlue", "dyeMagenta", "dyeOrange", "dyeWhite"};
 
@@ -161,7 +163,7 @@ public class StructureBlock extends ICBlockBase<StructureType> {
         ItemStack held = player.getHeldItem(hand);
         if (ICUtils.isToggleTool(held)) {
             TileEntity pipe = world.isRemote ? null : world.getTileEntity(pos);
-            if (pipe instanceof TileEntityFluidPipe) { ((TileEntityFluidPipe)pipe).toggleSide(PipeArms.at(side, hitX, hitY, hitZ)); }
+            if (pipe instanceof TileEntityFluidPipe) { ((TileEntityFluidPipe)pipe).toggleSide(armAt(side, hitX, hitY, hitZ)); }
             return true;
         }
         EnumDyeColor dye = player.isSneaking() ? null : dyeColor(held);
@@ -235,5 +237,23 @@ public class StructureBlock extends ICBlockBase<StructureType> {
         EnumDyeColor color = pipe == null ? null : pipe.getColor();
         if (color != null) { stack.setTagInfo("color", new NBTTagInt(color.getMetadata())); }
         return stack;
+    }
+
+    private static EnumFacing armAt(EnumFacing side, float hitX, float hitY, float hitZ) {
+        double[] hit = {hitY, hitZ, hitX};
+        double along = hit[side.getIndex() >> 1];
+        if (along < ARM_EDGE || along > 1.0D - ARM_EDGE) { return side; }
+        EnumFacing best = side;
+        double far = 0.0D;
+        for (EnumFacing f : EnumFacing.VALUES) {
+            if (f.getAxis() == side.getAxis()) { continue; }
+            double v = hit[f.getIndex() >> 1];
+            double out = f.getAxisDirection() == EnumFacing.AxisDirection.POSITIVE ? v - ARM_HIGH : ARM_LOW - v;
+            if (out > far) {
+                far = out;
+                best = f;
+            }
+        }
+        return best;
     }
 }

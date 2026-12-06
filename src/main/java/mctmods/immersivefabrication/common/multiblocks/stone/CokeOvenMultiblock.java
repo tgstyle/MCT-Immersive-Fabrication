@@ -1,8 +1,6 @@
-package mctmods.immersivefabrication.common.multiblocks.stone.cokeoven;
+package mctmods.immersivefabrication.common.multiblocks.stone;
 
-import mctmods.immersivefabrication.common.multiblocks.stone.StoneMultiblock;
-import mctmods.immersivefabrication.common.multiblocks.stone.StoneMultiblockType;
-import mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.logic.TileEntityCokeOvenSlave;
+import mctmods.immersivefabrication.common.multiblocks.stone.logic.TileEntityCokeOvenSlave;
 
 import com.immersiveconvergence.api.multiblock.TemplateMultiblock;
 import net.minecraft.util.EnumFacing;

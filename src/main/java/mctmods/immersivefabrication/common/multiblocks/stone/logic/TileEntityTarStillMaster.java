@@ -1,10 +1,8 @@
-package mctmods.immersivefabrication.common.multiblocks.stone.tarstill.logic;
+package mctmods.immersivefabrication.common.multiblocks.stone.logic;
 
+import mctmods.immersivefabrication.common.multiblocks.stone.StoneItemInput;
 import mctmods.immersivefabrication.common.multiblocks.stone.StoneItemInputHolder;
 import mctmods.immersivefabrication.common.multiblocks.stone.StoneMultiblocks;
-import mctmods.immersivefabrication.common.multiblocks.stone.tarstill.TarStillCooking;
-import mctmods.immersivefabrication.common.multiblocks.stone.tarstill.TarStillInput;
-import mctmods.immersivefabrication.common.multiblocks.stone.tarstill.TarStillRules;
 import mctmods.immersivefabrication.common.util.FluidTanks;
 import mctmods.immersivefabrication.core.registration.IFabFluids;
 
@@ -26,11 +24,23 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 public class TileEntityTarStillMaster extends TileEntityTarStillSlave implements IICInventory, ITileSyncReceiver, ICBlockInterfaces.IActiveState, ICFluidTank.TankListener, StoneItemInputHolder {
-    private NonNullList<ItemStack> inventory = NonNullList.withSize(TarStillRules.SLOTS, ItemStack.EMPTY);
-    private final ICFluidTank gas = new ICFluidTank(TarStillRules.TANK, this);
-    private final ICFluidTank creosote = new ICFluidTank(TarStillRules.TANK, this);
-    private final TarStillCooking cooking = new TarStillCooking();
-    private final TarStillInput input = new TarStillInput(this);
+    public static final int TANK = 8000;
+    public static final int CYCLE_TICKS = 120;
+    public static final int GAS_PER_CYCLE = 25;
+    public static final int CREOSOTE_HALF_PER_CYCLE = 125;
+    public static final int FUEL_SLOT = 0;
+    public static final int BUCKET_IN = 1;
+    public static final int BUCKET_OUT = 2;
+    public static final int SLOTS = 3;
+    private NonNullList<ItemStack> inventory = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
+    private final ICFluidTank gas = new ICFluidTank(TANK, this);
+    private final ICFluidTank creosote = new ICFluidTank(TANK, this);
+    private int progress;
+    private int creosoteRemainder;
+    private int burn;
+    private int burnMax;
+    private boolean paused;
+    private final Input input = new Input(this);
     private final IFluidTank[] internalTanks = {gas, creosote};
 
     @Override public boolean isDummy() { return false; }
@@ -48,7 +58,7 @@ public class TileEntityTarStillMaster extends TileEntityTarStillSlave implements
 
     @Override protected boolean canDrainTankFrom(int iTank, @Nonnull EnumFacing side, BlockPos position) { return iTank == 1 && isPoI("fluid_output0", side, position); }
 
-    @Override public TarStillInput getInput() { return input; }
+    @Override public StoneItemInput getInput() { return input; }
 
     @Override public TileEntityTarStillMaster master() { return this; }
 
@@ -57,16 +67,16 @@ public class TileEntityTarStillMaster extends TileEntityTarStillSlave implements
         super.update();
         if (world.isRemote) { return; }
         boolean wasActive = getIsActive();
-        boolean wasPaused = cooking.paused();
-        TarStillCooking.Result result = cooking.tick(StoneMultiblocks.burnTime(inventory.get(TarStillRules.FUEL_SLOT)), gas.getFluidAmount(), creosote.getFluidAmount());
+        boolean wasPaused = paused;
+        Result result = tick(StoneMultiblocks.burnTime(inventory.get(FUEL_SLOT)), gas.getFluidAmount(), creosote.getFluidAmount());
         boolean changed = result.consume;
-        if (result.consume) { StoneMultiblocks.consumeOne(inventory, TarStillRules.FUEL_SLOT); }
+        if (result.consume) { StoneMultiblocks.consumeOne(inventory, FUEL_SLOT); }
         if (result.gas > 0) { gas.drain(result.gas, true); }
         if (result.creosote > 0) { creosote.fill(new FluidStack(IFabFluids.creosote, result.creosote), true); }
         changed |= bucketStep();
         StoneMultiblocks.pushFluid(this, "fluid_output0", creosote);
         boolean active = getIsActive();
-        if (active != wasActive || cooking.paused() != wasPaused) {
+        if (active != wasActive || paused != wasPaused) {
             markContainingBlockForUpdate(null);
             notifyNearbyClients();
         }
@@ -75,32 +85,41 @@ public class TileEntityTarStillMaster extends TileEntityTarStillSlave implements
     }
 
     private boolean bucketStep() {
-        ItemStack in = inventory.get(TarStillRules.BUCKET_IN);
+        ItemStack in = inventory.get(BUCKET_IN);
         if (creosote.getFluidAmount() <= 0 || in.isEmpty()) { return false; }
-        ItemStack out = inventory.get(TarStillRules.BUCKET_OUT);
+        ItemStack out = inventory.get(BUCKET_OUT);
         ItemStack filled = ICUtils.fillFluidContainer(creosote, in, out, null);
         if (filled.isEmpty()) { return false; }
-        if (in.getCount() == 1 && !ICUtils.isFluidContainerFull(filled)) { inventory.set(TarStillRules.BUCKET_IN, filled); }
+        if (in.getCount() == 1 && !ICUtils.isFluidContainerFull(filled)) { inventory.set(BUCKET_IN, filled); }
         else {
-            if (out.isEmpty()) { inventory.set(TarStillRules.BUCKET_OUT, filled); }
+            if (out.isEmpty()) { inventory.set(BUCKET_OUT, filled); }
             else { out.grow(filled.getCount()); }
-            ICUtils.modifyInvStackSize(inventory, TarStillRules.BUCKET_IN, -filled.getCount());
+            ICUtils.modifyInvStackSize(inventory, BUCKET_IN, -filled.getCount());
         }
-        doGraphicalUpdates(TarStillRules.BUCKET_IN);
-        doGraphicalUpdates(TarStillRules.BUCKET_OUT);
+        doGraphicalUpdates(BUCKET_IN);
+        doGraphicalUpdates(BUCKET_OUT);
         return true;
     }
 
     private void writeOwn(NBTTagCompound nbt) {
         nbt.setTag("inventory", ICUtils.writeInventory(inventory));
-        cooking.writeNBT(nbt);
+        nbt.setInteger("processTimeRemaining", progress == 0 ? 0 : CYCLE_TICKS - progress);
+        nbt.setInteger("creosoteRemainder", creosoteRemainder);
+        nbt.setInteger("burnRemaining", burn);
+        nbt.setInteger("totalBurnTime", burnMax);
+        nbt.setBoolean("paused", paused);
         nbt.setTag("tank0", gas.writeToNBT(new NBTTagCompound()));
         nbt.setTag("tank1", creosote.writeToNBT(new NBTTagCompound()));
     }
 
     private void readOwn(NBTTagCompound nbt) {
-        inventory = ICUtils.readInventory(nbt.getTagList("inventory", 10), TarStillRules.SLOTS);
-        cooking.readNBT(nbt);
+        inventory = ICUtils.readInventory(nbt.getTagList("inventory", 10), SLOTS);
+        int remaining = nbt.getInteger("processTimeRemaining");
+        progress = remaining <= 0 ? 0 : CYCLE_TICKS - Math.min(remaining, CYCLE_TICKS);
+        creosoteRemainder = nbt.getInteger("creosoteRemainder");
+        burn = nbt.getInteger("burnRemaining");
+        burnMax = nbt.getInteger("totalBurnTime");
+        paused = nbt.getBoolean("paused");
         FluidTanks.read(gas, nbt.getCompoundTag("tank0"));
         FluidTanks.read(creosote, nbt.getCompoundTag("tank1"));
     }
@@ -142,17 +161,82 @@ public class TileEntityTarStillMaster extends TileEntityTarStillSlave implements
     @Override public NonNullList<ItemStack> getInventory() { return inventory; }
 
     @Override public boolean isStackValid(int slot, ItemStack stack) {
-        if (slot == TarStillRules.FUEL_SLOT) { return StoneMultiblocks.isFuel(stack); }
-        return slot == TarStillRules.BUCKET_IN && FluidUtil.getFluidHandler(stack) != null;
+        if (slot == FUEL_SLOT) { return StoneMultiblocks.isFuel(stack); }
+        return slot == BUCKET_IN && FluidUtil.getFluidHandler(stack) != null;
     }
 
     @Override public void doGraphicalUpdates(int slot) { StoneMultiblocks.saveAndSync(this, null); }
 
-    @Override public boolean getIsActive() { return cooking.lit() && !cooking.paused(); }
+    @Override public boolean getIsActive() { return isLit() && !paused; }
 
     public ICFluidTank getGas() { return gas; }
 
     public ICFluidTank getCreosote() { return creosote; }
 
-    public TarStillCooking getCooking() { return cooking; }
+    public int getProgress() { return progress; }
+
+    public int getBurn() { return burn; }
+
+    public int getBurnMax() { return burnMax; }
+
+    public boolean isLit() { return burn > 0; }
+
+    private Result tick(int fuelBurnTime, int gasAmount, int creosoteAmount) {
+        Result result = new Result();
+        if (burn == 0 && fuelBurnTime <= 0) {
+            paused = false;
+            return result;
+        }
+        int next = progress + 1;
+        int needGas = next * GAS_PER_CYCLE / CYCLE_TICKS - progress * GAS_PER_CYCLE / CYCLE_TICKS;
+        int half = creosoteRemainder + next * CREOSOTE_HALF_PER_CYCLE / CYCLE_TICKS - progress * CREOSOTE_HALF_PER_CYCLE / CYCLE_TICKS;
+        int needCreosote = half / 2;
+        if (gasAmount <= 0 || gasAmount < needGas || creosoteAmount + needCreosote > TANK) {
+            paused = true;
+            return result;
+        }
+        paused = false;
+        if (burn == 0) {
+            result.consume = true;
+            burn = fuelBurnTime;
+            burnMax = fuelBurnTime;
+        }
+        burn--;
+        progress = next % CYCLE_TICKS;
+        creosoteRemainder = half % 2;
+        result.gas = needGas;
+        result.creosote = needCreosote;
+        return result;
+    }
+
+    private static final class Result {
+        public boolean consume;
+        public int gas;
+        public int creosote;
+    }
+
+    private static final class Input extends StoneItemInput {
+        private final TileEntityTarStillMaster still;
+
+        private Input(TileEntityTarStillMaster still) {
+            super(still);
+            this.still = still;
+        }
+
+        @Override public int getSlots() { return 1; }
+
+        @Override @Nonnull public ItemStack getStackInSlot(int slot) { return slot == 0 ? still.getInventory().get(FUEL_SLOT) : ItemStack.EMPTY; }
+
+        @Override @Nonnull public ItemStack insertItem(int slot, @Nonnull ItemStack stack, boolean simulate) {
+            if (slot != 0 || stack.isEmpty() || !StoneMultiblocks.isFuel(stack)) { return stack; }
+            NonNullList<ItemStack> fuel = NonNullList.withSize(1, ItemStack.EMPTY);
+            fuel.set(0, still.getInventory().get(FUEL_SLOT));
+            ItemStack remaining = insertStacked(fuel, 0, stack, simulate);
+            if (remaining.getCount() < stack.getCount() && !simulate) {
+                still.getInventory().set(FUEL_SLOT, fuel.get(0));
+                sync(FUEL_SLOT);
+            }
+            return remaining;
+        }
+    }
 }

@@ -13,6 +13,7 @@ import net.minecraft.block.state.BlockStateContainer;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.IStringSerializable;
 import net.minecraft.util.NonNullList;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
@@ -22,6 +23,7 @@ import net.minecraftforge.common.EnumPlantType;
 
 import javax.annotation.Nonnull;
 import java.util.Arrays;
+import java.util.Locale;
 import java.util.Random;
 
 public class FlaxBlock extends BlockBush implements IGrowable {
@@ -95,5 +97,13 @@ public class FlaxBlock extends BlockBush implements IGrowable {
     @Override public void grow(@Nonnull World world, @Nonnull Random random, @Nonnull BlockPos pos, @Nonnull IBlockState state) {
         int age = state.getValue(TYPE).ordinal();
         setAge(world, pos, state, age + 1 + random.nextInt(Math.max(1, RIPE_STAGE - age)));
+    }
+
+    public enum FlaxStage implements IStringSerializable {
+        STAGE0, STAGE1, STAGE2, STAGE3, STAGE4, STAGE5;
+
+        public static final FlaxStage RIPE = STAGE5;
+
+        @Override @Nonnull public String getName() { return name().toLowerCase(Locale.ROOT); }
     }
 }
