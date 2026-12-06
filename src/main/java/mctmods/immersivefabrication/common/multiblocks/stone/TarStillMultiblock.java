@@ -1,6 +1,5 @@
-package mctmods.immersivefabrication.common.multiblocks.stone.tarstill;
+package mctmods.immersivefabrication.common.multiblocks.stone;
 
-import mctmods.immersivefabrication.common.multiblocks.stone.StoneMultiblock;
 import mctmods.immersivefabrication.core.registration.IFabMultiblocks;
 
 public class TarStillMultiblock extends StoneMultiblock {

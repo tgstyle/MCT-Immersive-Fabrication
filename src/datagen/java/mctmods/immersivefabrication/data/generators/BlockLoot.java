@@ -3,7 +3,7 @@ package mctmods.immersivefabrication.data.generators;
 import mctmods.immersivefabrication.common.blocks.metal.ore.OreType;
 import mctmods.immersivefabrication.common.blocks.metal.structure.IndustrialPumpBlock;
 import mctmods.immersivefabrication.common.blocks.plant.flax.FlaxBlock;
-import mctmods.immersivefabrication.common.blocks.plant.flax.FlaxStage;
+import mctmods.immersivefabrication.common.blocks.plant.flax.FlaxBlock.FlaxStage;
 import mctmods.immersivefabrication.core.registration.IFabBlocks;
 import mctmods.immersivefabrication.core.registration.IFabDataComponents;
 import mctmods.immersivefabrication.core.registration.IFabItems;

@@ -1,6 +1,5 @@
-package mctmods.immersivefabrication.common.multiblocks.stone.cokeoven;
+package mctmods.immersivefabrication.common.multiblocks.stone;
 
-import mctmods.immersivefabrication.common.multiblocks.stone.StoneMultiblock;
 import mctmods.immersivefabrication.core.registration.IFabMultiblocks;
 
 import net.minecraft.core.BlockPos;

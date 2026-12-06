@@ -2,8 +2,7 @@ package mctmods.immersivefabrication.client.renderer;
 
 import mctmods.immersivefabrication.client.models.CokeOvenModels;
 import mctmods.immersivefabrication.common.multiblocks.stone.StoneMultiblocks;
-import mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.CokeOvenRules;
-import mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.logic.CokeOvenLogic;
+import mctmods.immersivefabrication.common.multiblocks.stone.logic.CokeOvenLogic;
 
 import com.immersiveconvergence.api.client.RenderUtils;
 import com.immersiveconvergence.api.multiblock.blocks.registry.MultiblockBlockEntityMaster;
@@ -62,9 +61,9 @@ public class CokeOvenRenderer implements BlockEntityRenderer<MultiblockBlockEnti
     }
 
     private static float doorAngle(Level level, CokeOvenLogic.State state, float partialTicks) {
-        float t = Mth.clamp(((level.getGameTime() - state.getDoorTime()) + partialTicks) / CokeOvenRules.DOOR_TICKS, 0.0F, 1.0F);
+        float t = Mth.clamp(((level.getGameTime() - state.getDoorTime()) + partialTicks) / CokeOvenLogic.DOOR_TICKS, 0.0F, 1.0F);
         float eased = t * t * (3.0F - 2.0F * t);
-        return DOOR_SIGN * CokeOvenRules.DOOR_ANGLE * (state.isDoorOpen() ? eased : 1.0F - eased);
+        return DOOR_SIGN * CokeOvenLogic.DOOR_ANGLE * (state.isDoorOpen() ? eased : 1.0F - eased);
     }
 
     private static void drawDoor(BlockPos pos, Level level, CokeOvenLogic.State state, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {

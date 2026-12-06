@@ -3,18 +3,17 @@ package mctmods.immersivefabrication.client.gui;
 import mctmods.immersivefabrication.ImmersiveFabrication;
 import mctmods.immersivefabrication.client.util.IFabGuiPainter;
 import mctmods.immersivefabrication.common.gui.CokeOvenMenu;
-import mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.CokeOvenRules;
-import mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.CokeOvenStacks;
+import mctmods.immersivefabrication.common.multiblocks.stone.logic.CokeOvenLogic;
 
 import com.immersiveconvergence.api.client.gui.BaseContainerScreen;
 import com.mojang.blaze3d.systems.RenderSystem;
+import java.util.function.Consumer;
+import javax.annotation.Nonnull;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
-import javax.annotation.Nonnull;
-import java.util.function.Consumer;
 
 public class CokeOvenScreen extends BaseContainerScreen<CokeOvenMenu> {
     private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(ImmersiveFabrication.MODID, "textures/gui/coke_oven.png");
@@ -57,13 +56,13 @@ public class CokeOvenScreen extends BaseContainerScreen<CokeOvenMenu> {
         if (menu.getBurn(1) > 0) { graphics.blit(TEXTURE, leftPos + FLAME_RIGHT_X, topPos + FLAME_Y, FLAME_U, FLAME_V, FLAME_SIZE, FLAME_SIZE); }
         drawChamber(graphics);
         drawArrow(graphics);
-        IFabGuiPainter.tank(graphics, TEXTURE, this, menu.getRcog(), CokeOvenRules.TANK, GAS_FRAME_X, TANK_FRAME_Y, GAS_FLUID_U);
-        IFabGuiPainter.tank(graphics, TEXTURE, this, menu.getFlue(), CokeOvenRules.TANK, FLUE_FRAME_X, TANK_FRAME_Y, FLUE_FLUID_U);
+        IFabGuiPainter.tank(graphics, TEXTURE, this, menu.getRcog(), CokeOvenLogic.TANK, GAS_FRAME_X, TANK_FRAME_Y, GAS_FLUID_U);
+        IFabGuiPainter.tank(graphics, TEXTURE, this, menu.getFlue(), CokeOvenLogic.TANK, FLUE_FRAME_X, TANK_FRAME_Y, FLUE_FLUID_U);
     }
 
     private void drawChamber(GuiGraphics graphics) {
         ItemStack chamber = menu.getChamber();
-        if (CokeOvenStacks.isCoalBlock(chamber)) {
+        if (CokeOvenLogic.isCoalBlock(chamber)) {
             graphics.blit(TEXTURE, leftPos + CHAMBER_X, topPos + CHAMBER_Y, COAL_U, CHAMBER_V, CHAMBER_SIZE, CHAMBER_SIZE);
             if (menu.isLit() && !menu.isDoorOpen() && !menu.isPaused()) {
                 RenderSystem.enableBlend();
@@ -71,7 +70,7 @@ public class CokeOvenScreen extends BaseContainerScreen<CokeOvenMenu> {
                 RenderSystem.disableBlend();
             }
         }
-        else if (CokeOvenStacks.isCokeBlock(chamber)) { graphics.blit(TEXTURE, leftPos + CHAMBER_X, topPos + CHAMBER_Y, COKE_U, CHAMBER_V, CHAMBER_SIZE, CHAMBER_SIZE); }
+        else if (CokeOvenLogic.isCokeBlock(chamber)) { graphics.blit(TEXTURE, leftPos + CHAMBER_X, topPos + CHAMBER_Y, COKE_U, CHAMBER_V, CHAMBER_SIZE, CHAMBER_SIZE); }
     }
 
     private void drawArrow(GuiGraphics graphics) { IFabGuiPainter.fillUp(graphics, TEXTURE, this, ARROW_X, ARROW_Y, ARROW_U, ARROW_V, ARROW_W, ARROW_H, menu.getProgress() / ARROW_MAX); }
@@ -79,7 +78,7 @@ public class CokeOvenScreen extends BaseContainerScreen<CokeOvenMenu> {
     @Override protected void renderLabels(@Nonnull GuiGraphics graphics, int mouseX, int mouseY) {}
 
     @Override protected void gatherAdditionalTooltips(int mouseX, int mouseY, Consumer<Component> addLine) {
-        IFabGuiPainter.tankTooltip(this, menu.getRcog(), CokeOvenRules.TANK, GAS_FRAME_X, TANK_FRAME_Y, mouseX, mouseY, addLine);
-        IFabGuiPainter.tankTooltip(this, menu.getFlue(), CokeOvenRules.TANK, FLUE_FRAME_X, TANK_FRAME_Y, mouseX, mouseY, addLine);
+        IFabGuiPainter.tankTooltip(this, menu.getRcog(), CokeOvenLogic.TANK, GAS_FRAME_X, TANK_FRAME_Y, mouseX, mouseY, addLine);
+        IFabGuiPainter.tankTooltip(this, menu.getFlue(), CokeOvenLogic.TANK, FLUE_FRAME_X, TANK_FRAME_Y, mouseX, mouseY, addLine);
     }
 }

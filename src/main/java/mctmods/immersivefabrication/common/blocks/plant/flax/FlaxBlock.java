@@ -6,6 +6,7 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
@@ -24,6 +25,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 import javax.annotation.Nonnull;
+import java.util.Locale;
 
 public final class FlaxBlock extends BushBlock implements BonemealableBlock {
     public static final MapCodec<FlaxBlock> CODEC = simpleCodec(FlaxBlock::new);
@@ -82,5 +84,13 @@ public final class FlaxBlock extends BushBlock implements BonemealableBlock {
     @Override public void performBonemeal(@Nonnull ServerLevel level, @Nonnull RandomSource random, @Nonnull BlockPos pos, @Nonnull BlockState state) {
         int stage = state.getValue(TYPE).ordinal();
         setStage(level, pos, stage + 1 + random.nextInt(Math.max(1, RIPE_STAGE - stage)));
+    }
+
+    public enum FlaxStage implements StringRepresentable {
+        STAGE0, STAGE1, STAGE2, STAGE3, STAGE4, STAGE5;
+
+        public static final FlaxStage RIPE = STAGE5;
+
+        @Override @Nonnull public String getSerializedName() { return name().toLowerCase(Locale.ROOT); }
     }
 }

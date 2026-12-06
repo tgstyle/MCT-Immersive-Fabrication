@@ -31,6 +31,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.client.model.data.ModelData;
 import net.neoforged.neoforge.client.model.data.ModelProperty;
@@ -39,6 +40,11 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.IFluidTank;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 public final class IndustrialPumpBlockEntity extends BaseBlockEntity implements IServerTickableBE {
     private static final int CAPACITY = 8000;
@@ -49,6 +55,8 @@ public final class IndustrialPumpBlockEntity extends BaseBlockEntity implements 
     private static final int KEEP_PERIOD = 20;
     private static final int ACTIVE_HOLD = PERIOD + 1;
     private static final double DEGREES_PER_TICK = 72.0D;
+    private static final int CLOSED_MAX = 2048;
+    private static final int STEPS = 64;
     public static final ModelProperty<Integer> FACES = new ModelProperty<>();
     final MarkableFluidTank tank = new MarkableFluidTank(TANK, v -> setChanged());
     private final ICEnergyStorage energy = new ICEnergyStorage(CAPACITY) {
@@ -59,7 +67,11 @@ public final class IndustrialPumpBlockEntity extends BaseBlockEntity implements 
         }
     };
     private final PumpFluidHandler[] handlers = new PumpFluidHandler[6];
-    private final PumpArea area = new PumpArea();
+    private final ArrayDeque<BlockPos> open = new ArrayDeque<>();
+    private final List<BlockPos> closed = new ArrayList<>();
+    private final Set<BlockPos> seen = new HashSet<>();
+    @Nullable private Fluid fluid;
+    private boolean scanning;
     private int[] sideConfig = PumpFaces.defaults();
     private boolean dummy;
     private boolean active;
@@ -81,7 +93,7 @@ public final class IndustrialPumpBlockEntity extends BaseBlockEntity implements 
     public void cycle(Direction side) {
         sideConfig[side.get3DDataValue()] = PumpFaces.next(side, config(side));
         invalidateCapabilities();
-        area.clear();
+        clear();
         setChanged();
         markContainingBlockForUpdate(null);
     }
@@ -109,7 +121,7 @@ public final class IndustrialPumpBlockEntity extends BaseBlockEntity implements 
             for (Direction side : DirectionUtils.VALUES) { if (config(side) == PumpFaces.INPUT && pull(side)) { moved = true; } }
             if (pumpArea(world)) { moved = true; }
         }
-        area.scan(world);
+        scan(world);
         long time = world.getGameTime();
         if (moved) { lastMoved = time; }
         boolean running = time - lastMoved <= ACTIVE_HOLD;
@@ -133,19 +145,19 @@ public final class IndustrialPumpBlockEntity extends BaseBlockEntity implements 
     private boolean pumpArea(Level world) {
         int phase = Math.floorMod(world.getGameTime() - (worldPosition.getX() ^ worldPosition.getZ()), PERIOD);
         if (phase % KEEP_PERIOD != 0) { return false; }
-        BlockPos target = area.target();
+        BlockPos target = target();
         if (target == null) {
-            if (phase == 0 && !area.scanning()) { area.restart(worldPosition, sideConfig); }
+            if (phase == 0 && !scanning()) { restart(worldPosition, sideConfig); }
             return false;
         }
         FluidStack stack = FluidBlocks.source(world, target);
         if (stack.isEmpty() || !PumpSources.pumps(stack.getFluid())) {
-            area.dropTarget();
+            dropTarget();
             return false;
         }
         BlockState replacement = PumpSources.replacement(stack.getFluid());
         if (replacement == null && FluidBlocks.adjacentSources(world, target, stack.getFluid()) < IFabCommonConfig.PUMP_KEEP_MIN_SOURCES.get()) {
-            area.dropTarget();
+            dropTarget();
             return false;
         }
         if (replacement != null && phase != 0) { return false; }
@@ -153,12 +165,55 @@ public final class IndustrialPumpBlockEntity extends BaseBlockEntity implements 
         energy.extractEnergy(CONSUMPTION, false);
         if (replacement != null) {
             FluidBlocks.take(world, target, replacement);
-            area.dropTarget();
+            dropTarget();
         }
         tank.fill(stack, FluidAction.EXECUTE);
         setChanged();
         return true;
     }
+
+    private boolean scanning() { return scanning; }
+
+    @Nullable private BlockPos target() { return closed.isEmpty() ? null : closed.getLast(); }
+
+    private void dropTarget() { closed.removeLast(); }
+
+    private void clear() {
+        open.clear();
+        closed.clear();
+        seen.clear();
+        fluid = null;
+        scanning = false;
+    }
+
+    private void restart(BlockPos origin, int[] sideConfig) {
+        clear();
+        for (Direction side : DirectionUtils.VALUES) {
+            if (sideConfig[side.get3DDataValue()] != PumpFaces.INPUT) { continue; }
+            BlockPos start = origin.relative(side);
+            if (seen.add(start)) { open.addLast(start); }
+        }
+        scanning = !open.isEmpty();
+    }
+
+    private void scan(Level level) {
+        if (!scanning) { return; }
+        int steps = 0;
+        while (steps++ < STEPS && closed.size() < CLOSED_MAX && !open.isEmpty()) {
+            BlockPos next = open.pollFirst();
+            Fluid here = FluidBlocks.fluidAt(level, next);
+            if (!accepts(here)) { continue; }
+            fluid = here;
+            if (!FluidBlocks.source(level, next).isEmpty()) { closed.add(next); }
+            for (Direction side : DirectionUtils.VALUES) {
+                BlockPos around = next.relative(side);
+                if (accepts(FluidBlocks.fluidAt(level, around)) && seen.add(around)) { open.addLast(around); }
+            }
+        }
+        scanning = closed.size() < CLOSED_MAX && !open.isEmpty();
+    }
+
+    private boolean accepts(@Nullable Fluid candidate) { return candidate != null && PumpSources.pumps(candidate) && (fluid == null || candidate == fluid); }
 
     private int output(FluidStack fs) {
         if (fs.getAmount() <= 0) { return 0; }
@@ -262,5 +317,21 @@ public final class IndustrialPumpBlockEntity extends BaseBlockEntity implements 
     @Override protected void saveAdditional(@Nonnull CompoundTag tag, @Nonnull HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.put("tank", tank.writeToNBT(registries, new CompoundTag()));
+    }
+
+    private record PumpFluidHandler(IndustrialPumpBlockEntity pump, Direction side) implements IFluidHandler {
+        @Override public int getTanks() { return 1; }
+
+        @Override @Nonnull public FluidStack getFluidInTank(int tank) { return pump.tank.getFluid(); }
+
+        @Override public int getTankCapacity(int tank) { return pump.tank.getCapacity(); }
+
+        @Override public boolean isFluidValid(int tank, @Nonnull FluidStack stack) { return pump.tank.isFluidValid(tank, stack); }
+
+        @Override public int fill(@Nonnull FluidStack resource, @Nonnull FluidAction action) { return pump.config(side) != PumpFaces.INPUT ? 0 : pump.tank.fill(resource, action); }
+
+        @Override @Nonnull public FluidStack drain(@Nonnull FluidStack resource, @Nonnull FluidAction action) { return pump.config(side) != PumpFaces.OUTPUT ? FluidStack.EMPTY : pump.tank.drain(resource, action); }
+
+        @Override @Nonnull public FluidStack drain(int maxDrain, @Nonnull FluidAction action) { return pump.config(side) != PumpFaces.OUTPUT ? FluidStack.EMPTY : pump.tank.drain(maxDrain, action); }
     }
 }

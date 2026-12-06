@@ -4,10 +4,10 @@ import com.immersiveconvergence.api.multiblock.util.SafeChunkUtils;
 import com.immersiveconvergence.api.util.ICUtils;
 
 import mctmods.immersivefabrication.common.blocks.metal.structure.logic.FluidPipeBlockEntity;
-import mctmods.immersivefabrication.common.util.PipeArms;
 import mctmods.immersivefabrication.core.registration.IFabDataComponents;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.LivingEntity;
@@ -34,6 +34,9 @@ import javax.annotation.Nullable;
 public class FluidPipeBlock extends Block implements EntityBlock {
     private static final VoxelShape SHAPE = Shapes.box(0.25, 0, 0.25, 0.75, 1, 0.75);
     private static final VoxelShape[] SHAPES = shapes();
+    private static final double LOW = 0.25D;
+    private static final double HIGH = 0.75D;
+    private static final double EDGE = 0.01D;
 
     public FluidPipeBlock(Properties properties) { super(properties); }
 
@@ -74,6 +77,23 @@ public class FluidPipeBlock extends Block implements EntityBlock {
         return null;
     }
 
+    private static Direction at(Direction side, Vec3 local) {
+        double along = side.getAxis().choose(local.x, local.y, local.z);
+        if (along < EDGE || along > 1.0D - EDGE) { return side; }
+        Direction best = side;
+        double far = 0.0D;
+        for (Direction f : Direction.values()) {
+            if (f.getAxis() == side.getAxis()) { continue; }
+            double v = f.getAxis().choose(local.x, local.y, local.z);
+            double out = f.getAxisDirection() == Direction.AxisDirection.POSITIVE ? v - HIGH : LOW - v;
+            if (out > far) {
+                far = out;
+                best = f;
+            }
+        }
+        return best;
+    }
+
     @Override @Nonnull public BlockEntity newBlockEntity(@Nonnull BlockPos pos, @Nonnull BlockState state) { return new FluidPipeBlockEntity(pos, state); }
 
     @Override @Nonnull protected VoxelShape getShape(@Nonnull BlockState state, @Nonnull BlockGetter level, @Nonnull BlockPos pos, @Nonnull CollisionContext context) {
@@ -90,7 +110,7 @@ public class FluidPipeBlock extends Block implements EntityBlock {
     @Override @Nonnull protected ItemInteractionResult useItemOn(@Nonnull ItemStack held, @Nonnull BlockState state, @Nonnull Level level, @Nonnull BlockPos pos, @Nonnull Player player, @Nonnull InteractionHand hand, @Nonnull BlockHitResult hit) {
         if (ICUtils.isToggleTool(held)) {
             FluidPipeBlockEntity toggled = level.isClientSide ? null : pipe(level, pos);
-            if (toggled != null) { toggled.toggleSide(PipeArms.at(hit.getDirection(), hit.getLocation().subtract(Vec3.atLowerCornerOf(pos)))); }
+            if (toggled != null) { toggled.toggleSide(at(hit.getDirection(), hit.getLocation().subtract(Vec3.atLowerCornerOf(pos)))); }
             return ItemInteractionResult.sidedSuccess(level.isClientSide);
         }
         DyeColor dye = player.isShiftKeyDown() ? null : dyeColor(held);

@@ -3,20 +3,20 @@ package mctmods.immersivefabrication.core.registration;
 import mctmods.immersivefabrication.ImmersiveFabrication;
 import mctmods.immersivefabrication.common.gui.CokeOvenMenu;
 import mctmods.immersivefabrication.common.gui.TarStillMenu;
-import mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.logic.CokeOvenLogic;
-import mctmods.immersivefabrication.common.multiblocks.stone.tarstill.logic.TarStillLogic;
+import mctmods.immersivefabrication.common.multiblocks.stone.logic.CokeOvenLogic;
+import mctmods.immersivefabrication.common.multiblocks.stone.logic.TarStillLogic;
 
 import com.immersiveconvergence.api.gui.ArgContainer;
 import com.immersiveconvergence.api.gui.BaseContainerMenu;
 import com.immersiveconvergence.api.multiblock.blocks.env.IMultiblockContext;
 import com.immersiveconvergence.api.multiblock.blocks.logic.IMultiblockState;
+import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.inventory.MenuType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredRegister;
-import java.util.function.Supplier;
 
 public final class IFabMenuTypes {
     public static final DeferredRegister<MenuType<?>> REGISTER = DeferredRegister.create(Registries.MENU, ImmersiveFabrication.MODID);
