@@ -5,13 +5,13 @@ import mctmods.immersivefabrication.client.util.IFabGuiPainter;
 import mctmods.immersivefabrication.common.gui.ContainerTarStill;
 import mctmods.immersivefabrication.common.multiblocks.stone.logic.TileEntityTarStillMaster;
 
+import com.immersiveconvergence.api.client.ICClientUtils;
 import com.immersiveconvergence.api.client.gui.GuiICContainerBase;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraft.util.ResourceLocation;
 
 import java.util.ArrayList;
-import java.util.List;
 
 public class GuiTarStill extends GuiICContainerBase {
     private static final ResourceLocation TEXTURE = new ResourceLocation(ImmersiveFabrication.MODID, "textures/gui/tar_still.png");
@@ -32,8 +32,6 @@ public class GuiTarStill extends GuiICContainerBase {
     private static final int GAS_FRAME_X = 8;
     private static final int CREOSOTE_FRAME_X = 124;
     private static final int TANK_FRAME_Y = 16;
-    private static final int GAS_FLUID_U = 200;
-    private static final int CREOSOTE_FLUID_U = 220;
     private final TileEntityTarStillMaster tile;
 
     public GuiTarStill(InventoryPlayer inventoryPlayer, TileEntityTarStillMaster tile) {
@@ -50,15 +48,15 @@ public class GuiTarStill extends GuiICContainerBase {
         int burnMax = tile.getBurnMax();
         if (burnMax > 0) { IFabGuiPainter.fillUp(this, FLAME_X, FLAME_Y, FLAME_U, FLAME_V, FLAME_W, FLAME_H, tile.getBurn() / (float) burnMax); }
         IFabGuiPainter.fillRight(this, ARROW_X, ARROW_Y, ARROW_U, ARROW_V, ARROW_W, ARROW_H, tile.getProgress() / (float) TileEntityTarStillMaster.CYCLE_TICKS);
-        IFabGuiPainter.tank(this, tile.getGas(), TileEntityTarStillMaster.TANK, GAS_FRAME_X, TANK_FRAME_Y, GAS_FLUID_U);
-        IFabGuiPainter.tank(this, tile.getCreosote(), TileEntityTarStillMaster.TANK, CREOSOTE_FRAME_X, TANK_FRAME_Y, CREOSOTE_FLUID_U);
+        ICClientUtils.handleGuiTank(tile.getGas().getFluid(), TileEntityTarStillMaster.TANK, guiLeft + GAS_FRAME_X + IFabGuiPainter.FLUID_OFFSET, guiTop + TANK_FRAME_Y + IFabGuiPainter.FLUID_OFFSET, IFabGuiPainter.FLUID_W, IFabGuiPainter.FLUID_H, IFabGuiPainter.GAUGE_U, IFabGuiPainter.TANK_V, IFabGuiPainter.GAUGE_W, IFabGuiPainter.GAUGE_H, mouseX, mouseY, TEXTURE.toString(), null);
+        ICClientUtils.handleGuiTank(tile.getCreosote().getFluid(), TileEntityTarStillMaster.TANK, guiLeft + CREOSOTE_FRAME_X + IFabGuiPainter.FLUID_OFFSET, guiTop + TANK_FRAME_Y + IFabGuiPainter.FLUID_OFFSET, IFabGuiPainter.FLUID_W, IFabGuiPainter.FLUID_H, IFabGuiPainter.GAUGE_U, IFabGuiPainter.TANK_V, IFabGuiPainter.GAUGE_W, IFabGuiPainter.GAUGE_H, mouseX, mouseY, TEXTURE.toString(), null);
     }
 
     @Override protected void renderHoveredToolTip(int mouseX, int mouseY) {
         super.renderHoveredToolTip(mouseX, mouseY);
-        List<String> lines = new ArrayList<>();
-        IFabGuiPainter.tankTooltip(this, tile.getGas(), TileEntityTarStillMaster.TANK, GAS_FRAME_X, TANK_FRAME_Y, mouseX, mouseY, lines);
-        IFabGuiPainter.tankTooltip(this, tile.getCreosote(), TileEntityTarStillMaster.TANK, CREOSOTE_FRAME_X, TANK_FRAME_Y, mouseX, mouseY, lines);
+        ArrayList<String> lines = new ArrayList<>();
+        ICClientUtils.handleGuiTank(tile.getGas().getFluid(), TileEntityTarStillMaster.TANK, guiLeft + GAS_FRAME_X + IFabGuiPainter.FLUID_OFFSET, guiTop + TANK_FRAME_Y + IFabGuiPainter.FLUID_OFFSET, IFabGuiPainter.FLUID_W, IFabGuiPainter.FLUID_H, IFabGuiPainter.GAUGE_U, IFabGuiPainter.TANK_V, IFabGuiPainter.GAUGE_W, IFabGuiPainter.GAUGE_H, mouseX, mouseY, TEXTURE.toString(), lines);
+        ICClientUtils.handleGuiTank(tile.getCreosote().getFluid(), TileEntityTarStillMaster.TANK, guiLeft + CREOSOTE_FRAME_X + IFabGuiPainter.FLUID_OFFSET, guiTop + TANK_FRAME_Y + IFabGuiPainter.FLUID_OFFSET, IFabGuiPainter.FLUID_W, IFabGuiPainter.FLUID_H, IFabGuiPainter.GAUGE_U, IFabGuiPainter.TANK_V, IFabGuiPainter.GAUGE_W, IFabGuiPainter.GAUGE_H, mouseX, mouseY, TEXTURE.toString(), lines);
         if (!lines.isEmpty()) { drawHoveringText(lines, mouseX, mouseY); }
     }
 }
