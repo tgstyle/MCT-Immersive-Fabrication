@@ -1,11 +1,11 @@
 package mctmods.immersivefabrication.common.blocks.plant.flax;
 
-import mctmods.immersivefabrication.common.blocks.plant.PlantProperties;
 import mctmods.immersivefabrication.core.registration.IFabItems;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -15,13 +15,17 @@ import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BushBlock;
 import net.minecraft.world.level.block.FarmBlock;
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 import javax.annotation.Nonnull;
+import java.util.Locale;
 
 public class FlaxBlock extends BushBlock implements BonemealableBlock {
     public static final EnumProperty<FlaxStage> TYPE = EnumProperty.create("type", FlaxStage.class);
@@ -36,9 +40,11 @@ public class FlaxBlock extends BushBlock implements BonemealableBlock {
     static { for (int i = 0; i < SHAPES.length; i++) { SHAPES[i] = Block.box(0.0D, 0.0D, 0.0D, 16.0D, HEIGHTS[i], 16.0D); } }
 
     public FlaxBlock() {
-        super(PlantProperties.crop());
+        super(crop());
         registerDefaultState(stateDefinition.any().setValue(TYPE, FlaxStage.STAGE0));
     }
+
+    private static Properties crop() { return Properties.of().mapColor(MapColor.PLANT).noCollission().randomTicks().instabreak().sound(SoundType.CROP).pushReaction(PushReaction.DESTROY); }
 
     @Override protected void createBlockStateDefinition(@Nonnull StateDefinition.Builder<Block, BlockState> builder) { builder.add(TYPE); }
 
@@ -72,5 +78,13 @@ public class FlaxBlock extends BushBlock implements BonemealableBlock {
     @Override public void performBonemeal(@Nonnull ServerLevel level, @Nonnull RandomSource random, @Nonnull BlockPos pos, @Nonnull BlockState state) {
         int stage = state.getValue(TYPE).ordinal();
         setStage(level, pos, stage + 1 + random.nextInt(Math.max(1, FlaxStage.RIPE_STAGE - stage)));
+    }
+
+    public enum FlaxStage implements StringRepresentable {
+        STAGE0, STAGE1, STAGE2, STAGE3, STAGE4, STAGE5;
+
+        public static final int RIPE_STAGE = 5;
+
+        @Override @Nonnull public String getSerializedName() { return name().toLowerCase(Locale.ROOT); }
     }
 }

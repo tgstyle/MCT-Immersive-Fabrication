@@ -4,9 +4,9 @@ import com.immersiveconvergence.api.multiblock.util.SafeChunkUtils;
 import com.immersiveconvergence.api.util.ICUtils;
 
 import mctmods.immersivefabrication.common.blocks.metal.structure.logic.FluidPipeBlockEntity;
-import mctmods.immersivefabrication.common.util.PipeArms;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
@@ -30,6 +30,9 @@ import javax.annotation.Nullable;
 public class FluidPipeBlock extends Block implements EntityBlock {
     private static final VoxelShape SHAPE = Shapes.box(0.25, 0, 0.25, 0.75, 1, 0.75);
     private static final VoxelShape[] SHAPES = shapes();
+    private static final double LOW = 0.25D;
+    private static final double HIGH = 0.75D;
+    private static final double EDGE = 0.01D;
 
     public FluidPipeBlock(Properties properties) { super(properties); }
 
@@ -70,6 +73,27 @@ public class FluidPipeBlock extends Block implements EntityBlock {
         return null;
     }
 
+    private static Direction at(BlockPos pos, BlockHitResult hit) {
+        Direction side = hit.getDirection();
+        double x = hit.getLocation().x - pos.getX();
+        double y = hit.getLocation().y - pos.getY();
+        double z = hit.getLocation().z - pos.getZ();
+        double along = side.getAxis().choose(x, y, z);
+        if (along < EDGE || along > 1.0D - EDGE) { return side; }
+        Direction best = side;
+        double far = 0.0D;
+        for (Direction f : Direction.values()) {
+            if (f.getAxis() == side.getAxis()) { continue; }
+            double v = f.getAxis().choose(x, y, z);
+            double out = f.getAxisDirection() == Direction.AxisDirection.POSITIVE ? v - HIGH : LOW - v;
+            if (out > far) {
+                far = out;
+                best = f;
+            }
+        }
+        return best;
+    }
+
     @Override @Nonnull public BlockEntity newBlockEntity(@Nonnull BlockPos pos, @Nonnull BlockState state) { return new FluidPipeBlockEntity(pos, state); }
 
     @SuppressWarnings("deprecation")
@@ -90,7 +114,7 @@ public class FluidPipeBlock extends Block implements EntityBlock {
         ItemStack held = player.getItemInHand(hand);
         if (ICUtils.isToggleTool(held)) {
             FluidPipeBlockEntity toggled = level.isClientSide ? null : pipe(level, pos);
-            if (toggled != null) { toggled.toggleSide(PipeArms.at(pos, hit)); }
+            if (toggled != null) { toggled.toggleSide(at(pos, hit)); }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
         DyeColor dye = player.isShiftKeyDown() ? null : dyeColor(held);

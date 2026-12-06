@@ -9,7 +9,7 @@ import mctmods.immersivefabrication.ImmersiveFabrication;
 import mctmods.immersivefabrication.common.blocks.metal.structure.HeatingElementBlock;
 import mctmods.immersivefabrication.common.blocks.metal.structure.IndustrialPumpBlock;
 import mctmods.immersivefabrication.common.blocks.plant.flax.FlaxBlock;
-import mctmods.immersivefabrication.common.blocks.plant.flax.FlaxStage;
+import mctmods.immersivefabrication.common.blocks.plant.flax.FlaxBlock.FlaxStage;
 import mctmods.immersivefabrication.common.util.IFabBlockNames;
 import mctmods.immersivefabrication.core.registration.IFabBlocks;
 import mctmods.immersivefabrication.core.registration.IFabFluids;

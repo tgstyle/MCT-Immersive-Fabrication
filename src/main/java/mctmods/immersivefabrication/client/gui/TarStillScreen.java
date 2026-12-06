@@ -3,15 +3,15 @@ package mctmods.immersivefabrication.client.gui;
 import mctmods.immersivefabrication.ImmersiveFabrication;
 import mctmods.immersivefabrication.client.util.IFabGuiPainter;
 import mctmods.immersivefabrication.common.gui.TarStillMenu;
-import mctmods.immersivefabrication.common.multiblocks.stone.tarstill.TarStillRules;
+import mctmods.immersivefabrication.common.multiblocks.stone.logic.TarStillLogic;
 
 import com.immersiveconvergence.api.client.gui.BaseContainerScreen;
+import java.util.function.Consumer;
+import javax.annotation.Nonnull;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
-import javax.annotation.Nonnull;
-import java.util.function.Consumer;
 
 public class TarStillScreen extends BaseContainerScreen<TarStillMenu> {
     private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(ImmersiveFabrication.MODID, "textures/gui/tar_still.png");
@@ -43,15 +43,15 @@ public class TarStillScreen extends BaseContainerScreen<TarStillMenu> {
 
     @Override protected void drawContainerBackgroundPre(@Nonnull GuiGraphics graphics) {
         if (menu.getBurnMax() > 0) { IFabGuiPainter.fillUp(graphics, this, TEXTURE, FLAME_X, FLAME_Y, FLAME_U, FLAME_V, FLAME_W, FLAME_H, menu.getBurn() / (float) menu.getBurnMax()); }
-        IFabGuiPainter.fillRight(graphics, this, TEXTURE, ARROW_X, ARROW_Y, ARROW_U, ARROW_V, ARROW_W, ARROW_H, menu.getProgress() / (float) TarStillRules.CYCLE_TICKS);
-        IFabGuiPainter.tank(graphics, this, TEXTURE, menu.getGas(), TarStillRules.TANK, GAS_FRAME_X, TANK_FRAME_Y, GAS_FLUID_U);
-        IFabGuiPainter.tank(graphics, this, TEXTURE, menu.getCreosote(), TarStillRules.TANK, CREOSOTE_FRAME_X, TANK_FRAME_Y, CREOSOTE_FLUID_U);
+        IFabGuiPainter.fillRight(graphics, this, TEXTURE, ARROW_X, ARROW_Y, ARROW_U, ARROW_V, ARROW_W, ARROW_H, menu.getProgress() / (float) TarStillLogic.CYCLE_TICKS);
+        IFabGuiPainter.tank(graphics, this, TEXTURE, menu.getGas(), TarStillLogic.TANK, GAS_FRAME_X, TANK_FRAME_Y, GAS_FLUID_U);
+        IFabGuiPainter.tank(graphics, this, TEXTURE, menu.getCreosote(), TarStillLogic.TANK, CREOSOTE_FRAME_X, TANK_FRAME_Y, CREOSOTE_FLUID_U);
     }
 
     @Override protected void renderLabels(@Nonnull GuiGraphics graphics, int mouseX, int mouseY) {}
 
     @Override protected void gatherAdditionalTooltips(int mouseX, int mouseY, Consumer<Component> addLine) {
-        IFabGuiPainter.tankTooltip(this, menu.getGas(), TarStillRules.TANK, GAS_FRAME_X, TANK_FRAME_Y, mouseX, mouseY, addLine);
-        IFabGuiPainter.tankTooltip(this, menu.getCreosote(), TarStillRules.TANK, CREOSOTE_FRAME_X, TANK_FRAME_Y, mouseX, mouseY, addLine);
+        IFabGuiPainter.tankTooltip(this, menu.getGas(), TarStillLogic.TANK, GAS_FRAME_X, TANK_FRAME_Y, mouseX, mouseY, addLine);
+        IFabGuiPainter.tankTooltip(this, menu.getCreosote(), TarStillLogic.TANK, CREOSOTE_FRAME_X, TANK_FRAME_Y, mouseX, mouseY, addLine);
     }
 }

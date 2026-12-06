@@ -1,11 +1,11 @@
 package mctmods.immersivefabrication.core.registration;
 
 import mctmods.immersivefabrication.ImmersiveFabrication;
-import mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.CokeOvenPartBlock;
-import mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.CokeOvenMultiblock;
-import mctmods.immersivefabrication.common.multiblocks.stone.cokeoven.logic.CokeOvenLogic;
-import mctmods.immersivefabrication.common.multiblocks.stone.tarstill.TarStillMultiblock;
-import mctmods.immersivefabrication.common.multiblocks.stone.tarstill.logic.TarStillLogic;
+import mctmods.immersivefabrication.common.multiblocks.stone.CokeOvenMultiblock;
+import mctmods.immersivefabrication.common.multiblocks.stone.CokeOvenPartBlock;
+import mctmods.immersivefabrication.common.multiblocks.stone.TarStillMultiblock;
+import mctmods.immersivefabrication.common.multiblocks.stone.logic.CokeOvenLogic;
+import mctmods.immersivefabrication.common.multiblocks.stone.logic.TarStillLogic;
 
 import com.immersiveconvergence.api.block.ModBlockItem;
 import com.immersiveconvergence.api.multiblock.MultiblockBuilder;
