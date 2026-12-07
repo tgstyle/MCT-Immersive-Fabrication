@@ -13,7 +13,6 @@ import mctmods.immersivefabrication.core.registration.IFabSmelting;
 import mctmods.immersivefabrication.core.registration.IFabWireTypes;
 import mctmods.immersivefabrication.core.registration.IFabWorldGen;
 
-import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fml.common.FMLCommonHandler;
 import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.Mod;
@@ -37,8 +36,6 @@ import org.apache.logging.log4j.Logger;
 
     @SidedProxy(clientSide = "mctmods.immersivefabrication.core.proxy.ClientProxy", serverSide = "mctmods.immersivefabrication.core.proxy.CommonProxy")
     public static CommonProxy proxy;
-
-    static { FluidRegistry.enableUniversalBucket(); }
 
     @EventHandler public void construct(FMLConstructionEvent event) {
         if (FMLCommonHandler.instance().getSide().isClient() && Loader.isModLoaded("immersivetech")) { ItGuiPackInstaller.install(); }

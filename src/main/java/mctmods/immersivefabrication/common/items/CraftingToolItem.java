@@ -5,41 +5,39 @@ import com.immersiveconvergence.api.block.ICItemBase;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraftforge.common.capabilities.ICapabilityProvider;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 public class CraftingToolItem extends ICItemBase {
-    private static final String DAMAGE_KEY = "ifabDamage";
-
-    private final int durability;
+    private static final String LEGACY_DAMAGE_KEY = "ifabDamage";
 
     public CraftingToolItem(BlockContext context, String name, int durability) {
         super(context, name, 1, name);
-        this.durability = durability;
+        setHasSubtypes(false);
+        setMaxDamage(durability);
+        setNoRepair();
     }
 
-    private static int damageOf(ItemStack stack) {
-        NBTTagCompound tag = stack.getTagCompound();
-        return tag == null ? 0 : tag.getInteger(DAMAGE_KEY);
-    }
+    @Override @Nonnull public String getTranslationKey(@Nonnull ItemStack stack) { return getTranslationKey() + "." + itemName; }
 
     @Override public boolean hasContainerItem(@Nonnull ItemStack stack) { return true; }
 
     @Override @Nonnull public ItemStack getContainerItem(@Nonnull ItemStack stack) {
-        int damage = damageOf(stack) + 1;
-        if (damage >= durability) { return ItemStack.EMPTY; }
         ItemStack worn = stack.copy();
         worn.setCount(1);
-        NBTTagCompound tag = worn.getTagCompound();
-        if (tag == null) {
-            tag = new NBTTagCompound();
-            worn.setTagCompound(tag);
-        }
-        tag.setInteger(DAMAGE_KEY, damage);
+        worn.attemptDamageItem(1, itemRand, null);
         return worn;
     }
 
-    @Override public boolean showDurabilityBar(@Nonnull ItemStack stack) { return damageOf(stack) > 0; }
-
-    @Override public double getDurabilityForDisplay(@Nonnull ItemStack stack) { return (double)damageOf(stack) / durability; }
+    @Override @Nullable public ICapabilityProvider initCapabilities(@Nonnull ItemStack stack, @Nullable NBTTagCompound nbt) {
+        NBTTagCompound tag = stack.getTagCompound();
+        if (tag != null && tag.hasKey(LEGACY_DAMAGE_KEY)) {
+            stack.setItemDamage(tag.getInteger(LEGACY_DAMAGE_KEY));
+            tag.removeTag(LEGACY_DAMAGE_KEY);
+            if (tag.isEmpty()) { stack.setTagCompound(null); }
+        }
+        return super.initCapabilities(stack, nbt);
+    }
 }

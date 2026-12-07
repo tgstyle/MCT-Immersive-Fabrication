@@ -1,10 +1,12 @@
 package mctmods.immersivefabrication.core.registration;
 
+import com.immersiveconvergence.api.fluid.ICBlockFluid;
+import com.immersiveconvergence.api.fluid.ICFluids;
+
 import mctmods.immersivefabrication.ImmersiveFabrication;
-import mctmods.immersivefabrication.common.fluids.IFabFluidBlock;
 
 import net.minecraft.block.Block;
-import net.minecraft.util.ResourceLocation;
+import net.minecraft.block.material.Material;
 import net.minecraftforge.event.RegistryEvent;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
@@ -16,7 +18,7 @@ import java.util.List;
 
 @EventBusSubscriber(modid = ImmersiveFabrication.MODID)
 public final class IFabFluids {
-    public static final List<IFabFluidBlock> BLOCKS = new ArrayList<>();
+    public static final List<ICBlockFluid> BLOCKS = new ArrayList<>();
     public static Fluid creosote;
     public static Fluid biodiesel;
     public static Fluid cokeOvenGas;
@@ -30,17 +32,13 @@ public final class IFabFluids {
     }
 
     private static Fluid fluid(String name, int density, int viscosity, int flammability, int fireSpread, boolean gaseous) {
-        if (FluidRegistry.isFluidRegistered(name)) { return FluidRegistry.getFluid(name); }
-        ResourceLocation still = new ResourceLocation(ImmersiveFabrication.MODID, "blocks/fluid/" + name + "_still");
-        ResourceLocation flowing = new ResourceLocation(ImmersiveFabrication.MODID, "blocks/fluid/" + name + "_flow");
-        Fluid fluid = new Fluid(name, still, flowing).setDensity(density).setViscosity(viscosity).setGaseous(gaseous);
-        FluidRegistry.registerFluid(fluid);
-        FluidRegistry.addBucketForFluid(fluid);
-        BLOCKS.add(new IFabFluidBlock(fluid, "fluid_" + name, flammability, fireSpread));
+        boolean fresh = !FluidRegistry.isFluidRegistered(name);
+        Fluid fluid = ICFluids.register(ImmersiveFabrication.MODID, name, density, viscosity, gaseous);
+        if (fresh) { BLOCKS.add(new ICBlockFluid(fluid, Material.WATER, ImmersiveFabrication.MODID, "fluid_" + name).setFlammability(flammability, fireSpread)); }
         return fluid;
     }
 
     @SubscribeEvent public static void onRegisterBlocks(RegistryEvent.Register<Block> event) {
-        for (IFabFluidBlock block : BLOCKS) { event.getRegistry().register(block); }
+        for (ICBlockFluid block : BLOCKS) { event.getRegistry().register(block.setRegistryName(ImmersiveFabrication.MODID, block.name)); }
     }
 }

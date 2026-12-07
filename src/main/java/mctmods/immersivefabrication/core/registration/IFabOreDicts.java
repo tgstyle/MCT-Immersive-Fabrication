@@ -1,6 +1,6 @@
 package mctmods.immersivefabrication.core.registration;
 
-import com.immersiveconvergence.api.block.ICBlockBase;
+import com.immersiveconvergence.api.util.ICOreDict;
 
 import mctmods.immersivefabrication.common.blocks.metal.decoration.MetalFenceType;
 import mctmods.immersivefabrication.common.blocks.metal.decoration.ScaffoldingType;
@@ -14,7 +14,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraftforge.oredict.OreDictionary;
 
 import java.util.Arrays;
-import java.util.Locale;
 
 public final class IFabOreDicts {
 
@@ -28,12 +27,12 @@ public final class IFabOreDicts {
         registerForm(IFabItems.wire, "wire", IFabItemNames.WIRES);
         registerForm(IFabItems.rod, "stick", IFabItemNames.RODS);
         registerAliases();
-        registerBlocks(IFabBlocks.storage, "block");
-        registerBlocks(IFabBlocks.ore, "ore");
-        registerBlocks(IFabBlocks.cladding, "blockCladding");
-        registerBlocks(IFabBlocks.cladding, "blockSheetmetal");
-        registerBlocks(IFabBlocks.claddingSlab.bottom, "slabCladding");
-        registerBlocks(IFabBlocks.claddingSlab.bottom, "slabSheetmetal");
+        ICOreDict.registerEnum(IFabBlocks.storage, "block");
+        ICOreDict.registerEnum(IFabBlocks.ore, "ore");
+        ICOreDict.registerEnum(IFabBlocks.cladding, "blockCladding");
+        ICOreDict.registerEnum(IFabBlocks.cladding, "blockSheetmetal");
+        ICOreDict.registerEnum(IFabBlocks.claddingSlab.bottom, "slabCladding");
+        ICOreDict.registerEnum(IFabBlocks.claddingSlab.bottom, "slabSheetmetal");
         registerDecoration();
         OreDictionary.registerOre("seedFlax", new ItemStack(IFabItems.seed));
         for (int meta = 0; meta < IFabItemNames.MATERIALS.length; meta++) {
@@ -71,20 +70,10 @@ public final class IFabOreDicts {
         }
     }
 
-    private static void registerBlocks(ICBlockBase<?> block, String prefix) {
-        for (Enum<?> type : block.enumValues) { OreDictionary.registerOre(prefix + capitalize(type.name().toLowerCase(Locale.ROOT)), new ItemStack(block, 1, type.ordinal())); }
-    }
-
     private static void registerForm(Item item, String prefix, String[] subs) {
         for (int meta = 0; meta < subs.length; meta++) {
-            String suffix = subs[meta].equals("treated") ? "TreatedWood" : capitalize(subs[meta]);
+            String suffix = subs[meta].equals("treated") ? "TreatedWood" : ICOreDict.camel(subs[meta]);
             OreDictionary.registerOre(prefix + suffix, new ItemStack(item, 1, meta));
         }
-    }
-
-    private static String capitalize(String name) {
-        StringBuilder result = new StringBuilder();
-        for (String part : name.split("_")) { result.append(Character.toUpperCase(part.charAt(0))).append(part.substring(1)); }
-        return result.toString();
     }
 }

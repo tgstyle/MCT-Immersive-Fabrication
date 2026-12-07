@@ -76,7 +76,7 @@ public class GuiCokeOven extends GuiICContainerBase {
     }
 
     private void drawArrow() {
-        IFabGuiPainter.fillUp(this, ARROW_X, ARROW_Y, ARROW_U, ARROW_V, ARROW_W, ARROW_H, tile.getProgress() / ARROW_MAX);
+        ICClientUtils.drawFillUp(this, ARROW_X, ARROW_Y, ARROW_U, ARROW_V, ARROW_W, ARROW_H, tile.getProgress() / ARROW_MAX);
     }
 
     @Override protected void renderHoveredToolTip(int mouseX, int mouseY) {

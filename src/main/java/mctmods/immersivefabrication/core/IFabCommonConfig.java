@@ -10,6 +10,7 @@ import net.minecraftforge.common.config.Config;
 public class IFabCommonConfig {
     public static Wires wires = new Wires();
     public static Pump pump = new Pump();
+    public static Ores ores = new Ores();
 
     public static class Wires {
         @Config.Comment({"Add the wires, terminals, insulators, anchors and transformers when Immersive Engineering is installed [Default=false]. Without Immersive Engineering they are always added."})
@@ -23,6 +24,18 @@ public class IFabCommonConfig {
         @Config.Comment({"How many of its four horizontal neighbors must be sources of the same fluid before the Industrial Pump draws from a kept source [Default=1]"})
         @Config.RangeInt(min = 0, max = 4)
         public int pump_keep_min_sources = 1;
+    }
+
+    public static class Ores {
+        @Config.Comment({"Dimension ids the Immersive Fabrication ores generate and retrogenerate in [Default=0, the overworld]"})
+        public int[] ore_dimensions = {0};
+        @Config.Comment({"Chunks that were saved without the retrogeneration key get the ores added when they load [Default=false]"})
+        public boolean ore_retrogen = false;
+        @Config.Comment({"The retrogeneration key saved in each chunk. Change it to retrogenerate every chunk again [Default=DEFAULT]"})
+        public String ore_retrogen_key = "DEFAULT";
+        @Config.Comment({"How many chunks are retrogenerated per world tick in each dimension [Default=2]"})
+        @Config.RangeInt(min = 1, max = 64)
+        public int ore_retrogen_per_tick = 2;
     }
 
     public static boolean wires() { return !ICMods.immersiveEngineering() || wires.enableWithImmersiveEngineering; }

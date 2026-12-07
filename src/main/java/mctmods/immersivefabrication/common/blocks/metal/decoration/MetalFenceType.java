@@ -1,8 +1,8 @@
 package mctmods.immersivefabrication.common.blocks.metal.decoration;
 
-import mctmods.immersivefabrication.common.util.IFabBlockEnum;
+import com.immersiveconvergence.api.block.ICBlockBase.IBlockEnum;
 
-public enum MetalFenceType implements IFabBlockEnum {
+public enum MetalFenceType implements IBlockEnum {
     STEEL,
     ALUMINUM
 }

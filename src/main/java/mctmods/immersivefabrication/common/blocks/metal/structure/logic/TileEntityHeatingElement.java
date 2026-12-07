@@ -9,21 +9,15 @@ import com.immersiveconvergence.api.energy.IICInternalFluxHandler;
 import com.immersiveconvergence.api.multiblock.ICBlockInterfaces.IActiveState;
 import com.immersiveconvergence.api.multiblock.ICBlockInterfaces.IDirectionalTile;
 import com.immersiveconvergence.api.util.ICFluxStorage;
+import com.immersiveconvergence.api.util.ICFurnaceHeater;
 import com.immersiveconvergence.api.util.ICUtils;
 
-import net.minecraft.block.BlockFurnace;
-import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.init.Blocks;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.crafting.FurnaceRecipes;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.tileentity.TileEntityFurnace;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ITickable;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -32,10 +26,8 @@ public class TileEntityHeatingElement extends ICTileEntityBase implements ITicka
     private static final int CAPACITY = 32000;
     private static final int TRANSFER = 256;
     private static final int WORK_THRESHOLD = 3200;
-    private static final int HEAT_ATTEMPT = 4;
     private static final int HEAT_COST = 8;
     private static final int SPEEDUP_COST = 24;
-    private static final int FULL_HEAT = 200;
     private final ICFluxStorage energy = new ICFluxStorage(CAPACITY, TRANSFER);
     private EnumFacing facing = EnumFacing.NORTH;
     private boolean active;
@@ -59,55 +51,11 @@ public class TileEntityHeatingElement extends ICTileEntityBase implements ITicka
         int available = energy.getEnergyStored();
         int consumed;
         if (ICMods.immersiveEngineering()) { consumed = ICBridges.tile().heatExternal(target, available, redstone); }
-        else { consumed = target instanceof TileEntityFurnace ? heatFurnace((TileEntityFurnace)target, available, redstone) : 0; }
+        else { consumed = target instanceof TileEntityFurnace ? ICFurnaceHeater.heat((TileEntityFurnace)target, available, redstone, HEAT_COST, SPEEDUP_COST) : 0; }
         if (consumed <= 0) { return; }
         energy.extractEnergy(consumed, false);
         active = true;
         markDirty();
-    }
-
-    private static int heatFurnace(TileEntityFurnace furnace, int available, boolean redstone) {
-        boolean canCook = canCook(furnace);
-        if (!canCook && !redstone) { return 0; }
-        int consumed = 0;
-        int burnTime = furnace.getField(0);
-        if (burnTime < FULL_HEAT) {
-            int heat = Math.min(available, HEAT_ATTEMPT * HEAT_COST) / HEAT_COST;
-            if (heat > 0) {
-                boolean burning = furnace.isBurning();
-                furnace.setField(0, burnTime + heat);
-                consumed = heat * HEAT_COST;
-                if (!burning) { light(furnace); }
-            }
-        }
-        if (canCook && furnace.getField(0) >= FULL_HEAT && furnace.getField(2) < FULL_HEAT - 1 && available - consumed > SPEEDUP_COST) {
-            consumed += SPEEDUP_COST;
-            furnace.setField(2, furnace.getField(2) + 1);
-        }
-        return consumed;
-    }
-
-    private static boolean canCook(TileEntityFurnace furnace) {
-        ItemStack input = furnace.getStackInSlot(0);
-        if (input.isEmpty()) { return false; }
-        ItemStack output = FurnaceRecipes.instance().getSmeltingResult(input);
-        if (output.isEmpty()) { return false; }
-        ItemStack existing = furnace.getStackInSlot(2);
-        if (existing.isEmpty()) { return true; }
-        int count = existing.getCount() + output.getCount();
-        return existing.isItemEqual(output) && count <= furnace.getInventoryStackLimit() && count <= output.getMaxStackSize();
-    }
-
-    private static void light(TileEntityFurnace furnace) {
-        World world = furnace.getWorld();
-        BlockPos at = furnace.getPos();
-        if (furnace.getBlockType() == Blocks.FURNACE) { BlockFurnace.setState(true, world, at); }
-        NBTTagCompound nbt = furnace.writeToNBT(new NBTTagCompound());
-        nbt.setBoolean("active", true);
-        nbt.setBoolean("Active", true);
-        furnace.readFromNBT(nbt);
-        IBlockState state = world.getBlockState(at);
-        world.notifyBlockUpdate(at, state, state, 3);
     }
 
     @Override public boolean getIsActive() { return active || world.getRedstonePowerFromNeighbors(pos) > 0; }

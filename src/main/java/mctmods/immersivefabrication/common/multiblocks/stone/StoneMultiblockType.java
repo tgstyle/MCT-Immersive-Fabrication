@@ -1,8 +1,8 @@
 package mctmods.immersivefabrication.common.multiblocks.stone;
 
-import mctmods.immersivefabrication.common.util.IFabBlockEnum;
+import com.immersiveconvergence.api.block.ICBlockBase.IBlockEnum;
 
-public enum StoneMultiblockType implements IFabBlockEnum {
+public enum StoneMultiblockType implements IBlockEnum {
     COKE_OVEN,
     COKE_OVEN_SLAVE,
     TAR_STILL,

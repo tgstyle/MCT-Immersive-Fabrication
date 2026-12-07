@@ -1,8 +1,8 @@
 package mctmods.immersivefabrication.common.blocks.metal.storage;
 
-import mctmods.immersivefabrication.common.util.IFabBlockEnum;
+import com.immersiveconvergence.api.block.ICBlockBase.IBlockEnum;
 
-public enum StorageType implements IFabBlockEnum {
+public enum StorageType implements IBlockEnum {
     COPPER(1),
     ALUMINUM(1),
     LEAD(2),

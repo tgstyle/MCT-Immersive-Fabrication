@@ -5,13 +5,12 @@ import mctmods.immersivefabrication.common.multiblocks.stone.CokeOvenMultiblock;
 import mctmods.immersivefabrication.common.multiblocks.stone.StoneItemInput;
 import mctmods.immersivefabrication.common.multiblocks.stone.StoneItemInputHolder;
 import mctmods.immersivefabrication.common.multiblocks.stone.StoneMultiblocks;
-import mctmods.immersivefabrication.common.util.FluidTanks;
 import mctmods.immersivefabrication.core.registration.IFabBlocks;
 import mctmods.immersivefabrication.core.registration.IFabFluids;
 
 import com.immersiveconvergence.api.multiblock.ICBlockInterfaces;
+import com.immersiveconvergence.api.multiblock.BlockMatcher;
 import com.immersiveconvergence.api.multiblock.PoICache;
-import com.immersiveconvergence.api.network.ITileSyncReceiver;
 import com.immersiveconvergence.api.util.ICFluidTank;
 import com.immersiveconvergence.api.util.ICUtils;
 import com.immersiveconvergence.api.util.IICInventory;
@@ -19,7 +18,6 @@ import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumParticleTypes;
 import net.minecraft.util.NonNullList;
@@ -31,15 +29,12 @@ import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.IFluidTank;
 import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
-import net.minecraftforge.items.CapabilityItemHandler;
-import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemHandlerHelper;
-import net.minecraftforge.oredict.OreDictionary;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
-public class TileEntityCokeOvenMaster extends TileEntityCokeOvenSlave implements IICInventory, ITileSyncReceiver, ICBlockInterfaces.IActiveState, ICFluidTank.TankListener, StoneItemInputHolder {
+public class TileEntityCokeOvenMaster extends TileEntityCokeOvenSlave implements IICInventory, ICBlockInterfaces.IActiveState, ICFluidTank.TankListener, StoneItemInputHolder {
     public static final int COOK_UNITS = 19200;
     public static final int GAS_PER_BLOCK = 2000;
     public static final int FLUE_BURN_TICKS_PER_MB = 4;
@@ -104,7 +99,7 @@ public class TileEntityCokeOvenMaster extends TileEntityCokeOvenSlave implements
         boolean changed = result.finished;
         for (int i = 0; i < 2; i++) {
             if (result.consume[i]) {
-                StoneMultiblocks.consumeOne(inventory, i + 1);
+                ICUtils.consumeOne(inventory, i + 1);
                 changed = true;
             }
         }
@@ -113,8 +108,8 @@ public class TileEntityCokeOvenMaster extends TileEntityCokeOvenSlave implements
         if (result.finished) { setChamber(cokeBlock()); }
         boolean pushed = world.getTotalWorldTime() % 8 == 0 && pushCoke();
         changed |= pushed;
-        StoneMultiblocks.pushFluid(this, "fluid_output0", rcog);
-        StoneMultiblocks.pushFluid(this, "fluid_output1", flue);
+        pushFluid("fluid_output0", rcog);
+        pushFluid("fluid_output1", flue);
         if (fire > 0) {
             fire--;
             changed = true;
@@ -122,9 +117,9 @@ public class TileEntityCokeOvenMaster extends TileEntityCokeOvenSlave implements
         boolean active = getIsActive();
         if (active != wasActive || paused != wasPaused) {
             markContainingBlockForUpdate(null);
-            notifyNearbyClients();
+            requestClientSync();
         }
-        else if (result.finished || pushed || active && world.getTotalWorldTime() % 8 == 0) { notifyNearbyClients(); }
+        else if (result.finished || pushed || active && world.getTotalWorldTime() % 8 == 0) { requestClientSync(); }
         if (changed || active) { world.getChunk(getPos()).markDirty(); }
     }
 
@@ -142,10 +137,7 @@ public class TileEntityCokeOvenMaster extends TileEntityCokeOvenSlave implements
     }
 
     private boolean tryInsert(BlockPos target) {
-        TileEntity tile = world.getTileEntity(target);
-        if (tile == null || !tile.hasCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, EnumFacing.UP)) { return false; }
-        IItemHandler handler = tile.getCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, EnumFacing.UP);
-        if (handler == null || !ItemHandlerHelper.insertItemStacked(handler, ItemHandlerHelper.copyStackWithSize(getChamber(), 1), false).isEmpty()) { return false; }
+        if (!ICUtils.insertStackIntoInventory(world.getTileEntity(target), ItemHandlerHelper.copyStackWithSize(getChamber(), 1), EnumFacing.UP).isEmpty()) { return false; }
         setChamber(ItemStack.EMPTY);
         return true;
     }
@@ -178,8 +170,8 @@ public class TileEntityCokeOvenMaster extends TileEntityCokeOvenSlave implements
         doorOpen = nbt.getBoolean("doorOpen");
         doorTime = nbt.getLong("doorTime");
         fire = nbt.getInteger("fire");
-        FluidTanks.read(rcog, nbt.getCompoundTag("tank0"));
-        FluidTanks.read(flue, nbt.getCompoundTag("tank1"));
+        rcog.readFromNBT(nbt.getCompoundTag("tank0"));
+        flue.readFromNBT(nbt.getCompoundTag("tank1"));
     }
 
     @Override public void writeCustomNBT(@Nonnull NBTTagCompound nbt, boolean descPacket) {
@@ -192,35 +184,9 @@ public class TileEntityCokeOvenMaster extends TileEntityCokeOvenSlave implements
         readOwn(nbt);
     }
 
-    private NBTTagCompound ownTag() {
-        NBTTagCompound tag = new NBTTagCompound();
-        writeOwn(tag);
-        return tag;
-    }
-
-    private void notifyNearbyClients() { StoneMultiblocks.notifyNearby(this, ownTag()); }
-
-    @Override public void receiveMessageFromServer(NBTTagCompound message) { readOwn(message); }
-
-    @Override public void TankContentsChanged() {
-        if (world == null || world.isRemote) { return; }
-        world.getChunk(getPos()).markDirty();
-        requestClientSync();
-    }
-
-    @Override public void disassemble() {
-        if (!world.isRemote) {
-            StoneMultiblocks.dropAll(world, getPos(), inventory);
-            inventory.clear();
-        }
-        super.disassemble();
-    }
-
     @Override public NonNullList<ItemStack> getInventory() { return inventory; }
 
     @Override public boolean isStackValid(int slot, ItemStack stack) { return slot == 0 ? isCoalBlock(stack) : StoneMultiblocks.isFuel(stack); }
-
-    @Override public void doGraphicalUpdates(int slot) { StoneMultiblocks.saveAndSync(this, null); }
 
     @Override public boolean getIsActive() { return stepped && !paused; }
 
@@ -241,7 +207,10 @@ public class TileEntityCokeOvenMaster extends TileEntityCokeOvenSlave implements
 
     public void setFire(int ticks) { fire = ticks; }
 
-    public void sync() { StoneMultiblocks.saveAndSync(this, ownTag()); }
+    public void sync() {
+        doGraphicalUpdates(0);
+        requestClientSync();
+    }
 
     public int getFuelNext() { return fuelNext; }
 
@@ -327,17 +296,9 @@ public class TileEntityCokeOvenMaster extends TileEntityCokeOvenSlave implements
         return new ItemStack(IFabBlocks.stoneDecoration, 1, StoneDecorationType.COAL_COKE.getMeta());
     }
 
-    public static boolean isCoalBlock(ItemStack stack) { return hasOre(stack, "blockCoal"); }
+    public static boolean isCoalBlock(ItemStack stack) { return !stack.isEmpty() && BlockMatcher.hasOreName(stack, "blockCoal"); }
 
-    public static boolean isCokeBlock(ItemStack stack) { return hasOre(stack, "blockFuelCoke"); }
-
-    private static boolean hasOre(ItemStack stack, String name) {
-        if (stack.isEmpty()) { return false; }
-        for (int id : OreDictionary.getOreIDs(stack)) {
-            if (name.equals(OreDictionary.getOreName(id))) { return true; }
-        }
-        return false;
-    }
+    public static boolean isCokeBlock(ItemStack stack) { return !stack.isEmpty() && BlockMatcher.hasOreName(stack, "blockFuelCoke"); }
 
     private static final class Result {
         public final boolean[] consume = new boolean[2];

@@ -46,8 +46,8 @@ public class GuiTarStill extends GuiICContainerBase {
         mc.getTextureManager().bindTexture(TEXTURE);
         drawTexturedModalRect(guiLeft, guiTop, 0, 0, PANEL_W, PANEL_H);
         int burnMax = tile.getBurnMax();
-        if (burnMax > 0) { IFabGuiPainter.fillUp(this, FLAME_X, FLAME_Y, FLAME_U, FLAME_V, FLAME_W, FLAME_H, tile.getBurn() / (float) burnMax); }
-        IFabGuiPainter.fillRight(this, ARROW_X, ARROW_Y, ARROW_U, ARROW_V, ARROW_W, ARROW_H, tile.getProgress() / (float) TileEntityTarStillMaster.CYCLE_TICKS);
+        if (burnMax > 0) { ICClientUtils.drawFillUp(this, FLAME_X, FLAME_Y, FLAME_U, FLAME_V, FLAME_W, FLAME_H, tile.getBurn() / (float) burnMax); }
+        ICClientUtils.drawFillRight(this, ARROW_X, ARROW_Y, ARROW_U, ARROW_V, ARROW_W, ARROW_H, tile.getProgress() / (float) TileEntityTarStillMaster.CYCLE_TICKS);
         ICClientUtils.handleGuiTank(tile.getGas().getFluid(), TileEntityTarStillMaster.TANK, guiLeft + GAS_FRAME_X + IFabGuiPainter.FLUID_OFFSET, guiTop + TANK_FRAME_Y + IFabGuiPainter.FLUID_OFFSET, IFabGuiPainter.FLUID_W, IFabGuiPainter.FLUID_H, IFabGuiPainter.GAUGE_U, IFabGuiPainter.TANK_V, IFabGuiPainter.GAUGE_W, IFabGuiPainter.GAUGE_H, mouseX, mouseY, TEXTURE.toString(), null);
         ICClientUtils.handleGuiTank(tile.getCreosote().getFluid(), TileEntityTarStillMaster.TANK, guiLeft + CREOSOTE_FRAME_X + IFabGuiPainter.FLUID_OFFSET, guiTop + TANK_FRAME_Y + IFabGuiPainter.FLUID_OFFSET, IFabGuiPainter.FLUID_W, IFabGuiPainter.FLUID_H, IFabGuiPainter.GAUGE_U, IFabGuiPainter.TANK_V, IFabGuiPainter.GAUGE_W, IFabGuiPainter.GAUGE_H, mouseX, mouseY, TEXTURE.toString(), null);
     }

@@ -1,9 +1,9 @@
 package mctmods.immersivefabrication.common.blocks.metal.decoration;
 
-import mctmods.immersivefabrication.common.util.IFabBlockEnum;
+import com.immersiveconvergence.api.block.ICBlockBase.IBlockEnum;
 
 @SuppressWarnings("unused")
-public enum MetalDecorationType implements IFabBlockEnum {
+public enum MetalDecorationType implements IBlockEnum {
     COIL_ACSR,
     GENERATOR,
     RADIATOR,

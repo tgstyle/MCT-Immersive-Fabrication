@@ -1,8 +1,8 @@
 package mctmods.immersivefabrication.common.blocks.metal.ore;
 
-import mctmods.immersivefabrication.common.util.IFabBlockEnum;
+import com.immersiveconvergence.api.block.ICBlockBase.IBlockEnum;
 
-public enum OreType implements IFabBlockEnum {
+public enum OreType implements IBlockEnum {
     COPPER(1, 8, 40, 72, 8, 100),
     ALUMINUM(1, 4, 40, 85, 8, 100),
     LEAD(2, 6, 8, 36, 4, 100),

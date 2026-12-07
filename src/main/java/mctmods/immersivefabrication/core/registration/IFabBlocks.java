@@ -2,7 +2,10 @@ package mctmods.immersivefabrication.core.registration;
 
 import com.immersiveconvergence.api.block.ICBlockBase;
 import com.immersiveconvergence.api.block.ICBlockBase.IBlockEnum;
+import com.immersiveconvergence.api.block.ICBlockFence;
+import com.immersiveconvergence.api.block.ICBlockStairs;
 import com.immersiveconvergence.api.block.ICItemBlockBase;
+import com.immersiveconvergence.api.block.ICSlabFamily;
 
 import mctmods.immersivefabrication.ImmersiveFabrication;
 import mctmods.immersivefabrication.common.blocks.fittings.anchor.AnchorBlock;
@@ -48,9 +51,6 @@ import mctmods.immersivefabrication.common.multiblocks.stone.logic.TileEntityCok
 import mctmods.immersivefabrication.common.multiblocks.stone.logic.TileEntityCokeOvenSlave;
 import mctmods.immersivefabrication.common.multiblocks.stone.logic.TileEntityTarStillMaster;
 import mctmods.immersivefabrication.common.multiblocks.stone.logic.TileEntityTarStillSlave;
-import mctmods.immersivefabrication.common.util.FenceBlock;
-import mctmods.immersivefabrication.common.util.SlabFamily;
-import mctmods.immersivefabrication.common.util.StairsBlock;
 import mctmods.immersivefabrication.core.IFabCommonConfig;
 import mctmods.immersivefabrication.core.util.IFabContext;
 
@@ -72,22 +72,22 @@ import java.util.List;
 public final class IFabBlocks {
     public static ICBlockBase<StorageType> storage;
     public static ICBlockBase<CladdingType> cladding;
-    public static SlabFamily<CladdingType> claddingSlab;
+    public static ICSlabFamily<CladdingType> claddingSlab;
     public static ICBlockBase<OreType> ore;
     public static ICBlockBase<MetalDecorationType> metalDecoration;
-    public static FenceBlock<MetalFenceType> metalFence;
+    public static ICBlockFence<MetalFenceType> metalFence;
     public static ScaffoldingBlock scaffolding;
-    public static SlabFamily<ScaffoldingType> scaffoldingSlab;
-    public static final List<StairsBlock> scaffoldingStairs = new ArrayList<>();
+    public static ICSlabFamily<ScaffoldingType> scaffoldingSlab;
+    public static final List<ICBlockStairs> scaffoldingStairs = new ArrayList<>();
     public static ICBlockBase<StoneDecorationType> stoneDecoration;
-    public static SlabFamily<BrickType> brickSlab;
+    public static ICSlabFamily<BrickType> brickSlab;
     public static ICBlockBase<ConcreteType> concrete;
-    public static SlabFamily<ConcreteType> concreteSlab;
-    public static final List<StairsBlock> concreteStairs = new ArrayList<>();
+    public static ICSlabFamily<ConcreteType> concreteSlab;
+    public static final List<ICBlockStairs> concreteStairs = new ArrayList<>();
     public static ICBlockBase<TreatedWoodType> treatedWood;
-    public static SlabFamily<TreatedWoodType> treatedWoodSlab;
-    public static final List<StairsBlock> treatedWoodStairs = new ArrayList<>();
-    public static FenceBlock<TreatedFenceType> treatedWoodFence;
+    public static ICSlabFamily<TreatedWoodType> treatedWoodSlab;
+    public static final List<ICBlockStairs> treatedWoodStairs = new ArrayList<>();
+    public static ICBlockFence<TreatedFenceType> treatedWoodFence;
     public static TreatedLogBlock treatedLog;
     public static ICBlockBase<StructureType> structure;
     public static StoneMultiblockBlock stoneMultiblock;
@@ -111,8 +111,8 @@ public final class IFabBlocks {
         storage.setResistance(10.0F);
         for (StorageType type : StorageType.values()) { storage.setHarvestLevel("pickaxe", type.harvestLevel, storage.getStateFromMeta(type.getMeta())); }
         cladding = new ICBlockBase<>(IFabContext.CONTEXT, "cladding", Material.IRON, PropertyEnum.create("type", CladdingType.class), ICItemBlockBase.class);
-        claddingSlab = new SlabFamily<>(cladding, "cladding_slab");
-        for (Block block : new Block[] {cladding, claddingSlab.bottom, claddingSlab.top}) { strength(block, 3.0F, 10.0F); }
+        claddingSlab = new ICSlabFamily<>(cladding, "cladding_slab");
+        for (Block block : new Block[] {cladding, claddingSlab.bottom, claddingSlab.top, claddingSlab.doubleSlab}) { strength(block, 3.0F, 10.0F); }
         ore = new ICBlockBase<>(IFabContext.CONTEXT, "ore", Material.ROCK, PropertyEnum.create("type", OreType.class), ICItemBlockBase.class);
         ore.setHardness(3.0F);
         ore.setResistance(5.0F);
@@ -162,7 +162,7 @@ public final class IFabBlocks {
 
     private static void registerMetalDecoration() {
         metalDecoration = block("metal_decoration", Material.IRON, MetalDecorationType.class, 3.0F, 15.0F);
-        metalFence = new FenceBlock<>(IFabContext.CONTEXT, "metal_fence", Material.IRON, MetalFenceType.class);
+        metalFence = new ICBlockFence<>(IFabContext.CONTEXT, "metal_fence", Material.IRON, MetalFenceType.class);
         strength(metalFence, 3.0F, 15.0F);
         scaffolding = new ScaffoldingBlock(IFabContext.CONTEXT, "scaffolding");
         strength(scaffolding, 3.0F, 15.0F);
@@ -170,12 +170,13 @@ public final class IFabBlocks {
         scaffoldingSlab = slabs(scaffolding, "scaffolding_slab", 3.0F, 15.0F);
         cutout(scaffoldingSlab.bottom);
         cutout(scaffoldingSlab.top);
+        cutout(scaffoldingSlab.doubleSlab);
         stairs(scaffoldingStairs, scaffolding, "scaffolding_stairs", BlockRenderLayer.CUTOUT_MIPPED, 3.0F, 15.0F);
     }
 
     private static void registerStoneDecoration() {
         stoneDecoration = block("stone_decoration", Material.ROCK, StoneDecorationType.class, 2.0F, 10.0F);
-        brickSlab = slabs(new SlabFamily<>(stoneDecoration, BrickType.class, "brick_slab"), 2.0F, 10.0F);
+        brickSlab = slabs(new ICSlabFamily<>(stoneDecoration, BrickType.class, "brick_slab"), 2.0F, 10.0F);
         concrete = block("concrete", Material.ROCK, ConcreteType.class, 2.0F, 10.0F);
         concreteSlab = slabs(concrete, "concrete_slab", 2.0F, 10.0F);
         stairs(concreteStairs, concrete, "concrete_stairs", BlockRenderLayer.SOLID, 2.0F, 10.0F);
@@ -185,7 +186,7 @@ public final class IFabBlocks {
         treatedWood = block("treated_wood", Material.WOOD, TreatedWoodType.class, 2.0F, 5.0F);
         treatedWoodSlab = slabs(treatedWood, "treated_wood_slab", 2.0F, 5.0F);
         stairs(treatedWoodStairs, treatedWood, "treated_wood_stairs", BlockRenderLayer.SOLID, 2.0F, 5.0F);
-        treatedWoodFence = new FenceBlock<>(IFabContext.CONTEXT, "treated_wood_fence", Material.WOOD, TreatedFenceType.class);
+        treatedWoodFence = new ICBlockFence<>(IFabContext.CONTEXT, "treated_wood_fence", Material.WOOD, TreatedFenceType.class);
         strength(treatedWoodFence, 2.0F, 5.0F);
         treatedLog = new TreatedLogBlock();
         strength(treatedLog, 2.0F, 5.0F);
@@ -197,18 +198,18 @@ public final class IFabBlocks {
         return block;
     }
 
-    private static <E extends Enum<E> & IBlockEnum> SlabFamily<E> slabs(ICBlockBase<E> full, String name, float hardness, float resistance) { return slabs(new SlabFamily<>(full, name), hardness, resistance); }
+    private static <E extends Enum<E> & IBlockEnum> ICSlabFamily<E> slabs(ICBlockBase<E> full, String name, float hardness, float resistance) { return slabs(new ICSlabFamily<>(full, name), hardness, resistance); }
 
-    private static <E extends Enum<E> & IBlockEnum> SlabFamily<E> slabs(SlabFamily<E> family, float hardness, float resistance) {
+    private static <E extends Enum<E> & IBlockEnum> ICSlabFamily<E> slabs(ICSlabFamily<E> family, float hardness, float resistance) {
         strength(family.bottom, hardness, resistance);
         strength(family.top, hardness, resistance);
+        strength(family.doubleSlab, hardness, resistance);
         return family;
     }
 
-    private static <E extends Enum<E> & IBlockEnum> void stairs(List<StairsBlock> out, ICBlockBase<E> full, String prefix, BlockRenderLayer layer, float hardness, float resistance) {
-        Material material = full.getDefaultState().getMaterial();
+    private static <E extends Enum<E> & IBlockEnum> void stairs(List<ICBlockStairs> out, ICBlockBase<E> full, String prefix, BlockRenderLayer layer, float hardness, float resistance) {
         for (E type : full.enumValues) {
-            StairsBlock stairs = new StairsBlock(IFabContext.CONTEXT, prefix + "_" + type.getName(), material, layer);
+            ICBlockStairs stairs = new ICBlockStairs(IFabContext.CONTEXT, prefix + "_" + type.getName(), full.getDefaultState().withProperty(full.property, type), layer);
             strength(stairs, hardness, resistance);
             out.add(stairs);
         }
@@ -224,8 +225,10 @@ public final class IFabBlocks {
         for (int meta = 0; meta < block.enumValues.length; meta++) { block.setMetaBlockLayer(meta, BlockRenderLayer.CUTOUT_MIPPED); }
     }
 
+    public static String registryNameOf(Block block) { return block instanceof ICBlockStairs ? ((ICBlockStairs)block).name : ((ICBlockBase<?>)block).name; }
+
     @SubscribeEvent public static void onRegisterBlocks(RegistryEvent.Register<Block> event) {
-        for (Block block : IFabContext.BLOCKS) { event.getRegistry().register(block.setRegistryName(new ResourceLocation(ImmersiveFabrication.MODID, ((ICBlockBase<?>)block).name))); }
+        for (Block block : IFabContext.BLOCKS) { event.getRegistry().register(block.setRegistryName(new ResourceLocation(ImmersiveFabrication.MODID, registryNameOf(block)))); }
         event.getRegistry().registerAll(flax, treatedLog, steelLadder);
         if (IFabCommonConfig.wires()) { registerWireTiles(); }
     }

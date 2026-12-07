@@ -1,7 +1,7 @@
 package mctmods.immersivefabrication.common.blocks.wooden;
 
-import mctmods.immersivefabrication.common.util.IFabBlockEnum;
+import com.immersiveconvergence.api.block.ICBlockBase.IBlockEnum;
 
-public enum TreatedFenceType implements IFabBlockEnum {
+public enum TreatedFenceType implements IBlockEnum {
     TREATED_WOOD
 }

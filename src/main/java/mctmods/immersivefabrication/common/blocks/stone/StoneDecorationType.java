@@ -1,9 +1,9 @@
 package mctmods.immersivefabrication.common.blocks.stone;
 
-import mctmods.immersivefabrication.common.util.IFabBlockEnum;
+import com.immersiveconvergence.api.block.ICBlockBase.IBlockEnum;
 
 @SuppressWarnings("unused")
-public enum StoneDecorationType implements IFabBlockEnum {
+public enum StoneDecorationType implements IBlockEnum {
     COKE_BRICK,
     BLAST_BRICK,
     BLAST_BRICK_REINFORCED,

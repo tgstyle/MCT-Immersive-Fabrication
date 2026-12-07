@@ -3,12 +3,11 @@ package mctmods.immersivefabrication.common.multiblocks.stone.logic;
 import mctmods.immersivefabrication.common.multiblocks.stone.StoneItemInput;
 import mctmods.immersivefabrication.common.multiblocks.stone.StoneItemInputHolder;
 import mctmods.immersivefabrication.common.multiblocks.stone.StoneMultiblocks;
-import mctmods.immersivefabrication.common.util.FluidTanks;
 import mctmods.immersivefabrication.core.registration.IFabFluids;
 
 import com.immersiveconvergence.api.multiblock.ICBlockInterfaces;
-import com.immersiveconvergence.api.network.ITileSyncReceiver;
 import com.immersiveconvergence.api.util.ICFluidTank;
+import com.immersiveconvergence.api.util.ICInventoryHandler;
 import com.immersiveconvergence.api.util.ICUtils;
 import com.immersiveconvergence.api.util.IICInventory;
 import net.minecraft.item.ItemStack;
@@ -19,11 +18,12 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidUtil;
 import net.minecraftforge.fluids.IFluidTank;
+import net.minecraftforge.items.ItemHandlerHelper;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
-public class TileEntityTarStillMaster extends TileEntityTarStillSlave implements IICInventory, ITileSyncReceiver, ICBlockInterfaces.IActiveState, ICFluidTank.TankListener, StoneItemInputHolder {
+public class TileEntityTarStillMaster extends TileEntityTarStillSlave implements IICInventory, ICBlockInterfaces.IActiveState, ICFluidTank.TankListener, StoneItemInputHolder {
     public static final int TANK = 8000;
     public static final int CYCLE_TICKS = 120;
     public static final int GAS_PER_CYCLE = 25;
@@ -70,17 +70,17 @@ public class TileEntityTarStillMaster extends TileEntityTarStillSlave implements
         boolean wasPaused = paused;
         Result result = tick(StoneMultiblocks.burnTime(inventory.get(FUEL_SLOT)), gas.getFluidAmount(), creosote.getFluidAmount());
         boolean changed = result.consume;
-        if (result.consume) { StoneMultiblocks.consumeOne(inventory, FUEL_SLOT); }
+        if (result.consume) { ICUtils.consumeOne(inventory, FUEL_SLOT); }
         if (result.gas > 0) { gas.drain(result.gas, true); }
         if (result.creosote > 0) { creosote.fill(new FluidStack(IFabFluids.creosote, result.creosote), true); }
         changed |= bucketStep();
-        StoneMultiblocks.pushFluid(this, "fluid_output0", creosote);
+        pushFluid("fluid_output0", creosote);
         boolean active = getIsActive();
         if (active != wasActive || paused != wasPaused) {
             markContainingBlockForUpdate(null);
-            notifyNearbyClients();
+            requestClientSync();
         }
-        else if (active && world.getTotalWorldTime() % 8 == 0) { notifyNearbyClients(); }
+        else if (active && world.getTotalWorldTime() % 8 == 0) { requestClientSync(); }
         if (changed || active) { world.getChunk(getPos()).markDirty(); }
     }
 
@@ -120,8 +120,8 @@ public class TileEntityTarStillMaster extends TileEntityTarStillSlave implements
         burn = nbt.getInteger("burnRemaining");
         burnMax = nbt.getInteger("totalBurnTime");
         paused = nbt.getBoolean("paused");
-        FluidTanks.read(gas, nbt.getCompoundTag("tank0"));
-        FluidTanks.read(creosote, nbt.getCompoundTag("tank1"));
+        gas.readFromNBT(nbt.getCompoundTag("tank0"));
+        creosote.readFromNBT(nbt.getCompoundTag("tank1"));
     }
 
     @Override public void writeCustomNBT(@Nonnull NBTTagCompound nbt, boolean descPacket) {
@@ -134,38 +134,12 @@ public class TileEntityTarStillMaster extends TileEntityTarStillSlave implements
         readOwn(nbt);
     }
 
-    private NBTTagCompound ownTag() {
-        NBTTagCompound tag = new NBTTagCompound();
-        writeOwn(tag);
-        return tag;
-    }
-
-    private void notifyNearbyClients() { StoneMultiblocks.notifyNearby(this, ownTag()); }
-
-    @Override public void receiveMessageFromServer(NBTTagCompound message) { readOwn(message); }
-
-    @Override public void TankContentsChanged() {
-        if (world == null || world.isRemote) { return; }
-        world.getChunk(getPos()).markDirty();
-        requestClientSync();
-    }
-
-    @Override public void disassemble() {
-        if (!world.isRemote) {
-            StoneMultiblocks.dropAll(world, getPos(), inventory);
-            inventory.clear();
-        }
-        super.disassemble();
-    }
-
     @Override public NonNullList<ItemStack> getInventory() { return inventory; }
 
     @Override public boolean isStackValid(int slot, ItemStack stack) {
         if (slot == FUEL_SLOT) { return StoneMultiblocks.isFuel(stack); }
         return slot == BUCKET_IN && FluidUtil.getFluidHandler(stack) != null;
     }
-
-    @Override public void doGraphicalUpdates(int slot) { StoneMultiblocks.saveAndSync(this, null); }
 
     @Override public boolean getIsActive() { return isLit() && !paused; }
 
@@ -229,13 +203,8 @@ public class TileEntityTarStillMaster extends TileEntityTarStillSlave implements
 
         @Override @Nonnull public ItemStack insertItem(int slot, @Nonnull ItemStack stack, boolean simulate) {
             if (slot != 0 || stack.isEmpty() || !StoneMultiblocks.isFuel(stack)) { return stack; }
-            NonNullList<ItemStack> fuel = NonNullList.withSize(1, ItemStack.EMPTY);
-            fuel.set(0, still.getInventory().get(FUEL_SLOT));
-            ItemStack remaining = insertStacked(fuel, 0, stack, simulate);
-            if (remaining.getCount() < stack.getCount() && !simulate) {
-                still.getInventory().set(FUEL_SLOT, fuel.get(0));
-                sync(FUEL_SLOT);
-            }
+            ItemStack remaining = ItemHandlerHelper.insertItem(new ICInventoryHandler(1, still, FUEL_SLOT, true, false), stack, simulate);
+            if (remaining.getCount() < stack.getCount() && !simulate) { still.requestClientSync(); }
             return remaining;
         }
     }

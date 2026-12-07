@@ -1,23 +1,22 @@
 package mctmods.immersivefabrication.client.models;
 
 import com.google.common.collect.ImmutableList;
-import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
-import com.google.common.collect.UnmodifiableIterator;
+import com.immersiveconvergence.api.block.ICBlockFence;
+import com.immersiveconvergence.api.block.ICBlockStairs;
 import com.immersiveconvergence.api.block.ICItemBase;
-import com.immersiveconvergence.api.client.ICCustomStateMapper;
+import com.immersiveconvergence.api.client.ICFluidStateMapper;
 import com.immersiveconvergence.api.client.ICModels;
 import com.immersiveconvergence.api.client.ICObjParts;
 import com.immersiveconvergence.api.client.split.SplitModelHandler;
+import com.immersiveconvergence.api.fluid.ICBlockFluid;
 import com.immersiveconvergence.api.wires.fittings.ICBlockFitting;
 import com.immersiveconvergence.client.ICModelSupport;
 
 import mctmods.immersivefabrication.ImmersiveFabrication;
 import mctmods.immersivefabrication.common.blocks.metal.structure.StructureBlock;
 import mctmods.immersivefabrication.common.blocks.metal.structure.logic.TileEntityFluidPipe;
-import mctmods.immersivefabrication.common.fluids.IFabFluidBlock;
 import mctmods.immersivefabrication.common.multiblocks.stone.StoneMultiblocks;
-import mctmods.immersivefabrication.common.util.FenceBlock;
 import mctmods.immersivefabrication.core.registration.IFabBlocks;
 import mctmods.immersivefabrication.core.registration.IFabFluids;
 import mctmods.immersivefabrication.core.util.IFabContext;
@@ -29,7 +28,6 @@ import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.IBakedModel;
 import net.minecraft.client.renderer.block.model.ItemCameraTransforms;
 import net.minecraft.client.renderer.block.model.ModelResourceLocation;
-import net.minecraft.client.renderer.block.statemap.StateMapperBase;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraft.item.EnumDyeColor;
@@ -44,11 +42,8 @@ import net.minecraftforge.client.event.ModelRegistryEvent;
 import net.minecraftforge.client.model.ForgeBlockStateV1;
 import net.minecraftforge.client.model.IModel;
 import net.minecraftforge.client.model.ModelLoader;
-import net.minecraftforge.client.model.ModelLoaderRegistry;
 import net.minecraftforge.client.model.obj.OBJLoader;
-import net.minecraftforge.common.model.IModelPart;
 import net.minecraftforge.common.model.IModelState;
-import net.minecraftforge.common.model.Models;
 import net.minecraftforge.common.model.TRSRTransformation;
 import net.minecraftforge.common.property.IExtendedBlockState;
 import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
@@ -56,7 +51,6 @@ import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.Side;
 
-import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import javax.vecmath.Vector3f;
 import java.util.ArrayList;
@@ -81,12 +75,13 @@ public final class IFabModels {
     @SubscribeEvent public static void registerModels(ModelRegistryEvent event) {
         OBJLoader.INSTANCE.addDomain(ImmersiveFabrication.MODID);
         for (Block block : IFabContext.BLOCKS) {
-            if (block instanceof FenceBlock) { registerFence((FenceBlock<?>)block); }
+            if (block instanceof ICBlockFence) { ICModelSupport.registerFence((ICBlockFence<?>)block); }
             else if (block instanceof ICBlockFitting) { registerFitting(block); }
+            else if (block instanceof ICBlockStairs) { ModelLoader.setCustomModelResourceLocation(Item.getItemFromBlock(block), 0, new ModelResourceLocation(new ResourceLocation(ImmersiveFabrication.MODID, IFabBlocks.registryNameOf(block)), "inventory")); }
             else { ICModelSupport.registerMetaBlock(block, block.getRegistryName(), Item.getItemFromBlock(block)); }
         }
-        for (Item item : IFabContext.ITEMS) { if (item instanceof ICItemBase) { registerItem((ICItemBase)item); } }
-        for (IFabFluidBlock fluid : IFabFluids.BLOCKS) { registerFluid(fluid); }
+        for (Item item : IFabContext.ITEMS) { if (item instanceof ICItemBase) { ICModelSupport.registerSubItemModels((ICItemBase)item, ImmersiveFabrication.MODID); } }
+        for (ICBlockFluid fluid : IFabFluids.BLOCKS) { ICFluidStateMapper.register(ImmersiveFabrication.MODID, fluid, fluid.getFluid()); }
         ModelLoader.setCustomModelResourceLocation(Item.getItemFromBlock(IFabBlocks.treatedLog), 0, new ModelResourceLocation(Objects.requireNonNull(IFabBlocks.treatedLog.getRegistryName()), "inventory"));
         ModelLoader.setCustomModelResourceLocation(Item.getItemFromBlock(IFabBlocks.steelLadder), 0, new ModelResourceLocation(Objects.requireNonNull(IFabBlocks.steelLadder.getRegistryName()), "inventory"));
     }
@@ -100,14 +95,14 @@ public final class IFabModels {
 
     @SubscribeEvent public static void bakePipe(ModelBakeEvent event) {
         IModelState transforms = ForgeBlockStateV1.Transforms.get("forge:default-block").orElse(TRSRTransformation.identity());
-        IModel model = ModelLoaderRegistry.getModelOrMissing(new ResourceLocation(ImmersiveFabrication.MODID, "block/metal_device/fluid_pipe.obj")).process(ImmutableMap.of("flip-v", "true"));
+        IModel model = ICObjParts.obj(new ResourceLocation(ImmersiveFabrication.MODID, "block/metal_device/fluid_pipe.obj"));
         FluidPipeShapes shapes = new FluidPipeShapes();
         List<List<BakedQuad>> quads = new ArrayList<>();
         IBakedModel item = null;
         for (int i = 0; i < shapes.parts.size(); i++) {
             Set<String> visible = shapes.parts.get(i);
             TRSRTransformation rotation = shapes.transforms.get(i);
-            IModelState state = part -> !part.isPresent() ? Optional.of(rotation) : part.get() instanceof ItemCameraTransforms.TransformType ? transforms.apply(part) : hiddenPart(part.get(), visible);
+            IModelState state = part -> !part.isPresent() ? Optional.of(rotation) : part.get() instanceof ItemCameraTransforms.TransformType ? transforms.apply(part) : ICObjParts.hidden(part.get(), visible);
             IBakedModel baked = model.bake(state, DefaultVertexFormats.ITEM, ModelLoader.defaultTextureGetter());
             if (i == shapes.bake[TileEntityFluidPipe.DEFAULT_SHAPE]) { item = baked; }
             for (EnumFacing side : EnumFacing.VALUES) { quads.add(tinted(baked.getQuads(null, side, 0))); }
@@ -119,21 +114,15 @@ public final class IFabModels {
         event.getModelRegistry().putObject(new ModelResourceLocation(name, "inventory,type=fluid_pipe"), pipe);
     }
 
-    private static IModel objModel(String path) { return ModelLoaderRegistry.getModelOrMissing(new ResourceLocation(ImmersiveFabrication.MODID, path)).process(ImmutableMap.of("flip-v", "true")); }
-
-    private static IBakedModel bakePart(IModel model, String part, IModelState rest) { return model.bake(ICObjParts.only(ImmutableSet.of(part), rest), DefaultVertexFormats.ITEM, ModelLoader.defaultTextureGetter()); }
-
-    private static IModelState moved(TRSRTransformation transform) { return part -> part.isPresent() ? Optional.empty() : Optional.of(transform); }
-
     @SubscribeEvent(priority = EventPriority.HIGH) public static void bakeCokeOven(ModelBakeEvent event) {
         IModel model = bakeStone(event, "block/multiblock/stone/coke_oven/coke_oven.obj", "stone_multiblock_coke_oven", COKE_OVEN_BODY);
-        event.getModelRegistry().putObject(cokeOvenDoor(), bakePart(model, COKE_OVEN_DOOR, part -> Optional.empty()));
+        event.getModelRegistry().putObject(cokeOvenDoor(), ICObjParts.bake(model, COKE_OVEN_DOOR, part -> Optional.empty()));
     }
 
     @SubscribeEvent(priority = EventPriority.HIGH) public static void bakeTarStill(ModelBakeEvent event) { bakeStone(event, "block/multiblock/stone/tar_still/tar_still.obj", "stone_multiblock_tar_still", ICObjParts.BODY); }
 
     private static IModel bakeStone(ModelBakeEvent event, String objPath, String blockstate, String bodyPart) {
-        IModel model = objModel(objPath);
+        IModel model = ICObjParts.obj(new ResourceLocation(ImmersiveFabrication.MODID, objPath));
         ResourceLocation name = Objects.requireNonNull(IFabBlocks.stoneMultiblock.getRegistryName());
         IRegistry<ModelResourceLocation, IBakedModel> registry = event.getModelRegistry();
         Map<Float, IBakedModel> bodies = new HashMap<>();
@@ -144,7 +133,7 @@ public final class IFabModels {
             EnumFacing facing = facingName == null ? null : EnumFacing.byName(facingName);
             if (facing == null) { continue; }
             float rotation = StoneMultiblocks.yRotation(facing);
-            registry.putObject(key, bodies.computeIfAbsent(rotation, angle -> bakePart(model, bodyPart, moved(TRSRTransformation.blockCenterToCorner(new TRSRTransformation(null, TRSRTransformation.quatFromXYZDegrees(new Vector3f(0.0F, angle, 0.0F)), null, null))))));
+            registry.putObject(key, bodies.computeIfAbsent(rotation, angle -> ICObjParts.bake(model, bodyPart, ICObjParts.moved(TRSRTransformation.blockCenterToCorner(new TRSRTransformation(null, TRSRTransformation.quatFromXYZDegrees(new Vector3f(0.0F, angle, 0.0F)), null, null))))));
         }
         return model;
     }
@@ -154,11 +143,11 @@ public final class IFabModels {
     public static List<BakedQuad> cokeOvenDoorQuads() { return Minecraft.getMinecraft().getRenderItem().getItemModelMesher().getModelManager().getModel(cokeOvenDoor()).getQuads(null, null, 0L); }
 
     @SubscribeEvent public static void bakePump(ModelBakeEvent event) {
-        IModel model = objModel("block/metal_device/industrial_pump_top.obj");
+        IModel model = ICObjParts.obj(new ResourceLocation(ImmersiveFabrication.MODID, "block/metal_device/industrial_pump_top.obj"));
         Function<ResourceLocation, TextureAtlasSprite> getter = ModelLoader.defaultTextureGetter();
-        IBakedModel base = bakePart(objModel("block/metal_device/industrial_pump.obj"), ICObjParts.BODY, part -> Optional.empty());
-        IBakedModel top = bakePart(model, ICObjParts.part("motor"), part -> Optional.empty());
-        IBakedModel shaft = bakePart(model, ICObjParts.part("shaft"), part -> Optional.empty());
+        IBakedModel base = ICObjParts.bake(ICObjParts.obj(new ResourceLocation(ImmersiveFabrication.MODID, "block/metal_device/industrial_pump.obj")), ICObjParts.BODY, part -> Optional.empty());
+        IBakedModel top = ICObjParts.bake(model, ICObjParts.part("motor"), part -> Optional.empty());
+        IBakedModel shaft = ICObjParts.bake(model, ICObjParts.part("shaft"), part -> Optional.empty());
         ResourceLocation name = Objects.requireNonNull(IFabBlocks.structure.getRegistryName());
         event.getModelRegistry().putObject(pumpShaft(), shaft);
         event.getModelRegistry().putObject(new ModelResourceLocation(name, "boolean0=false,facing=north,type=industrial_pump"), new PumpBaseBakedModel(base, getter));
@@ -168,11 +157,6 @@ public final class IFabModels {
     private static ModelResourceLocation pumpShaft() { return new ModelResourceLocation(Objects.requireNonNull(IFabBlocks.structure.getRegistryName()), "inventory,type=industrial_pump_shaft"); }
 
     public static List<BakedQuad> pumpShaftQuads() { return Minecraft.getMinecraft().getRenderItem().getItemModelMesher().getModelManager().getModel(pumpShaft()).getQuads(null, null, 0L); }
-
-    private static Optional<TRSRTransformation> hiddenPart(IModelPart part, Set<String> visible) {
-        UnmodifiableIterator<String> path = Models.getParts(part);
-        return path.hasNext() && !visible.contains(path.next()) ? Optional.of(TRSRTransformation.identity()) : Optional.empty();
-    }
 
     private static List<BakedQuad> tinted(List<BakedQuad> source) {
         ImmutableList.Builder<BakedQuad> out = ImmutableList.builder();
@@ -195,25 +179,6 @@ public final class IFabModels {
     private static int tint(@Nullable EnumDyeColor dye) { return dye == null ? IRON_TINT : 0xFF000000 | mix(dye.getColorValue(), 16) << 16 | mix(dye.getColorValue(), 8) << 8 | mix(dye.getColorValue(), 0); }
 
     private static int mix(int rgb, int shift) { return ((rgb >> shift & 0xFF) + (IRON_TINT >> shift & 0xFF)) / 2; }
-
-    private static void registerFluid(IFabFluidBlock block) {
-        ModelResourceLocation location = new ModelResourceLocation(new ResourceLocation(ImmersiveFabrication.MODID, "fluid_block"), block.getFluid().getName());
-        ModelLoader.setCustomStateMapper(block, new StateMapperBase() {
-            @Override @Nonnull protected ModelResourceLocation getModelResourceLocation(@Nonnull IBlockState state) { return location; }
-        });
-    }
-
-    private static void registerFence(FenceBlock<?> fence) {
-        ModelLoader.setCustomStateMapper(fence, ICCustomStateMapper.getStateMapper(fence));
-        Item item = Item.getItemFromBlock(fence);
-        ResourceLocation name = Objects.requireNonNull(fence.getRegistryName());
-        for (int meta = 0; meta < fence.enumValues.length; meta++) { ModelLoader.setCustomModelResourceLocation(item, meta, new ModelResourceLocation(name, "inventory,type=" + fence.enumValues[meta].getName())); }
-    }
-
-    private static void registerItem(ICItemBase item) {
-        String[] subNames = item.getSubNames();
-        for (int meta = 0; meta < subNames.length; meta++) { ModelLoader.setCustomModelResourceLocation(item, meta, new ModelResourceLocation(new ResourceLocation(ImmersiveFabrication.MODID, item.itemName + "/" + subNames[meta]), "inventory")); }
-    }
 
     private static final class FluidPipeShapes {
         static final int KEYS = 256;

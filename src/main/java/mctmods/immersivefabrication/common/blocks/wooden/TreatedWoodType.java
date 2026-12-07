@@ -1,9 +1,9 @@
 package mctmods.immersivefabrication.common.blocks.wooden;
 
-import mctmods.immersivefabrication.common.util.IFabBlockEnum;
+import com.immersiveconvergence.api.block.ICBlockBase.IBlockEnum;
 
 @SuppressWarnings("unused")
-public enum TreatedWoodType implements IFabBlockEnum {
+public enum TreatedWoodType implements IBlockEnum {
     HORIZONTAL,
     VERTICAL,
     PACKAGED

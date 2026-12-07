@@ -6,7 +6,7 @@ import mctmods.immersivefabrication.common.blocks.metal.structure.logic.TileEnti
 import mctmods.immersivefabrication.common.util.PumpFaces;
 import mctmods.immersivefabrication.core.util.IFabContext;
 
-import com.immersiveconvergence.api.block.ICBlockBase;
+import com.immersiveconvergence.api.block.ICBlockTileProvider;
 import com.immersiveconvergence.api.block.ICItemBlockBase;
 import com.immersiveconvergence.api.block.ICProperties;
 import com.immersiveconvergence.api.util.ICUtils;
@@ -29,19 +29,16 @@ import net.minecraft.util.NonNullList;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.RayTraceResult;
-import net.minecraft.world.ChunkCache;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
-import net.minecraft.world.chunk.Chunk;
 import net.minecraftforge.common.property.IExtendedBlockState;
 import net.minecraftforge.common.property.IUnlistedProperty;
 import net.minecraftforge.common.property.Properties;
-import net.minecraftforge.oredict.OreDictionary;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
-public class StructureBlock extends ICBlockBase<StructureType> {
+public class StructureBlock extends ICBlockTileProvider<StructureType> {
     public static final IUnlistedProperty<Integer> SHAPE = Properties.toUnlisted(PropertyInteger.create("shape", 0, 255));
     public static final IUnlistedProperty<Integer> COLOR = Properties.toUnlisted(PropertyInteger.create("color", 0, 15));
     private static final AxisAlignedBB PIPE_BOX = new AxisAlignedBB(0.25D, 0.0D, 0.25D, 0.75D, 1.0D, 0.75D);
@@ -50,7 +47,6 @@ public class StructureBlock extends ICBlockBase<StructureType> {
     private static final double ARM_HIGH = 0.75D;
     private static final double ARM_EDGE = 0.01D;
     private static final AxisAlignedBB[] PIPE_BOXES = pipeBoxes();
-    private static final String[] DYES = {"dyeBlack", "dyeRed", "dyeGreen", "dyeBrown", "dyeBlue", "dyePurple", "dyeCyan", "dyeLightGray", "dyeGray", "dyePink", "dyeLime", "dyeYellow", "dyeLightBlue", "dyeMagenta", "dyeOrange", "dyeWhite"};
 
     public StructureBlock() {
         super(IFabContext.CONTEXT, "structure", Material.IRON, PropertyEnum.create("type", StructureType.class), ICItemBlockBase.class, ICProperties.FACING_ALL, ICProperties.BOOLEANS[0], SHAPE, COLOR);
@@ -85,38 +81,39 @@ public class StructureBlock extends ICBlockBase<StructureType> {
         return new AxisAlignedBB(lo[2], lo[0], lo[1], hi[2], hi[0], hi[1]);
     }
 
-    @Nullable private static TileEntity existing(IBlockAccess world, BlockPos pos) { return world instanceof ChunkCache ? ((ChunkCache)world).getTileEntity(pos, Chunk.EnumCreateEntityType.CHECK) : ICUtils.getExistingTileEntity(world, pos); }
-
     @Nullable public static TileEntityFluidPipe pipe(IBlockAccess world, BlockPos pos) {
-        TileEntity te = existing(world, pos);
+        TileEntity te = ICUtils.getExistingTileEntity(world, pos);
         return te instanceof TileEntityFluidPipe ? (TileEntityFluidPipe)te : null;
     }
 
-    @Nullable private static EnumDyeColor dyeColor(ItemStack stack) {
-        if (stack.isEmpty()) { return null; }
-        for (int id : OreDictionary.getOreIDs(stack)) {
-            String name = OreDictionary.getOreName(id);
-            for (int i = 0; i < DYES.length; i++) { if (DYES[i].equals(name)) { return EnumDyeColor.byDyeDamage(i); } }
-        }
-        return null;
-    }
-
     private boolean isType(IBlockState state, StructureType type) { return property != null && state.getBlock() == this && state.getValue(property) == type; }
+
+    public boolean isPump(IBlockState state) { return isType(state, StructureType.INDUSTRIAL_PUMP); }
+
+    public boolean isPumpTop(IBlockState state) { return isType(state, StructureType.INDUSTRIAL_PUMP_TOP); }
+
+    public IBlockState topState() { return getDefaultState().withProperty(property, StructureType.INDUSTRIAL_PUMP_TOP); }
 
     @Override protected boolean normalBlockCheck(IBlockState state) { return !isType(state, StructureType.FLUID_PIPE) && !isType(state, StructureType.INDUSTRIAL_PUMP_TOP); }
 
     @Override public boolean hasTileEntity(@Nonnull IBlockState state) { return isType(state, StructureType.FLUID_PIPE) || isType(state, StructureType.HEATING_ELEMENT) || isType(state, StructureType.INDUSTRIAL_PUMP) || isType(state, StructureType.INDUSTRIAL_PUMP_TOP); }
 
-    @Override @Nullable public TileEntity createTileEntity(@Nonnull World world, @Nonnull IBlockState state) {
-        if (isType(state, StructureType.FLUID_PIPE)) { return new TileEntityFluidPipe(); }
-        if (isType(state, StructureType.INDUSTRIAL_PUMP)) { return new TileEntityIndustrialPump(); }
-        if (isType(state, StructureType.INDUSTRIAL_PUMP_TOP)) { return new TileEntityIndustrialPump().asDummy(); }
-        return isType(state, StructureType.HEATING_ELEMENT) ? new TileEntityHeatingElement() : null;
+    @Override public boolean canProvidePower(@Nonnull IBlockState state) { return false; }
+
+    @Override public boolean hasComparatorInputOverride(@Nonnull IBlockState state) { return false; }
+
+    @Override @Nullable public TileEntity createBasicTE(World world, StructureType type) {
+        switch (type) {
+            case FLUID_PIPE: return new TileEntityFluidPipe();
+            case INDUSTRIAL_PUMP: return new TileEntityIndustrialPump();
+            case INDUSTRIAL_PUMP_TOP: return new TileEntityIndustrialPump().asDummy();
+            case HEATING_ELEMENT: return new TileEntityHeatingElement();
+            default: return null;
+        }
     }
 
-    @SuppressWarnings("deprecation")
     @Override @Nonnull public IBlockState getActualState(@Nonnull IBlockState state, @Nonnull IBlockAccess world, @Nonnull BlockPos pos) {
-        TileEntity te = isType(state, StructureType.HEATING_ELEMENT) ? existing(world, pos) : null;
+        TileEntity te = isType(state, StructureType.HEATING_ELEMENT) ? ICUtils.getExistingTileEntity(world, pos) : null;
         if (!(te instanceof TileEntityHeatingElement)) { return state.withProperty(ICProperties.FACING_ALL, EnumFacing.NORTH); }
         TileEntityHeatingElement heater = (TileEntityHeatingElement)te;
         return state.withProperty(ICProperties.FACING_ALL, heater.getFacing()).withProperty(ICProperties.BOOLEANS[0], heater.getIsActive());
@@ -126,7 +123,7 @@ public class StructureBlock extends ICBlockBase<StructureType> {
         if (!(state instanceof IExtendedBlockState)) { return state; }
         IExtendedBlockState extended = (IExtendedBlockState)state;
         if (isType(state, StructureType.INDUSTRIAL_PUMP)) {
-            TileEntity pump = existing(world, pos);
+            TileEntity pump = ICUtils.getExistingTileEntity(world, pos);
             return extended.withProperty(SHAPE, pump instanceof TileEntityIndustrialPump ? ((TileEntityIndustrialPump)pump).faceCode() : PumpFaces.DEFAULT_CODE);
         }
         if (!isType(state, StructureType.FLUID_PIPE)) { return state; }
@@ -137,7 +134,6 @@ public class StructureBlock extends ICBlockBase<StructureType> {
         return color == null ? extended : extended.withProperty(COLOR, color.getMetadata());
     }
 
-    @SuppressWarnings("deprecation")
     @Override @Nonnull public AxisAlignedBB getBoundingBox(@Nonnull IBlockState state, @Nonnull IBlockAccess world, @Nonnull BlockPos pos) {
         if (isType(state, StructureType.FLUID_PIPE)) {
             TileEntityFluidPipe pipe = pipe(world, pos);
@@ -150,9 +146,8 @@ public class StructureBlock extends ICBlockBase<StructureType> {
     @SuppressWarnings("deprecation")
     @Override @Nonnull public EnumPushReaction getPushReaction(@Nonnull IBlockState state) { return isType(state, StructureType.INDUSTRIAL_PUMP) || isType(state, StructureType.INDUSTRIAL_PUMP_TOP) ? EnumPushReaction.BLOCK : EnumPushReaction.NORMAL; }
 
-    @SuppressWarnings("deprecation")
     @Override public void neighborChanged(@Nonnull IBlockState state, @Nonnull World world, @Nonnull BlockPos pos, @Nonnull Block block, @Nonnull BlockPos fromPos) {
-        if (!world.isRemote && (isType(state, StructureType.INDUSTRIAL_PUMP) || isType(state, StructureType.INDUSTRIAL_PUMP_TOP))) { world.getTileEntity(pos); if (isType(state, StructureType.INDUSTRIAL_PUMP_TOP)) { world.getTileEntity(pos.down()); } }
+        super.neighborChanged(state, world, pos, block, fromPos);
         if (world.isRemote || !isType(state, StructureType.FLUID_PIPE)) { return; }
         TileEntity te = world.getTileEntity(pos);
         if (te instanceof TileEntityFluidPipe) { ((TileEntityFluidPipe)te).refresh(); }
@@ -166,7 +161,7 @@ public class StructureBlock extends ICBlockBase<StructureType> {
             if (pipe instanceof TileEntityFluidPipe) { ((TileEntityFluidPipe)pipe).toggleSide(armAt(side, hitX, hitY, hitZ)); }
             return true;
         }
-        EnumDyeColor dye = player.isSneaking() ? null : dyeColor(held);
+        EnumDyeColor dye = player.isSneaking() ? null : ICUtils.dyeColor(held);
         if (dye == null) { return false; }
         if (world.isRemote) { return true; }
         TileEntity te = world.getTileEntity(pos);
@@ -182,7 +177,7 @@ public class StructureBlock extends ICBlockBase<StructureType> {
     }
 
     @Override public void onITBlockPlacedBy(World world, BlockPos pos, IBlockState state, EnumFacing side, float hitX, float hitY, float hitZ, EntityLivingBase placer, ItemStack stack) {
-        if (isType(state, StructureType.INDUSTRIAL_PUMP)) { world.setBlockState(pos.up(), getDefaultState().withProperty(property, StructureType.INDUSTRIAL_PUMP_TOP)); }
+        super.onITBlockPlacedBy(world, pos, state, side, hitX, hitY, hitZ, placer, stack);
         TileEntity heater = isType(state, StructureType.HEATING_ELEMENT) ? world.getTileEntity(pos) : null;
         if (heater instanceof TileEntityHeatingElement) { ((TileEntityHeatingElement)heater).placed(placer, side, hitX, hitY, hitZ); }
         if (world.isRemote || !isType(state, StructureType.FLUID_PIPE)) { return; }
@@ -192,10 +187,7 @@ public class StructureBlock extends ICBlockBase<StructureType> {
 
     @Override public void onBlockHarvested(@Nonnull World world, @Nonnull BlockPos pos, @Nonnull IBlockState state, @Nonnull EntityPlayer player) {
         BlockPos below = pos.down();
-        if (isType(state, StructureType.INDUSTRIAL_PUMP_TOP) && isType(world.getBlockState(below), StructureType.INDUSTRIAL_PUMP)) {
-            if (player.capabilities.isCreativeMode) { world.setBlockToAir(below); }
-            else { world.destroyBlock(below, true); }
-        }
+        if (player.capabilities.isCreativeMode && isType(state, StructureType.INDUSTRIAL_PUMP_TOP) && isType(world.getBlockState(below), StructureType.INDUSTRIAL_PUMP)) { world.setBlockToAir(below); }
         super.onBlockHarvested(world, pos, state, player);
     }
 
@@ -210,8 +202,6 @@ public class StructureBlock extends ICBlockBase<StructureType> {
     }
 
     @Override public void breakBlock(@Nonnull World world, @Nonnull BlockPos pos, @Nonnull IBlockState state) {
-        BlockPos above = pos.up();
-        if (isType(state, StructureType.INDUSTRIAL_PUMP) && isType(world.getBlockState(above), StructureType.INDUSTRIAL_PUMP_TOP)) { world.setBlockToAir(above); }
         if (isType(state, StructureType.FLUID_PIPE)) {
             TileEntityFluidPipe pipe = pipe(world, pos);
             if (pipe != null) { pipe.removed(); }

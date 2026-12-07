@@ -1,9 +1,9 @@
 package mctmods.immersivefabrication.common.blocks.stone;
 
-import mctmods.immersivefabrication.common.util.IFabBlockEnum;
+import com.immersiveconvergence.api.block.ICBlockBase.IBlockEnum;
 
 @SuppressWarnings("unused")
-public enum ConcreteType implements IFabBlockEnum {
+public enum ConcreteType implements IBlockEnum {
     CONCRETE,
     FLAXCRETE
 }

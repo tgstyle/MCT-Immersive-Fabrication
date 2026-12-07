@@ -1,6 +1,5 @@
 package mctmods.immersivefabrication.core.registration;
 
-import com.immersiveconvergence.api.block.ICBlockBase;
 import com.immersiveconvergence.api.block.ICItemBase;
 import com.immersiveconvergence.api.wires.fittings.ICItemWireCoil;
 
@@ -60,7 +59,7 @@ public final class IFabItems {
 
     @SubscribeEvent public static void onRegisterItems(RegistryEvent.Register<Item> event) {
         for (Item item : IFabContext.ITEMS) {
-            if (item instanceof ItemBlock) { item.setRegistryName(new ResourceLocation(ImmersiveFabrication.MODID, ((ICBlockBase<?>)((ItemBlock)item).getBlock()).name)); }
+            if (item instanceof ItemBlock) { item.setRegistryName(new ResourceLocation(ImmersiveFabrication.MODID, IFabBlocks.registryNameOf(((ItemBlock)item).getBlock()))); }
             else { item.setRegistryName(new ResourceLocation(ImmersiveFabrication.MODID, ((ICItemBase)item).itemName)); }
             event.getRegistry().register(item);
         }

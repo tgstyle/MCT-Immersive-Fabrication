@@ -1,13 +1,13 @@
 package mctmods.immersivefabrication.common.multiblocks.stone.logic;
 
-import mctmods.immersivefabrication.common.multiblocks.IFabShapes;
+import mctmods.immersivefabrication.ImmersiveFabrication;
 import mctmods.immersivefabrication.common.multiblocks.stone.StoneItemInputHolder;
 import mctmods.immersivefabrication.common.multiblocks.stone.StoneMultiblock;
 
 import com.immersiveconvergence.api.crafting.ICMultiblockRecipe;
 import com.immersiveconvergence.api.multiblock.GenericShape;
 import com.immersiveconvergence.api.multiblock.ICBlockInterfaces.IGuiTile;
-import com.immersiveconvergence.api.multiblock.ICTickingRegistry;
+import com.immersiveconvergence.api.multiblock.ShapeData;
 import com.immersiveconvergence.api.multiblock.TileEntityTemplateMultiblock;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
@@ -30,12 +30,8 @@ import java.util.List;
 public abstract class StoneSlaveBase<T extends StoneSlaveBase<T, M>, M extends T> extends TileEntityTemplateMultiblock<T, ICMultiblockRecipe, M> implements IGuiTile {
     protected static final IFluidTank[] NO_TANKS = new IFluidTank[0];
     private static final int[] NO_OUTPUT_TANKS = new int[0];
-    private int loadGrace = 0;
 
-    protected StoneSlaveBase(StoneMultiblock<?> multiblock) {
-        super(multiblock, 0, false);
-        this.shouldDropInventory = false;
-    }
+    protected StoneSlaveBase(StoneMultiblock<?> multiblock) { super(multiblock, 0, false); }
 
     protected abstract Class<M> masterType();
 
@@ -47,21 +43,10 @@ public abstract class StoneSlaveBase<T extends StoneSlaveBase<T, M>, M extends T
 
     protected abstract boolean useDoor(EntityPlayer player, EnumHand hand, ItemStack heldItem, EnumFacing side);
 
-    @Override public void update() {
-        if (isDummy()) { ICTickingRegistry.removeFromTicking(this); }
-        super.update();
-        if (world.isRemote) { return; }
-        if (master() != null) {
-            loadGrace = 0;
-            return;
-        }
-        loadGrace++;
-        if (loadGrace > 100) {
-            formed = false;
-            offset = new int[]{0, 0, 0};
-            world.getChunk(getPos()).markDirty();
-            markContainingBlockForUpdate(null);
-        }
+    public void TankContentsChanged() {
+        if (world == null || world.isRemote) { return; }
+        world.getChunk(getPos()).markDirty();
+        requestClientSync();
     }
 
     @Override public boolean interact(@Nonnull EnumFacing side, @Nonnull EntityPlayer player, @Nonnull EnumHand hand, @Nonnull ItemStack heldItem, float hitX, float hitY, float hitZ) {
@@ -79,7 +64,7 @@ public abstract class StoneSlaveBase<T extends StoneSlaveBase<T, M>, M extends T
 
     @Override public M master() { return resolveMaster(masterType()); }
 
-    @Override protected GenericShape getShapeGetter() { return IFabShapes.get(shapeName()); }
+    @Override protected GenericShape getShapeGetter() { return ShapeData.get(ImmersiveFabrication.MODID, shapeName()); }
 
     @Override protected boolean useMirroredShape() { return false; }
 
