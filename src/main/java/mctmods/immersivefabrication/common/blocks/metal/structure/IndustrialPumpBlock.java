@@ -6,14 +6,12 @@ import mctmods.immersivefabrication.core.registration.IFabBlockEntities;
 import com.immersiveconvergence.api.block.IServerTickableBE;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
@@ -52,15 +50,25 @@ public final class IndustrialPumpBlock extends Block implements EntityBlock {
 
     @Override public void setPlacedBy(@Nonnull Level level, @Nonnull BlockPos pos, @Nonnull BlockState state, @Nullable LivingEntity placer, @Nonnull ItemStack stack) { level.setBlock(pos.above(), state.setValue(HALF, DoubleBlockHalf.UPPER), Block.UPDATE_ALL); }
 
-    @Override @Nonnull protected BlockState updateShape(@Nonnull BlockState state, @Nonnull Direction direction, @Nonnull BlockState neighbor, @Nonnull LevelAccessor level, @Nonnull BlockPos pos, @Nonnull BlockPos neighborPos) {
-        boolean orphan = state.getValue(HALF) == DoubleBlockHalf.UPPER && direction == Direction.DOWN && !(neighbor.is(this) && neighbor.getValue(HALF) == DoubleBlockHalf.LOWER);
-        return orphan ? Blocks.AIR.defaultBlockState() : state;
+    @Override protected void onRemove(@Nonnull BlockState state, @Nonnull Level level, @Nonnull BlockPos pos, @Nonnull BlockState newState, boolean moving) {
+        if (!state.is(newState.getBlock()) && !level.isClientSide) {
+            if (state.getValue(HALF) == DoubleBlockHalf.UPPER) {
+                BlockPos below = pos.below();
+                BlockState lower = level.getBlockState(below);
+                if (lower.is(this) && lower.getValue(HALF) == DoubleBlockHalf.LOWER) { level.destroyBlock(below, true); }
+            } else {
+                BlockPos above = pos.above();
+                BlockState upper = level.getBlockState(above);
+                if (upper.is(this) && upper.getValue(HALF) == DoubleBlockHalf.UPPER) { level.setBlock(above, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL); }
+            }
+        }
+        super.onRemove(state, level, pos, newState, moving);
     }
 
     @Override @Nonnull public BlockState playerWillDestroy(@Nonnull Level level, @Nonnull BlockPos pos, @Nonnull BlockState state, @Nonnull Player player) {
         BlockPos below = pos.below();
         BlockState lower = level.getBlockState(below);
-        if (!level.isClientSide && state.getValue(HALF) == DoubleBlockHalf.UPPER && lower.is(this) && lower.getValue(HALF) == DoubleBlockHalf.LOWER) { level.destroyBlock(below, !player.isCreative(), player); }
+        if (!level.isClientSide && player.isCreative() && state.getValue(HALF) == DoubleBlockHalf.UPPER && lower.is(this) && lower.getValue(HALF) == DoubleBlockHalf.LOWER) { level.destroyBlock(below, false, player); }
         return super.playerWillDestroy(level, pos, state, player);
     }
 

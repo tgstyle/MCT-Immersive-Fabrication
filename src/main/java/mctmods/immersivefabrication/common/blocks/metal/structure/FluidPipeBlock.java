@@ -72,11 +72,6 @@ public class FluidPipeBlock extends Block implements EntityBlock {
         return be instanceof FluidPipeBlockEntity pipe ? pipe : null;
     }
 
-    @Nullable private static DyeColor dyeColor(ItemStack stack) {
-        for (DyeColor color : DyeColor.values()) { if (stack.is(color.getTag())) { return color; } }
-        return null;
-    }
-
     private static Direction at(Direction side, Vec3 local) {
         double along = side.getAxis().choose(local.x, local.y, local.z);
         if (along < EDGE || along > 1.0D - EDGE) { return side; }
@@ -113,7 +108,7 @@ public class FluidPipeBlock extends Block implements EntityBlock {
             if (toggled != null) { toggled.toggleSide(at(hit.getDirection(), hit.getLocation().subtract(Vec3.atLowerCornerOf(pos)))); }
             return ItemInteractionResult.sidedSuccess(level.isClientSide);
         }
-        DyeColor dye = player.isShiftKeyDown() ? null : dyeColor(held);
+        DyeColor dye = player.isShiftKeyDown() ? null : ICUtils.dyeColor(held);
         if (dye == null) { return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION; }
         FluidPipeBlockEntity pipe = level.isClientSide ? null : pipe(level, pos);
         if (pipe != null && pipe.dye(dye) && !player.getAbilities().instabuild) { held.shrink(1); }

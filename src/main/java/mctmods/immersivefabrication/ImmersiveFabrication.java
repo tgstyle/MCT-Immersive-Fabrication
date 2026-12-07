@@ -14,6 +14,7 @@ import mctmods.immersivefabrication.core.registration.IFabMenuTypes;
 import mctmods.immersivefabrication.core.registration.IFabLootModifiers;
 import mctmods.immersivefabrication.core.registration.IFabMultiblocks;
 import mctmods.immersivefabrication.core.registration.IFabWireTypes;
+import mctmods.immersivefabrication.core.registration.IFabWorldGen;
 
 import com.immersiveconvergence.api.multiblock.MultiblockBuilder;
 import com.mojang.logging.LogUtils;
@@ -37,6 +38,7 @@ public class ImmersiveFabrication {
         if (IFabCommonConfig.wires()) { IFabWireTypes.register(); }
         IFabDataComponents.register(modEventBus);
         IFabMultiblocks.register();
+        IFabWorldGen.register();
         IFabBlocks.register(modEventBus);
         IFabBlockEntities.register(modEventBus);
         IFabItems.register(modEventBus);

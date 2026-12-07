@@ -1,12 +1,12 @@
 package mctmods.immersivefabrication.core.registration;
 
 import com.immersiveconvergence.api.fluid.BaseFluid;
+import com.immersiveconvergence.api.fluid.BaseFluidBlock;
 import com.immersiveconvergence.api.fluid.FluidEntry;
 import com.immersiveconvergence.api.fluid.FluidRegisters;
 import com.immersiveconvergence.api.registration.BlockEntry;
 
 import mctmods.immersivefabrication.ImmersiveFabrication;
-import mctmods.immersivefabrication.common.fluids.IFabFluidBlock;
 
 import com.google.common.collect.ImmutableList;
 import net.minecraft.core.registries.Registries;
@@ -35,7 +35,7 @@ public final class IFabFluids implements FluidRegisters {
     private IFabFluids() {}
 
     private static FluidEntry make(String name, int density, int viscosity, int flammability, int fireSpread) {
-        return FluidEntry.make(INSTANCE, name, 0, texture(name + "_still"), texture(name + "_flow"), (entry, props) -> new IFabFluidBlock(entry, props, flammability, fireSpread), BaseFluid::new, BaseFluid.Flowing::new, type -> type.density(density).viscosity(viscosity), ImmutableList.of(), -1);
+        return FluidEntry.make(INSTANCE, name, 0, texture(name + "_still"), texture(name + "_flow"), (entry, props) -> new BaseFluidBlock(entry, props).setFlammability(flammability, fireSpread), BaseFluid::new, BaseFluid.Flowing::new, type -> type.density(density).viscosity(viscosity), ImmutableList.of(), -1);
     }
 
     private static ResourceLocation texture(String name) { return ResourceLocation.fromNamespaceAndPath(ImmersiveFabrication.MODID, "block/fluid/" + name); }

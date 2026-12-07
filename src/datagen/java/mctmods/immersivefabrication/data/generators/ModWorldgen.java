@@ -3,6 +3,8 @@ package mctmods.immersivefabrication.data.generators;
 import mctmods.immersivefabrication.ImmersiveFabrication;
 import mctmods.immersivefabrication.core.registration.IFabBlocks;
 
+import com.immersiveconvergence.core.registration.ICOreWorldGen;
+
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderSet;
@@ -74,7 +76,7 @@ public class ModWorldgen extends DatapackBuiltinEntriesProvider {
 
     private static void place(BootstrapContext<PlacedFeature> context, String name, int count, HeightProvider height) {
         HolderGetter<ConfiguredFeature<?, ?>> features = context.lookup(Registries.CONFIGURED_FEATURE);
-        context.register(placedKey(name), new PlacedFeature(features.getOrThrow(configuredKey(name)), List.of(CountPlacement.of(count), InSquarePlacement.spread(), HeightRangePlacement.of(height), BiomeFilter.biome())));
+        context.register(placedKey(name), new PlacedFeature(features.getOrThrow(configuredKey(name)), List.of(CountPlacement.of(count), InSquarePlacement.spread(), HeightRangePlacement.of(height), BiomeFilter.biome(), ICOreWorldGen.OreDimensions.INSTANCE)));
     }
 
     private static void placed(BootstrapContext<PlacedFeature> context) {

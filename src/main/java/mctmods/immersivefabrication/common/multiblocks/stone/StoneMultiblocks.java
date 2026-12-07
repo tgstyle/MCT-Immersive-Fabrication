@@ -4,7 +4,6 @@ import com.immersiveconvergence.api.multiblock.MultiblockHandler;
 import com.immersiveconvergence.api.multiblock.MultiblockRegistry;
 import java.util.List;
 import java.util.function.BiPredicate;
-import java.util.function.Consumer;
 import javax.annotation.Nonnull;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -15,11 +14,6 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.IFluidTank;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 import net.neoforged.neoforge.items.ItemStackHandler;
 
 public final class StoneMultiblocks {
@@ -43,35 +37,9 @@ public final class StoneMultiblocks {
         };
     }
 
-    public static void pushFluid(Level level, BlockPos port, Direction side, IFluidTank tank) {
-        if (tank.getFluidAmount() <= 0) { return; }
-        IFluidHandler handler = level.getCapability(Capabilities.FluidHandler.BLOCK, port.relative(side), side.getOpposite());
-        if (handler == null) { return; }
-        FluidStack offer = tank.drain(tank.getFluidAmount(), FluidAction.SIMULATE);
-        if (offer.isEmpty()) { return; }
-        int accepted = handler.fill(offer, FluidAction.SIMULATE);
-        if (accepted <= 0) { return; }
-        FluidStack taken = tank.drain(accepted, FluidAction.EXECUTE);
-        if (!taken.isEmpty()) { handler.fill(taken, FluidAction.EXECUTE); }
-    }
-
     public static int burnTime(ItemStack stack) { return stack.getBurnTime(null); }
 
     public static boolean isFuel(ItemStack stack) { return !stack.isEmpty() && burnTime(stack) > 0; }
-
-    public static void consumeOne(NonNullList<ItemStack> slots, int slot) {
-        ItemStack stack = slots.get(slot);
-        ItemStack container = stack.hasCraftingRemainingItem() ? stack.getCraftingRemainingItem() : ItemStack.EMPTY;
-        stack.shrink(1);
-        if (stack.isEmpty()) { slots.set(slot, container); }
-    }
-
-    public static void dropAll(NonNullList<ItemStack> slots, Consumer<ItemStack> drop) {
-        for (ItemStack stack : slots) {
-            if (!stack.isEmpty()) { drop.accept(stack.copy()); }
-        }
-        slots.clear();
-    }
 
     public static ListTag writeInventory(NonNullList<ItemStack> slots, Provider provider) {
         ListTag list = new ListTag();
