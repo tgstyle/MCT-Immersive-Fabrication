@@ -1,15 +1,15 @@
 package mctmods.immersivefabrication.common.multiblocks.stone.logic;
 
-import mctmods.immersivefabrication.common.multiblocks.IFabShapes;
+import mctmods.immersivefabrication.ImmersiveFabrication;
 import mctmods.immersivefabrication.common.multiblocks.MultiblockGui;
 import mctmods.immersivefabrication.common.multiblocks.stone.StoneItemInput;
 import mctmods.immersivefabrication.common.multiblocks.stone.StoneMultiblocks;
-import mctmods.immersivefabrication.common.util.FluidTanks;
 import mctmods.immersivefabrication.core.registration.IFabBlocks;
 import mctmods.immersivefabrication.core.registration.IFabFluids;
 import mctmods.immersivefabrication.core.registration.IFabMenuTypes;
 
 import com.immersiveconvergence.api.multiblock.IDataReloadAware;
+import com.immersiveconvergence.api.multiblock.IFluidOutputPump;
 import com.immersiveconvergence.api.multiblock.MultiblockPOIHelper;
 import com.immersiveconvergence.api.multiblock.PoIJSONSchema;
 import com.immersiveconvergence.api.multiblock.ShapeData;
@@ -27,7 +27,10 @@ import com.immersiveconvergence.api.multiblock.blocks.util.RelativeBlockFace;
 import com.immersiveconvergence.api.multiblock.blocks.util.ShapeType;
 import com.immersiveconvergence.api.multiblock.blocks.util.StoredCapability;
 import com.immersiveconvergence.api.multiblock.util.CapabilityReference;
+import com.immersiveconvergence.api.util.ICItemUtils;
+import com.immersiveconvergence.api.util.ICUtils;
 import com.immersiveconvergence.api.util.MarkableFluidTank;
+import com.immersiveconvergence.api.util.MultiBlockInventoryUtils;
 import com.immersiveconvergence.api.util.MultiTankFluidHandler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -72,7 +75,7 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
-public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, IServerTickableComponent<CokeOvenLogic.State>, IClientTickableComponent<CokeOvenLogic.State> {
+public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, IServerTickableComponent<CokeOvenLogic.State>, IClientTickableComponent<CokeOvenLogic.State>, IFluidOutputPump<CokeOvenLogic.State> {
     public static final int TANK = 8000;
     public static final int DOOR_TICKS = 10;
     public static final float DOOR_ANGLE = -90f;
@@ -91,7 +94,7 @@ public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, ISe
     public static MultiblockFace ITEM_OUTPUT_PORT;
     private static final MultiblockGui<State> GUI = new MultiblockGui<>(IFabMenuTypes.COKE_OVEN);
 
-    static { IFabShapes.readPois("coke_oven", CokeOvenLogic::loadPois); }
+    static { ShapeData.readPois(ImmersiveFabrication.class, ImmersiveFabrication.MODID, "coke_oven", CokeOvenLogic::loadPois); }
 
     @Override public void tickClient(IMultiblockContext<State> ctx) {
         Level level = ctx.getLevel().getRawLevel();
@@ -114,7 +117,7 @@ public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, ISe
         boolean changed = result.finished;
         for (int i = 0; i < 2; i++) {
             if (result.consume[i]) {
-                StoneMultiblocks.consumeOne(state.inventory, i + 1);
+                ICUtils.consumeOne(state.inventory, i + 1);
                 changed = true;
             }
         }
@@ -124,8 +127,7 @@ public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, ISe
         long time = ctx.getLevel().getRawLevel().getGameTime();
         boolean pushed = time % 8 == 0 && pushCoke(state);
         changed |= pushed;
-        StoneMultiblocks.pushFluid(state.rcogTarget, state.rcog);
-        StoneMultiblocks.pushFluid(state.flueTarget, state.flue);
+        pumpOutputs(ctx);
         if (state.fire > 0) {
             state.fire--;
             changed = true;
@@ -151,11 +153,21 @@ public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, ISe
         return GUI.open(ctx, posInMultiblock, player, hand, isClient);
     }
 
-    @Override public void dropExtraItems(State state, Consumer<ItemStack> drop) { StoneMultiblocks.dropAll(state.inventory, drop); }
+    @Override public void dropExtraItems(State state, Consumer<ItemStack> drop) { MultiBlockInventoryUtils.dropItems(state.slots, drop); }
 
     @Override public State createInitialState(IInitialMultiblockContext<State> ctx) { return new State(ctx); }
 
-    @Override public Function<BlockPos, VoxelShape> shapeGetter(ShapeType shapeType) { return IFabShapes.get("coke_oven").getter; }
+    @Override public Function<BlockPos, VoxelShape> shapeGetter(ShapeType shapeType) { return shape().getter; }
+
+    private static ShapeData shape() { return ShapeData.get(ImmersiveFabrication.class, ImmersiveFabrication.MODID, "coke_oven"); }
+
+    @Override public List<BlockPos> getOutputPositions() { return List.of(RCOG_PORT.posInMultiblock(), FLUE_PORT.posInMultiblock()); }
+
+    @Override public Direction getOutputDirection(IMultiblockContext<State> ctx) { return ctx.getLevel().toAbsolute(RCOG_PORT.face()); }
+
+    @Override public List<RelativeBlockFace> getOutputFacings() { return List.of(RCOG_PORT.face(), FLUE_PORT.face()); }
+
+    @Override public List<MarkableFluidTank> getOutputTanks(State state) { return List.of(state.rcog, state.flue); }
 
     private static void loadPois(List<PoIJSONSchema> pois) {
         DOOR_CELL = MultiblockPOIHelper.getPosList(pois, "trigger").get(0);
@@ -174,7 +186,7 @@ public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, ISe
         if (!DOOR_CELL.equals(helper.getPositionInMB())) { return closed; }
         IMultiblockContext<?> ctx = helper.getContext();
         if (ctx == null || !(ctx.getState() instanceof State state) || !state.isDoorOpen()) { return closed; }
-        return ctx.getLevel().getOrientation().transformRelativeShape(swingOpen(IFabShapes.get("coke_oven").getter.apply(DOOR_CELL)));
+        return ctx.getLevel().getOrientation().transformRelativeShape(swingOpen(shape().getter.apply(DOOR_CELL)));
     }
 
     private static AABB swingOpen(AABB box) { return new AABB(1.0D - box.maxZ, box.minY, 1.0D + box.minX, 1.0D - box.minZ, box.maxY, 1.0D + box.maxX); }
@@ -223,7 +235,7 @@ public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, ISe
         if (!isCokeBlock(state.getChamber())) { return false; }
         for (CapabilityReference<IItemHandler> target : state.getCokeTargets()) {
             IItemHandler handler = target.getNullable();
-            if (handler == null || !ItemHandlerHelper.insertItemStacked(handler, ItemHandlerHelper.copyStackWithSize(state.getChamber(), 1), false).isEmpty()) { continue; }
+            if (handler == null || !ICItemUtils.insertStackIntoInventory(handler, ItemHandlerHelper.copyStackWithSize(state.getChamber(), 1), false).isEmpty()) { continue; }
             state.setChamber(ItemStack.EMPTY);
             return true;
         }
@@ -254,6 +266,7 @@ public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, ISe
         private final Runnable markDirty;
         private final Runnable sync;
         private final NonNullList<ItemStack> inventory = NonNullList.withSize(3, ItemStack.EMPTY);
+        private final StoneMultiblocks.Slots slots = new StoneMultiblocks.Slots(inventory, () -> {}, (slot, stack) -> true);
         private final MarkableFluidTank rcog;
         private final MarkableFluidTank flue;
         private boolean doorOpen;
@@ -270,8 +283,6 @@ public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, ISe
         private final StoredCapability<IFluidHandler> rcogCap;
         private final StoredCapability<IFluidHandler> flueCap;
         private List<CapabilityReference<IItemHandler>> cokeTargets;
-        private CapabilityReference<IFluidHandler> rcogTarget;
-        private CapabilityReference<IFluidHandler> flueTarget;
 
         public State(IInitialMultiblockContext<State> ctx) {
             this.level = ctx.levelSupplier();
@@ -287,14 +298,10 @@ public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, ISe
 
         @Override public void onDataReload(IInitialMultiblockContext<?> context) { bind(context); }
 
-        private void bind(IInitialMultiblockContext<?> ctx) {
-            this.cokeTargets = cokeTargets(ctx);
-            this.rcogTarget = ctx.getCapabilityAt(ForgeCapabilities.FLUID_HANDLER, MultiblockPOIHelper.opposing(RCOG_PORT.face(), RCOG_PORT.posInMultiblock()));
-            this.flueTarget = ctx.getCapabilityAt(ForgeCapabilities.FLUID_HANDLER, MultiblockPOIHelper.opposing(FLUE_PORT.face(), FLUE_PORT.posInMultiblock()));
-        }
+        private void bind(IInitialMultiblockContext<?> ctx) { this.cokeTargets = cokeTargets(ctx); }
 
         private static List<CapabilityReference<IItemHandler>> cokeTargets(IInitialMultiblockContext<?> ctx) {
-            ShapeData shape = IFabShapes.get("coke_oven");
+            ShapeData shape = shape();
             List<CapabilityReference<IItemHandler>> targets = new ArrayList<>();
             targets.add(ctx.getCapabilityAt(ForgeCapabilities.ITEM_HANDLER, MultiblockPOIHelper.opposing(ITEM_OUTPUT_PORT.face(), ITEM_OUTPUT_PORT.posInMultiblock())));
             for (int z = 0; z < shape.length; z++) {
@@ -331,8 +338,8 @@ public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, ISe
             doorOpen = nbt.getBoolean("doorOpen");
             doorTime = nbt.getLong("doorTime");
             fire = nbt.getInt("fire");
-            FluidTanks.read(rcog, nbt.getCompound("tank0"));
-            FluidTanks.read(flue, nbt.getCompound("tank1"));
+            rcog.readFromNBT(nbt.getCompound("tank0"));
+            flue.readFromNBT(nbt.getCompound("tank1"));
         }
 
         @Override public void writeSyncNBT(CompoundTag nbt) { writeSaveNBT(nbt); }

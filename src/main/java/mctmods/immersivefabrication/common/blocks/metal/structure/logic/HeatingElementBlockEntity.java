@@ -10,15 +10,13 @@ import com.immersiveconvergence.api.bridge.ICBridges;
 import com.immersiveconvergence.api.energy.ICEnergyStorage;
 import com.immersiveconvergence.api.multiblock.util.DirectionUtils;
 import com.immersiveconvergence.api.multiblock.util.SafeChunkUtils;
+import com.immersiveconvergence.api.util.ICFurnaceHeater;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.AbstractFurnaceBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.FurnaceBlockEntity;
@@ -34,10 +32,8 @@ public class HeatingElementBlockEntity extends BaseBlockEntity implements IServe
     private static final int CAPACITY = 32000;
     private static final int TRANSFER = 256;
     private static final int WORK_THRESHOLD = 3200;
-    private static final int HEAT_ATTEMPT = 4;
     private static final int HEAT_COST = 8;
     private static final int SPEEDUP_COST = 24;
-    private static final int FULL_HEAT = 200;
     private final ICEnergyStorage energy = new ICEnergyStorage(CAPACITY, TRANSFER) {
         @Override public int receiveEnergy(int maxReceive, boolean simulate) {
             int received = super.receiveEnergy(maxReceive, simulate);
@@ -71,48 +67,11 @@ public class HeatingElementBlockEntity extends BaseBlockEntity implements IServe
         int available = energy.getEnergyStored();
         int consumed;
         if (ICMods.immersiveEngineering()) { consumed = ICBridges.integration().heatExternal(target, available, redstone); }
-        else { consumed = target instanceof FurnaceBlockEntity furnace ? heatFurnace(furnace, available, redstone) : 0; }
+        else { consumed = target instanceof FurnaceBlockEntity furnace ? ICFurnaceHeater.heat(furnace, available, redstone, HEAT_COST, SPEEDUP_COST) : 0; }
         if (consumed <= 0) { return; }
         energy.extractEnergy(consumed, false);
         active = true;
         setChanged();
-    }
-
-    private static int heatFurnace(FurnaceBlockEntity furnace, int available, boolean redstone) {
-        boolean canCook = canCook(furnace);
-        if (!canCook && !redstone) { return 0; }
-        int consumed = 0;
-        if (furnace.litTime < FULL_HEAT) {
-            int heat = Math.min(available, HEAT_ATTEMPT * HEAT_COST) / HEAT_COST;
-            if (heat > 0) {
-                furnace.litTime += heat;
-                consumed = heat * HEAT_COST;
-                light(furnace);
-            }
-        }
-        if (canCook && furnace.litTime >= FULL_HEAT && furnace.cookingProgress < FULL_HEAT - 1 && available - consumed > SPEEDUP_COST) {
-            consumed += SPEEDUP_COST;
-            furnace.cookingProgress++;
-        }
-        return consumed;
-    }
-
-    private static boolean canCook(FurnaceBlockEntity furnace) {
-        Level world = furnace.getLevel();
-        ItemStack input = furnace.getItem(0);
-        if (world == null || input.isEmpty()) { return false; }
-        ItemStack output = world.getRecipeManager().getRecipeFor(RecipeType.SMELTING, furnace, world).map(recipe -> recipe.getResultItem(world.registryAccess())).orElse(ItemStack.EMPTY);
-        if (output.isEmpty()) { return false; }
-        ItemStack existing = furnace.getItem(2);
-        if (existing.isEmpty()) { return true; }
-        int count = existing.getCount() + output.getCount();
-        return ItemStack.isSameItem(existing, output) && count <= furnace.getMaxStackSize() && count <= output.getMaxStackSize();
-    }
-
-    private static void light(FurnaceBlockEntity furnace) {
-        Level world = furnace.getLevel();
-        BlockState state = furnace.getBlockState();
-        if (world != null && !state.getValue(AbstractFurnaceBlock.LIT)) { world.setBlock(furnace.getBlockPos(), state.setValue(AbstractFurnaceBlock.LIT, true), Block.UPDATE_ALL); }
     }
 
     private void syncState(boolean redstone) {

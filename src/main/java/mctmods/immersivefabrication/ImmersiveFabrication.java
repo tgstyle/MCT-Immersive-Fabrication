@@ -13,6 +13,7 @@ import mctmods.immersivefabrication.core.registration.IFabLootModifiers;
 import mctmods.immersivefabrication.core.registration.IFabMenuTypes;
 import mctmods.immersivefabrication.core.registration.IFabMultiblocks;
 import mctmods.immersivefabrication.core.registration.IFabWireTypes;
+import mctmods.immersivefabrication.core.registration.IFabWorldGen;
 
 import com.mojang.logging.LogUtils;
 import net.minecraftforge.common.crafting.CraftingHelper;
@@ -34,6 +35,7 @@ public class ImmersiveFabrication {
         CraftingHelper.register(IFabWiresCondition.Serializer.INSTANCE);
         if (IFabCommonConfig.wires()) { IFabWireTypes.register(); }
         IFabMultiblocks.register();
+        IFabWorldGen.register();
         IFabBlocks.register(modEventBus);
         IFabBlockEntities.register(modEventBus);
         IFabItems.register(modEventBus);

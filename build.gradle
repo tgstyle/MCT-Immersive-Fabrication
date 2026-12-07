@@ -113,9 +113,6 @@ legacyForge {
         minecraftVersion = project.version_minecraft
     }
 
-    accessTransformers.from file('src/main/resources/META-INF/accesstransformer.cfg')
-    validateAccessTransformers = true
-
     mods {
         register(mod_id.toString()) { net.neoforged.moddevgradle.dsl.ModModel mod ->
             SourceSetContainer sets = project.extensions.getByType(SourceSetContainer)

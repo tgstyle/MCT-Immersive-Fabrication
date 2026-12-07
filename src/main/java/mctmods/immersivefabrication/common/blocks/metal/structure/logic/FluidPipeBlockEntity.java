@@ -1,6 +1,7 @@
 package mctmods.immersivefabrication.common.blocks.metal.structure.logic;
 
 import com.immersiveconvergence.api.block.BaseBlockEntity;
+import com.immersiveconvergence.api.fluid.ICFluidSplit;
 import com.immersiveconvergence.api.fluid.ICPipes;
 import com.immersiveconvergence.api.fluid.IICFluidPipe;
 import com.immersiveconvergence.api.multiblock.util.DirectionUtils;
@@ -315,8 +316,7 @@ public class FluidPipeBlockEntity extends BaseBlockEntity implements IICFluidPip
         private final IFluidHandler[] handlers;
         private final long[] positions;
         private final boolean[] foreign;
-        private final int[] accept;
-        private final int[] given;
+        private final ICFluidSplit split;
         private final int size;
         private int last;
         private boolean valid = true;
@@ -331,12 +331,11 @@ public class FluidPipeBlockEntity extends BaseBlockEntity implements IICFluidPip
             this.handlers = handlers.toArray(new IFluidHandler[0]);
             this.positions = new long[size];
             this.foreign = new boolean[size];
-            this.accept = new int[size];
-            this.given = new int[size];
             for (int i = 0; i < size; i++) {
                 positions[i] = this.tiles[i].getBlockPos().asLong();
                 foreign[i] = IICFluidPipe.is(this.tiles[i]);
             }
+            this.split = new ICFluidSplit(this.handlers, foreign);
         }
 
         static FluidPipeNetwork build(FluidPipeBlockEntity start) {
@@ -392,11 +391,8 @@ public class FluidPipeBlockEntity extends BaseBlockEntity implements IICFluidPip
                 keep = resource.copy();
                 strip = ICFluidUtils.copyFluidStackWithAmount(resource, limit, true);
             }
-            int total = 0;
-            int open = 0;
+            split.reset();
             for (int i = 0; i < size; i++) {
-                accept[i] = 0;
-                given[i] = 0;
                 BlockEntity tile = tiles[i];
                 if (positions[i] == origin || !level.isLoaded(tile.getBlockPos())) { continue; }
                 if (tile.isRemoved() || SafeChunkUtils.getExistingBlockEntity(level, tile.getBlockPos()) != tile) {
@@ -405,47 +401,13 @@ public class FluidPipeBlockEntity extends BaseBlockEntity implements IICFluidPip
                 }
                 FluidStack probe = foreign[i] ? keep : strip;
                 probe.setAmount(limit);
-                int taken = Math.min(handlers[i].fill(probe, FluidAction.SIMULATE), limit);
-                if (taken <= 0) { continue; }
-                accept[i] = taken;
-                total += taken;
-                open++;
+                split.offer(i, Math.min(handlers[i].fill(probe, FluidAction.SIMULATE), limit));
             }
-            if (total == 0) { return 0; }
-            int amount = Math.min(limit, total);
-            if (ICPipes.lastServed()) { serveLast(amount); }
-            else { spread(amount, open); }
-            if (!execute) { return amount; }
-            int filled = 0;
-            for (int i = 0; i < size; i++) { if (given[i] > 0) { filled += handlers[i].fill(ICFluidUtils.copyFluidStackWithAmount(resource, given[i], !foreign[i]), FluidAction.EXECUTE); } }
-            return filled;
-        }
-
-        private void spread(int amount, int open) {
-            int left = amount;
-            while (left > 0 && open > 0) {
-                int share = Math.max(1, left / open);
-                for (int i = 0; i < size && left > 0; i++) {
-                    int room = accept[i] - given[i];
-                    if (room <= 0) { continue; }
-                    int part = Math.min(Math.min(room, share), left);
-                    given[i] += part;
-                    left -= part;
-                    if (given[i] == accept[i]) { open--; }
-                }
-            }
-        }
-
-        private void serveLast(int amount) {
-            int left = amount;
-            for (int k = 0; k < size && left > 0; k++) {
-                int i = (last + k) % size;
-                int part = Math.min(accept[i], left);
-                if (part <= 0) { continue; }
-                if (left == amount) { last = i; }
-                given[i] = part;
-                left -= part;
-            }
+            if (split.total() == 0) { return 0; }
+            int amount = Math.min(limit, split.total());
+            if (ICPipes.lastServed()) { last = split.serve(amount, last); }
+            else { split.spread(amount); }
+            return execute ? split.commit(resource) : amount;
         }
     }
 }
