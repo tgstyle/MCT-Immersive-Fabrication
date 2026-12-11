@@ -136,12 +136,7 @@ public class TarStillLogic implements IMultiblockLogic<TarStillLogic.State>, ISe
         private boolean paused;
 
         public State(IInitialMultiblockContext<State> ctx) {
-            Runnable markDirty = ctx.getMarkDirtyRunnable();
-            Runnable sync = ctx.getSyncRunnable();
-            Runnable changed = () -> {
-                markDirty.run();
-                sync.run();
-            };
+            Runnable changed = ctx.getMarkDirtyRunnable();
             this.slots = new StoneMultiblocks.Slots(inventory, changed, TarStillLogic::validSlot);
             this.gas = new MarkableFluidTank(TANK, v -> changed.run());
             this.gas.setValidator(stack -> stack.getFluid() == CokeOvenLogic.rawGas());

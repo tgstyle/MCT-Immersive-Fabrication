@@ -339,12 +339,7 @@ public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, ISe
         private boolean stepped;
 
         public State(IInitialMultiblockContext<State> ctx) {
-            Runnable markDirty = ctx.getMarkDirtyRunnable();
-            Runnable sync = ctx.getSyncRunnable();
-            Runnable changed = () -> {
-                markDirty.run();
-                sync.run();
-            };
+            Runnable changed = ctx.getMarkDirtyRunnable();
             this.onChanged = changed;
             this.rcog = new MarkableFluidTank(TANK, v -> changed.run());
             this.flue = new MarkableFluidTank(TANK, v -> changed.run());
