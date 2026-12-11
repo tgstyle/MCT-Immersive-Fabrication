@@ -130,7 +130,6 @@ public class TarStillLogic implements IMultiblockLogic<TarStillLogic.State>, ISe
     public static class State implements IMultiblockState {
         private final Supplier<Level> level;
         private final Runnable markDirty;
-        private final Runnable sync;
         private final NonNullList<ItemStack> inventory = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
         private final StoneMultiblocks.Slots slots;
         private final MarkableFluidTank gas;
@@ -147,7 +146,6 @@ public class TarStillLogic implements IMultiblockLogic<TarStillLogic.State>, ISe
         public State(IInitialMultiblockContext<State> ctx) {
             this.level = ctx.levelSupplier();
             this.markDirty = ctx.getMarkDirtyRunnable();
-            this.sync = ctx.getSyncRunnable();
             this.slots = new StoneMultiblocks.Slots(inventory, this::changed, TarStillLogic::validSlot);
             this.gas = new MarkableFluidTank(TANK, v -> changed());
             this.gas.setValidator(stack -> stack.getFluid() == CokeOvenLogic.rawGas());
@@ -161,7 +159,6 @@ public class TarStillLogic implements IMultiblockLogic<TarStillLogic.State>, ISe
             Level world = level.get();
             if (world == null || world.isClientSide) { return; }
             markDirty.run();
-            sync.run();
         }
 
         @Override public void writeSaveNBT(CompoundTag nbt) {

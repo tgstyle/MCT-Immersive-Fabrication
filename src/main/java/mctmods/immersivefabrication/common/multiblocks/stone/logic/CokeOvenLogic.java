@@ -264,7 +264,6 @@ public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, ISe
     public static class State implements IMultiblockState, IDataReloadAware {
         private final Supplier<Level> level;
         private final Runnable markDirty;
-        private final Runnable sync;
         private final NonNullList<ItemStack> inventory = NonNullList.withSize(3, ItemStack.EMPTY);
         private final StoneMultiblocks.Slots slots = new StoneMultiblocks.Slots(inventory, () -> {}, (slot, stack) -> true);
         private final MarkableFluidTank rcog;
@@ -287,7 +286,6 @@ public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, ISe
         public State(IInitialMultiblockContext<State> ctx) {
             this.level = ctx.levelSupplier();
             this.markDirty = ctx.getMarkDirtyRunnable();
-            this.sync = ctx.getSyncRunnable();
             this.rcog = new MarkableFluidTank(TANK, v -> changed());
             this.flue = new MarkableFluidTank(TANK, v -> changed());
             this.inputCap = new StoredCapability<>(new Input(this));
@@ -317,7 +315,6 @@ public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, ISe
             Level world = level.get();
             if (world == null || world.isClientSide) { return; }
             markDirty.run();
-            sync.run();
         }
 
         @Override public void writeSaveNBT(CompoundTag nbt) {
