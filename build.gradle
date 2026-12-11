@@ -3,7 +3,7 @@ import java.security.MessageDigest
 plugins {
     id 'idea'
     id 'java'
-    id 'com.gtnewhorizons.retrofuturagradle' version '2.0.2'
+    id 'com.gtnewhorizons.retrofuturagradle'
 }
 
 class JarStamp {
@@ -89,13 +89,13 @@ base { archivesName = modarchivename }
 
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(8)
+        languageVersion = JavaLanguageVersion.of(common.jdkv_version)
         vendor = JvmVendorSpec.ADOPTIUM
     }
 }
 
 minecraft {
-    mcVersion = '1.12.2'
+    mcVersion = common.mcversion
     mcpMappingChannel = 'stable'
     mcpMappingVersion = common.mcp_mappings.toString().split('-')[0]
     username = 'TGstyle'
@@ -138,7 +138,7 @@ dependencies {
     if (ifJar != null) { runtimeOnly files(ifJar) }
     runtimeOnly(rfg.deobf("${common.mjei_version}") as String)
     runtimeOnly(rfg.deobf("curse.maven:${common.imme_version}") as String)
-    runtimeOnly('zone.rong:mixinbooter:10.7') { transitive = false }
+    runtimeOnly(common.mxbt_version) { transitive = false }
     clientRuntime(rfg.deobf("curse.maven:${common.mtop_version}") as String)
     clientRuntime(rfg.deobf("curse.maven:${common.hwya_version}") as String)
 }
