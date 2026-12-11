@@ -1,19 +1,21 @@
 plugins {
     id 'java-library'
     id 'idea'
-    id 'net.neoforged.moddev.legacyforge' version '2.0.140'
-    id 'org.jetbrains.gradle.plugin.idea-ext' version '1.1.6'
+    id 'net.neoforged.moddev.legacyforge'
+    id 'org.jetbrains.gradle.plugin.idea-ext'
     id 'eclipse'
 }
 
+def versionProps = new Properties()
+def commonProps = file('../common/common-1.20.1.properties')
+commonProps.withInputStream { versionProps.load(it) }
+file('version.properties').withInputStream { versionProps.load(it) }
+
 configurations.configureEach {
     resolutionStrategy {
-        force 'com.google.guava:guava:32.1.3-jre'
+        force "com.google.guava:guava:${versionProps['version_guava']}"
     }
 }
-
-def versionProps = new Properties()
-file('version.properties').withInputStream { versionProps.load(it) }
 
 def gradleProps = new Properties()
 file('gradle.properties').withInputStream { gradleProps.load(it) }
@@ -24,7 +26,7 @@ ext.stage = versionProps.getProperty('stage') ?: ''
 
 group = 'mctmods.immersivefabrication'
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+java.toolchain.languageVersion = JavaLanguageVersion.of(versionProps['version_java'] as int)
 
 tasks.withType(Jar).configureEach {
     zip64 = true
@@ -43,6 +45,11 @@ ext {
     mod_name = gradleProps['mod_name']
     mod_authors = gradleProps['mod_authors']
     mod_description = gradleProps['mod_description']
+}
+versionProps.stringPropertyNames().each { key ->
+    if (!ext.has(key)) {
+        ext.set(key, versionProps.getProperty(key))
+    }
 }
 
 def version_replaces = { [
@@ -152,7 +159,7 @@ legacyForge {
 }
 
 repositories {
-    maven { url = 'https://maven.blamejared.com' ; content { includeGroup 'mezz.jei' } }
+    maven { url = 'https://maven.blamejared.com' ; content { includeGroup 'mezz.jei' ; includeGroup 'net.mezzdev.config' } }
     maven { url = 'https://repo.spongepowered.org/repository/maven-public/' }
     maven {
         url = 'https://www.cursemaven.com'
@@ -182,6 +189,7 @@ dependencies {
         runtimeOnly files(itJar)
     }
     modRuntimeOnly "mezz.jei:jei-${version_minecraft}-forge:${versionProps['version_jei']}"
+    modRuntimeOnly "net.mezzdev.config:mezz_config-${version_minecraft}-forge:${versionProps['version_mezz_config']}"
     modRuntimeOnly "curse.maven:${versionProps['version_jade_curse']}"
     modRuntimeOnly "curse.maven:${versionProps['version_top_curse']}"
 }
