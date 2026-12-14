@@ -179,6 +179,8 @@ dependencies {
     runtimeOnly "mezz.jei:jei-${version_minecraft}-neoforge:${versionProps['version_jei']}"
     runtimeOnly "curse.maven:${versionProps['version_jade_curse']}"
     runtimeOnly "curse.maven:${versionProps['version_top_curse']}"
+    runtimeOnly "curse.maven:${versionProps['version_ie_curse']}"
+    runtimeOnly "curse.maven:${versionProps['version_engineered_schematics_curse']}"
 }
 
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
