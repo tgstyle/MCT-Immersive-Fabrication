@@ -53,8 +53,8 @@ import net.minecraftforge.items.IItemHandler;
 public class TarStillLogic implements IMultiblockLogic<TarStillLogic.State>, IServerTickableComponent<TarStillLogic.State>, IFluidOutputPump<TarStillLogic.State> {
     public static final int TANK = 8000;
     public static final int CYCLE_TICKS = 120;
-    private static final int GAS_PER_CYCLE = 25;
-    private static final int CREOSOTE_HALF_PER_CYCLE = 125;
+    public static final int GAS_PER_CYCLE = 25;
+    public static final int CREOSOTE_HALF_PER_CYCLE = 125;
     public static final int FUEL_SLOT = 0;
     public static final int BUCKET_IN = 1;
     public static final int BUCKET_OUT = 2;

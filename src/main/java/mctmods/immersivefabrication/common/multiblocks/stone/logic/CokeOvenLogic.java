@@ -75,11 +75,11 @@ import java.util.function.Function;
 
 public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, IServerTickableComponent<CokeOvenLogic.State>, IClientTickableComponent<CokeOvenLogic.State>, IFluidOutputPump<CokeOvenLogic.State> {
     public static final int TANK = 8000;
-    private static final int COOK_UNITS = 19200;
-    private static final int GAS_PER_BLOCK = 2000;
-    private static final int FLUE_BURN_TICKS_PER_MB = 4;
+    public static final int COOK_UNITS = 19200;
+    public static final int GAS_PER_BLOCK = 2000;
+    public static final int FLUE_BURN_TICKS_PER_MB = 4;
     private static final int FIRE_TICKS = 60;
-    private static final TagKey<Item> COAL_BLOCK = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("forge", "storage_blocks/coal"));
+    public static final TagKey<Item> COAL_BLOCK = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("forge", "storage_blocks/coal"));
     private static final TagKey<Item> COKE_BLOCK = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("forge", "storage_blocks/coal_coke"));
     private static final ResourceLocation FLUE_GAS = ResourceLocation.fromNamespaceAndPath("immersivetechnology", "flue_gas");
     public static BlockPos DOOR_CELL;
@@ -219,7 +219,7 @@ public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, ISe
         return false;
     }
 
-    private static ItemStack cokeBlock() {
+    public static ItemStack cokeBlock() {
         if (ModList.get().isLoaded("immersiveengineering")) {
             Block block = ForgeRegistries.BLOCKS.getValue(ResourceLocation.fromNamespaceAndPath("immersiveengineering", "coke"));
             if (block != null && block != Blocks.AIR) { return new ItemStack(block); }
@@ -231,7 +231,7 @@ public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, ISe
 
     public static boolean isCokeBlock(ItemStack stack) { return stack.is(COKE_BLOCK); }
 
-    private static Fluid flueGas() {
+    public static Fluid flueGas() {
         Fluid fluid = ForgeRegistries.FLUIDS.getValue(FLUE_GAS);
         return fluid == null ? Fluids.EMPTY : fluid;
     }

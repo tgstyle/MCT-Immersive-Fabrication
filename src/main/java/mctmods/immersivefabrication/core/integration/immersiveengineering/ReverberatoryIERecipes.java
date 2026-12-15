@@ -42,14 +42,14 @@ public final class ReverberatoryIERecipes {
         ItemStack slag = recipe.slag.get();
         ItemStack ingot = output.copy();
         if (!slag.isEmpty()) { ingot.setCount(Math.max(1, ingot.getCount() / 2)); }
-        rows.add(ReverberatoryRecipe.single(recipe.input::testIgnoringSize, ingot, slag.copy(), ReverberatoryRecipes.blockOf(level, ingot)));
+        rows.add(ReverberatoryRecipe.single(recipe.input.getBaseIngredient(), ingot, slag.copy(), ReverberatoryRecipes.blockOf(level, ingot)));
     }
 
     private static void addAlloy(Level level, List<ReverberatoryRecipe> rows, IngredientWithSize inputA, IngredientWithSize inputB, ItemStack output) {
         ItemStack exampleA = inputA.getRandomizedExampleStack(0);
         ItemStack exampleB = inputB.getRandomizedExampleStack(0);
         if (exampleA.isEmpty() || exampleB.isEmpty() || output.isEmpty() || contains(rows, exampleA, exampleB)) { return; }
-        rows.add(ReverberatoryRecipe.alloy(inputA::testIgnoringSize, inputB::testIgnoringSize, output, ReverberatoryRecipes.blockOf(level, output)));
+        rows.add(ReverberatoryRecipe.alloy(inputA.getBaseIngredient(), inputB.getBaseIngredient(), output, ReverberatoryRecipes.blockOf(level, output)));
     }
 
     private static boolean contains(List<ReverberatoryRecipe> rows, ItemStack a, ItemStack b) {

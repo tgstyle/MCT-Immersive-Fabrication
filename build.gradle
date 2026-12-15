@@ -188,6 +188,8 @@ dependencies {
     if (itJar != null) {
         runtimeOnly files(itJar)
     }
+    modCompileOnly "mezz.jei:jei-${version_minecraft}-forge-api:${versionProps['version_jei']}"
+    modCompileOnly "mezz.jei:jei-${version_minecraft}-common-api:${versionProps['version_jei']}"
     modRuntimeOnly "mezz.jei:jei-${version_minecraft}-forge:${versionProps['version_jei']}"
     modRuntimeOnly "net.mezzdev.config:mezz_config-${version_minecraft}-forge:${versionProps['version_mezz_config']}"
     modRuntimeOnly "curse.maven:${versionProps['version_jade_curse']}"
