@@ -1,6 +1,7 @@
 package mctmods.immersivefabrication.common.multiblocks.stone.logic;
 
 import mctmods.immersivefabrication.ImmersiveFabrication;
+import mctmods.immersivefabrication.common.multiblocks.stone.StoneItemInput;
 import mctmods.immersivefabrication.common.multiblocks.stone.StoneItemInputHolder;
 import mctmods.immersivefabrication.common.multiblocks.stone.StoneMultiblock;
 
@@ -21,6 +22,7 @@ import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.IFluidTank;
 import net.minecraftforge.items.CapabilityItemHandler;
+import net.minecraftforge.items.ItemHandlerHelper;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -43,6 +45,15 @@ public abstract class StoneSlaveBase<T extends StoneSlaveBase<T, M>, M extends T
 
     protected abstract boolean useDoor(EntityPlayer player, EnumHand hand, ItemStack heldItem, EnumFacing side);
 
+    protected static boolean heldRefused(StoneItemInput input, EntityPlayer player, ItemStack held) {
+        ItemStack remaining = input.insertItem(0, held, false);
+        int accepted = held.getCount() - remaining.getCount();
+        if (accepted > 0 && !player.capabilities.isCreativeMode) { held.shrink(accepted); }
+        return accepted <= 0;
+    }
+
+    protected static void giveBack(EntityPlayer player, EnumHand hand, ItemStack stack) { ItemHandlerHelper.giveItemToPlayer(player, stack, hand == EnumHand.MAIN_HAND ? player.inventory.currentItem : -1); }
+
     public void TankContentsChanged() {
         if (world == null || world.isRemote) { return; }
         world.getChunk(getPos()).markDirty();
@@ -52,6 +63,11 @@ public abstract class StoneSlaveBase<T extends StoneSlaveBase<T, M>, M extends T
     @Override public boolean interact(@Nonnull EnumFacing side, @Nonnull EntityPlayer player, @Nonnull EnumHand hand, @Nonnull ItemStack heldItem, float hitX, float hitY, float hitZ) {
         if (formed && master() != null && useDoor(player, hand, heldItem, side)) { return true; }
         return super.interact(side, player, hand, heldItem, hitX, hitY, hitZ);
+    }
+
+    public void sync() {
+        doGraphicalUpdates(0);
+        requestClientSync();
     }
 
     @Override public boolean isDummy() { return true; }

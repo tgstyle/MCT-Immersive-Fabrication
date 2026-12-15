@@ -5,6 +5,7 @@ import mctmods.immersivefabrication.common.multiblocks.stone.StoneItemInput;
 import mctmods.immersivefabrication.common.multiblocks.stone.StoneItemInputHolder;
 import mctmods.immersivefabrication.common.multiblocks.stone.StoneMultiblocks;
 import mctmods.immersivefabrication.common.recipes.ReverberatoryRecipes;
+import mctmods.immersivefabrication.common.util.StoneDoor;
 
 import com.immersiveconvergence.ImmersiveConvergence;
 import com.immersiveconvergence.api.particles.ICParticleKind;
@@ -26,8 +27,6 @@ import javax.annotation.Nonnull;
 
 public class TileEntityReverberatoryFurnaceMaster extends TileEntityReverberatoryFurnaceSlave implements IICInventory, ICBlockInterfaces.IActiveState, StoneItemInputHolder, ITileSyncReceiver {
     public static final int CYCLE_TICKS = 80;
-    public static final int DOOR_TICKS = 10;
-    public static final float DOOR_ANGLE = -90f;
     public static final int SLOTS = 5;
     public static final int FUEL_SLOT = 0;
     public static final int INPUT_A = 1;
@@ -39,10 +38,9 @@ public class TileEntityReverberatoryFurnaceMaster extends TileEntityReverberator
     private ReverberatoryMode mode = ReverberatoryMode.AUTOMATIC;
     private ItemStack pendingOut = ItemStack.EMPTY;
     private boolean blockMode;
-    private boolean doorOpen;
+    private final StoneDoor door = new StoneDoor();
     private boolean streaming;
     private boolean active;
-    private long doorTime;
     private int burn;
     private int burnMax;
     private int progress;
@@ -186,8 +184,7 @@ public class TileEntityReverberatoryFurnaceMaster extends TileEntityReverberator
         nbt.setBoolean("blockMode", blockMode);
         nbt.setInteger("pending", pending);
         if (pending > 0) { nbt.setTag("pendingOut", pendingOut.writeToNBT(new NBTTagCompound())); }
-        nbt.setBoolean("doorOpen", doorOpen);
-        nbt.setLong("doorTime", doorTime);
+        door.write(nbt);
         nbt.setBoolean("streaming", streaming);
         nbt.setBoolean("active", active);
     }
@@ -202,8 +199,7 @@ public class TileEntityReverberatoryFurnaceMaster extends TileEntityReverberator
         blockMode = nbt.getBoolean("blockMode");
         pending = Math.max(0, Math.min(BLOCK_INGOTS - 1, nbt.getInteger("pending")));
         pendingOut = pending > 0 ? new ItemStack(nbt.getCompoundTag("pendingOut")) : ItemStack.EMPTY;
-        doorOpen = nbt.getBoolean("doorOpen");
-        doorTime = nbt.getLong("doorTime");
+        door.read(nbt);
         streaming = nbt.getBoolean("streaming");
         boolean wasActive = active;
         active = nbt.getBoolean("active");
@@ -240,21 +236,13 @@ public class TileEntityReverberatoryFurnaceMaster extends TileEntityReverberator
 
     public boolean isStreaming() { return streaming; }
 
-    public boolean isDoorOpen() { return doorOpen; }
+    public StoneDoor getDoor() { return door; }
 
-    public long getDoorTime() { return doorTime; }
+    public boolean isDoorOpen() { return door.isOpen(); }
 
     public int getPending() { return pending; }
 
-    public void setDoor(boolean open, long time) {
-        doorOpen = open;
-        doorTime = time;
-    }
-
-    public void sync() {
-        markContainingBlockForUpdate(null);
-        world.getChunk(getPos()).markDirty();
-    }
+    public void setDoor(boolean open, long time) { door.set(open, time); }
 
     private static final class Input extends StoneItemInput {
         private final TileEntityReverberatoryFurnaceMaster furnace;

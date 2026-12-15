@@ -3,6 +3,7 @@ package mctmods.immersivefabrication.common.multiblocks.stone.logic;
 import mctmods.immersivefabrication.common.multiblocks.stone.StoneItemInput;
 import mctmods.immersivefabrication.common.multiblocks.stone.StoneItemInputHolder;
 import mctmods.immersivefabrication.common.multiblocks.stone.StoneMultiblocks;
+import mctmods.immersivefabrication.common.util.StoneDoor;
 import mctmods.immersivefabrication.core.registration.IFabFluids;
 
 import com.immersiveconvergence.api.multiblock.ICBlockInterfaces;
@@ -40,6 +41,8 @@ public class TileEntityTarStillMaster extends TileEntityTarStillSlave implements
     private int burn;
     private int burnMax;
     private boolean paused;
+    private ItemStack burning = ItemStack.EMPTY;
+    private final StoneDoor door = new StoneDoor();
     private final Input input = new Input(this);
     private final IFluidTank[] internalTanks = {gas, creosote};
 
@@ -70,7 +73,11 @@ public class TileEntityTarStillMaster extends TileEntityTarStillSlave implements
         boolean wasPaused = paused;
         Result result = tick(StoneMultiblocks.burnTime(inventory.get(FUEL_SLOT)), gas.getFluidAmount(), creosote.getFluidAmount());
         boolean changed = result.consume;
-        if (result.consume) { ICUtils.consumeOne(inventory, FUEL_SLOT); }
+        if (result.consume) {
+            burning = ItemHandlerHelper.copyStackWithSize(inventory.get(FUEL_SLOT), 1);
+            ICUtils.consumeOne(inventory, FUEL_SLOT);
+        }
+        if (burn <= 0) { burning = ItemStack.EMPTY; }
         if (result.gas > 0) { gas.drain(result.gas, true); }
         if (result.creosote > 0) { creosote.fill(new FluidStack(IFabFluids.creosote, result.creosote), true); }
         changed |= bucketStep();
@@ -108,6 +115,8 @@ public class TileEntityTarStillMaster extends TileEntityTarStillSlave implements
         nbt.setInteger("burnRemaining", burn);
         nbt.setInteger("totalBurnTime", burnMax);
         nbt.setBoolean("paused", paused);
+        if (!burning.isEmpty()) { nbt.setTag("burningItem", burning.writeToNBT(new NBTTagCompound())); }
+        door.write(nbt);
         nbt.setTag("tank0", gas.writeToNBT(new NBTTagCompound()));
         nbt.setTag("tank1", creosote.writeToNBT(new NBTTagCompound()));
     }
@@ -120,6 +129,8 @@ public class TileEntityTarStillMaster extends TileEntityTarStillSlave implements
         burn = nbt.getInteger("burnRemaining");
         burnMax = nbt.getInteger("totalBurnTime");
         paused = nbt.getBoolean("paused");
+        burning = nbt.hasKey("burningItem", 10) ? new ItemStack(nbt.getCompoundTag("burningItem")) : ItemStack.EMPTY;
+        door.read(nbt);
         gas.readFromNBT(nbt.getCompoundTag("tank0"));
         creosote.readFromNBT(nbt.getCompoundTag("tank1"));
     }
@@ -143,11 +154,24 @@ public class TileEntityTarStillMaster extends TileEntityTarStillSlave implements
 
     @Override public boolean getIsActive() { return isLit() && !paused; }
 
+    @Override public int booleanPropertyIndex(boolean activeState) { return activeState ? 1 : 0; }
+
+    public StoneDoor getDoor() { return door; }
+
+    public boolean isDoorOpen() { return door.isOpen(); }
+
+    public void setDoor(boolean open, long time) { door.set(open, time); }
+
     public ICFluidTank getGas() { return gas; }
 
     public ICFluidTank getCreosote() { return creosote; }
 
     public int getProgress() { return progress; }
+
+    public ItemStack getChamberItem() {
+        ItemStack fuel = inventory.get(FUEL_SLOT);
+        return fuel.isEmpty() ? burning : fuel;
+    }
 
     public int getBurn() { return burn; }
 

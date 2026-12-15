@@ -71,6 +71,8 @@ public final class IFabModels {
     private static final int IRON_TINT = 0xFF9EA2A6;
     private static final String PUMP_ACTIVE_TEXTURE = ImmersiveFabrication.MODID + ":blocks/industrial_pump_active";
     private static final String REVERBERATORY_ACTIVE_TEXTURE = ImmersiveFabrication.MODID + ":multiblock/stone/reverberatory_furnace_active";
+    private static final String TAR_STILL_ACTIVE_TEXTURE = ImmersiveFabrication.MODID + ":multiblock/stone/tar_still_active";
+    private static final String TAR_STILL_DOOR = ICObjParts.part("door");
     private static final String CUBE_ACTIVE = ICObjParts.part("active");
     private static final String COKE_OVEN_BODY = ICObjParts.part("body");
     private static final String COKE_OVEN_DOOR = ICObjParts.BODY;
@@ -131,7 +133,10 @@ public final class IFabModels {
         event.getModelRegistry().putObject(cokeOvenDoor(true), ICObjParts.bake(model.retexture(ImmutableMap.of(COKE_OVEN_MATERIAL, COKE_OVEN_ACTIVE_TEXTURE)), COKE_OVEN_DOOR, part -> Optional.empty()));
     }
 
-    @SubscribeEvent(priority = EventPriority.HIGH) public static void bakeTarStill(ModelBakeEvent event) { bakeStone(event, "block/multiblock/stone/tar_still/tar_still.obj", "stone_multiblock_tar_still", ImmutableSet.of(ICObjParts.BODY), ImmutableMap.of()); }
+    @SubscribeEvent(priority = EventPriority.HIGH) public static void bakeTarStill(ModelBakeEvent event) {
+        IModel model = bakeStone(event, "block/multiblock/stone/tar_still/tar_still.obj", "stone_multiblock_tar_still", ImmutableSet.of(ICObjParts.BODY, CUBE_ACTIVE), ImmutableMap.of("#cube_active", TAR_STILL_ACTIVE_TEXTURE));
+        event.getModelRegistry().putObject(tarStillDoor(), ICObjParts.bake(model, TAR_STILL_DOOR, part -> Optional.empty()));
+    }
 
     @SubscribeEvent(priority = EventPriority.HIGH) public static void bakeReverberatoryFurnace(ModelBakeEvent event) {
         IModel model = bakeStone(event, "block/multiblock/stone/reverberatory_furnace/reverberatory_furnace.obj", "stone_multiblock_reverberatory_furnace", ImmutableSet.of(ICObjParts.BODY, CUBE_ACTIVE), ImmutableMap.of("#cube_active", REVERBERATORY_ACTIVE_TEXTURE));
@@ -162,6 +167,10 @@ public final class IFabModels {
     }
 
     private static ModelResourceLocation cokeOvenDoor(boolean active) { return new ModelResourceLocation(Objects.requireNonNull(IFabBlocks.stoneMultiblock.getRegistryName()), "inventory,type=coke_oven_door" + (active ? "_active" : "")); }
+
+    private static ModelResourceLocation tarStillDoor() { return new ModelResourceLocation(Objects.requireNonNull(IFabBlocks.stoneMultiblock.getRegistryName()), "inventory,type=tar_still_door"); }
+
+    public static List<BakedQuad> tarStillDoorQuads() { return Minecraft.getMinecraft().getRenderItem().getItemModelMesher().getModelManager().getModel(tarStillDoor()).getQuads(null, null, 0L); }
 
     private static ModelResourceLocation reverberatoryDoor(boolean active) { return new ModelResourceLocation(Objects.requireNonNull(IFabBlocks.stoneMultiblock.getRegistryName()), "inventory,type=reverberatory_furnace_door" + (active ? "_active" : "")); }
 

@@ -2,29 +2,24 @@ package mctmods.immersivefabrication.client.renderer;
 
 import mctmods.immersivefabrication.client.models.IFabModels;
 import mctmods.immersivefabrication.client.util.ChamberItems;
+import mctmods.immersivefabrication.client.util.StoneDoorDraw;
 import mctmods.immersivefabrication.common.multiblocks.stone.StoneMultiblocks;
 import mctmods.immersivefabrication.common.multiblocks.stone.logic.TileEntityCokeOvenMaster;
-
-import com.immersiveconvergence.api.client.ICClientUtils;
-import com.immersiveconvergence.api.client.RenderUtils;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.OpenGlHelper;
-import net.minecraft.client.renderer.RenderHelper;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureMap;
 import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
-import net.minecraft.util.math.MathHelper;
 import org.lwjgl.opengl.GL11;
 
 import javax.annotation.Nonnull;
 
 public class CokeOvenRenderer extends TileEntitySpecialRenderer<TileEntityCokeOvenMaster> {
-    private static final float DOOR_SIGN = 1.0F;
     private static final double PIVOT_X = 0.0D;
     private static final double PIVOT_Y = 0.5D;
     private static final double PIVOT_Z = 1.0D;
@@ -47,27 +42,7 @@ public class CokeOvenRenderer extends TileEntitySpecialRenderer<TileEntityCokeOv
         GlStateManager.popMatrix();
     }
 
-    private static float doorAngle(TileEntityCokeOvenMaster oven, float partialTicks) {
-        float t = MathHelper.clamp(((oven.getWorld().getTotalWorldTime() - oven.getDoorTime()) + partialTicks) / TileEntityCokeOvenMaster.DOOR_TICKS, 0.0F, 1.0F);
-        float eased = t * t * (3.0F - 2.0F * t);
-        return DOOR_SIGN * TileEntityCokeOvenMaster.DOOR_ANGLE * (oven.isDoorOpen() ? eased : 1.0F - eased);
-    }
-
-    private void drawDoor(TileEntityCokeOvenMaster oven, float partialTicks) {
-        Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder buffer = tessellator.getBuffer();
-        GlStateManager.pushMatrix();
-        GlStateManager.translate(PIVOT_X, PIVOT_Y, PIVOT_Z);
-        GlStateManager.rotate(doorAngle(oven, partialTicks), 0.0F, 1.0F, 0.0F);
-        GlStateManager.translate(-PIVOT_X, -PIVOT_Y, -PIVOT_Z);
-        RenderHelper.disableStandardItemLighting();
-        ICClientUtils.bindAtlas();
-        buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.BLOCK);
-        RenderUtils.renderModelTESRFancy(IFabModels.cokeOvenDoorQuads(oven.getIsActive()), buffer, oven.getWorld(), oven.getPos(), false);
-        tessellator.draw();
-        RenderHelper.enableStandardItemLighting();
-        GlStateManager.popMatrix();
-    }
+    private void drawDoor(TileEntityCokeOvenMaster oven, float partialTicks) { StoneDoorDraw.draw(IFabModels.cokeOvenDoorQuads(oven.getIsActive()), oven.getWorld(), oven.getPos(), PIVOT_X, PIVOT_Y, PIVOT_Z, oven.getDoor().angle(oven.getWorld().getTotalWorldTime(), partialTicks)); }
 
     private void drawChamber(TileEntityCokeOvenMaster oven) {
         ChamberItems.draw(oven.getWorld(), oven.getChamber(), 0.5D, 0.5D, 0.5D, ITEM_SCALE, oven.getIsActive());

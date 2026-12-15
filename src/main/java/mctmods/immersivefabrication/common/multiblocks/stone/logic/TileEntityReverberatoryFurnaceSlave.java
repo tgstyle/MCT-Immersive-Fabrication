@@ -55,16 +55,9 @@ public class TileEntityReverberatoryFurnaceSlave extends StoneSlaveBase<TileEnti
         if (world.isRemote) { return true; }
         long now = world.getTotalWorldTime();
         if (!m.isDoorOpen()) { m.setDoor(true, now); }
-        else if (heldItem.isEmpty() || !insertHeld(m, player, heldItem)) { m.setDoor(false, now); }
+        else if (heldItem.isEmpty() || heldRefused(m.getInput(), player, heldItem)) { m.setDoor(false, now); }
         m.sync();
         return true;
-    }
-
-    private static boolean insertHeld(TileEntityReverberatoryFurnaceMaster furnace, EntityPlayer player, ItemStack held) {
-        ItemStack remaining = furnace.getInput().insertItem(0, held, false);
-        int accepted = held.getCount() - remaining.getCount();
-        if (accepted > 0 && !player.capabilities.isCreativeMode) { held.shrink(accepted); }
-        return accepted > 0;
     }
 
     private int basinSlot(TileEntityReverberatoryFurnaceMaster m) {

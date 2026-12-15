@@ -2,12 +2,10 @@ package mctmods.immersivefabrication.client.renderer;
 
 import mctmods.immersivefabrication.client.models.IFabModels;
 import mctmods.immersivefabrication.client.util.ChamberItems;
+import mctmods.immersivefabrication.client.util.StoneDoorDraw;
 import mctmods.immersivefabrication.common.multiblocks.stone.StoneMultiblocks;
 import mctmods.immersivefabrication.common.multiblocks.stone.logic.TileEntityReverberatoryFurnaceMaster;
 import mctmods.immersivefabrication.common.multiblocks.stone.logic.TileEntityReverberatoryFurnaceSlave;
-
-import com.immersiveconvergence.api.client.ICClientUtils;
-import com.immersiveconvergence.api.client.RenderUtils;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BufferBuilder;
@@ -68,27 +66,7 @@ public class ReverberatoryFurnaceRenderer extends TileEntitySpecialRenderer<Tile
         GlStateManager.popMatrix();
     }
 
-    private static float doorAngle(TileEntityReverberatoryFurnaceMaster furnace, float partialTicks) {
-        float t = MathHelper.clamp(((furnace.getWorld().getTotalWorldTime() - furnace.getDoorTime()) + partialTicks) / TileEntityReverberatoryFurnaceMaster.DOOR_TICKS, 0.0F, 1.0F);
-        float eased = t * t * (3.0F - 2.0F * t);
-        return TileEntityReverberatoryFurnaceMaster.DOOR_ANGLE * (furnace.isDoorOpen() ? eased : 1.0F - eased);
-    }
-
-    private void drawDoor(TileEntityReverberatoryFurnaceMaster furnace, float partialTicks) {
-        Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder buffer = tessellator.getBuffer();
-        GlStateManager.pushMatrix();
-        GlStateManager.translate(PIVOT_X, PIVOT_Y, PIVOT_Z);
-        GlStateManager.rotate(doorAngle(furnace, partialTicks), 0.0F, 1.0F, 0.0F);
-        GlStateManager.translate(-PIVOT_X, -PIVOT_Y, -PIVOT_Z);
-        RenderHelper.disableStandardItemLighting();
-        ICClientUtils.bindAtlas();
-        buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.BLOCK);
-        RenderUtils.renderModelTESRFancy(IFabModels.reverberatoryDoorQuads(furnace.getIsActive()), buffer, furnace.getWorld(), furnace.getPos(), false);
-        tessellator.draw();
-        RenderHelper.enableStandardItemLighting();
-        GlStateManager.popMatrix();
-    }
+    private void drawDoor(TileEntityReverberatoryFurnaceMaster furnace, float partialTicks) { StoneDoorDraw.draw(IFabModels.reverberatoryDoorQuads(furnace.getIsActive()), furnace.getWorld(), furnace.getPos(), PIVOT_X, PIVOT_Y, PIVOT_Z, furnace.getDoor().angle(furnace.getWorld().getTotalWorldTime(), partialTicks)); }
 
     private void drawChamber(TileEntityReverberatoryFurnaceMaster furnace) {
         ItemStack a = furnace.getInventory().get(TileEntityReverberatoryFurnaceMaster.INPUT_A);

@@ -59,7 +59,7 @@ public class TileEntityCokeOvenSlave extends StoneSlaveBase<TileEntityCokeOvenSl
             master.setDoor(true, now);
         }
         else if (TileEntityCokeOvenMaster.isCokeBlock(chamber)) {
-            ItemHandlerHelper.giveItemToPlayer(player, chamber, hand == EnumHand.MAIN_HAND ? player.inventory.currentItem : -1);
+            giveBack(player, hand, chamber);
             master.setChamber(ItemStack.EMPTY);
         }
         else {

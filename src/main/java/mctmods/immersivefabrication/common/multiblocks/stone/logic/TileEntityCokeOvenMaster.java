@@ -5,6 +5,7 @@ import mctmods.immersivefabrication.common.multiblocks.stone.CokeOvenMultiblock;
 import mctmods.immersivefabrication.common.multiblocks.stone.StoneItemInput;
 import mctmods.immersivefabrication.common.multiblocks.stone.StoneItemInputHolder;
 import mctmods.immersivefabrication.common.multiblocks.stone.StoneMultiblocks;
+import mctmods.immersivefabrication.common.util.StoneDoor;
 import mctmods.immersivefabrication.core.registration.IFabBlocks;
 import mctmods.immersivefabrication.core.registration.IFabFluids;
 
@@ -42,13 +43,10 @@ public class TileEntityCokeOvenMaster extends TileEntityCokeOvenSlave implements
     public static final int FLUE_BURN_TICKS_PER_MB = 4;
     public static final int TANK = 8000;
     public static final int FIRE_TICKS = 60;
-    public static final int DOOR_TICKS = 10;
-    public static final float DOOR_ANGLE = -90f;
     private NonNullList<ItemStack> inventory = NonNullList.withSize(3, ItemStack.EMPTY);
     private final ICFluidTank rcog = new ICFluidTank(TANK, this);
     private final ICFluidTank flue = new ICFluidTank(TANK, this);
-    private boolean doorOpen;
-    private long doorTime;
+    private final StoneDoor door = new StoneDoor();
     private int fire;
     private int fuelNext;
     private int progress;
@@ -93,7 +91,7 @@ public class TileEntityCokeOvenMaster extends TileEntityCokeOvenSlave implements
         }
         boolean wasActive = getIsActive();
         boolean wasPaused = paused;
-        boolean wanted = isCoalBlock(getChamber()) && !doorOpen;
+        boolean wanted = isCoalBlock(getChamber()) && !door.isOpen();
         int[] burnTimes = new int[2];
         for (int i = 0; i < 2; i++) { burnTimes[i] = StoneMultiblocks.burnTime(inventory.get(i + 1)); }
         Fluid flueFluid = flueGas();
@@ -152,8 +150,7 @@ public class TileEntityCokeOvenMaster extends TileEntityCokeOvenSlave implements
         nbt.setIntArray("totalBurnTime", burnMax.clone());
         nbt.setBoolean("paused", paused);
         nbt.setInteger("fuelNext", fuelNext);
-        nbt.setBoolean("doorOpen", doorOpen);
-        nbt.setLong("doorTime", doorTime);
+        door.write(nbt);
         nbt.setInteger("fire", fire);
         nbt.setTag("tank0", rcog.writeToNBT(new NBTTagCompound()));
         nbt.setTag("tank1", flue.writeToNBT(new NBTTagCompound()));
@@ -169,8 +166,7 @@ public class TileEntityCokeOvenMaster extends TileEntityCokeOvenSlave implements
         paused = nbt.getBoolean("paused");
         stepped = false;
         fuelNext = nbt.getInteger("fuelNext");
-        doorOpen = nbt.getBoolean("doorOpen");
-        doorTime = nbt.getLong("doorTime");
+        door.read(nbt);
         fire = nbt.getInteger("fire");
         rcog.readFromNBT(nbt.getCompoundTag("tank0"));
         flue.readFromNBT(nbt.getCompoundTag("tank1"));
@@ -196,23 +192,15 @@ public class TileEntityCokeOvenMaster extends TileEntityCokeOvenSlave implements
 
     public void setChamber(ItemStack stack) { inventory.set(0, stack); }
 
-    public boolean isDoorOpen() { return doorOpen; }
+    public StoneDoor getDoor() { return door; }
 
-    public long getDoorTime() { return doorTime; }
+    public boolean isDoorOpen() { return door.isOpen(); }
 
-    public void setDoor(boolean open, long time) {
-        doorOpen = open;
-        doorTime = time;
-    }
+    public void setDoor(boolean open, long time) { door.set(open, time); }
 
     public int getFire() { return fire; }
 
     public void setFire(int ticks) { fire = ticks; }
-
-    public void sync() {
-        doGraphicalUpdates(0);
-        requestClientSync();
-    }
 
     public int getFuelNext() { return fuelNext; }
 
