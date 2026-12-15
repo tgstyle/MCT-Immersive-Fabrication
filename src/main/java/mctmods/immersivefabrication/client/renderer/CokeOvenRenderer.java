@@ -2,10 +2,10 @@ package mctmods.immersivefabrication.client.renderer;
 
 import mctmods.immersivefabrication.client.models.CokeOvenModels;
 import mctmods.immersivefabrication.client.util.ChamberItems;
+import mctmods.immersivefabrication.client.util.StoneDoorDraw;
 import mctmods.immersivefabrication.client.util.StoneRender;
 import mctmods.immersivefabrication.common.multiblocks.stone.logic.CokeOvenLogic;
 
-import com.immersiveconvergence.api.client.RenderUtils;
 import com.immersiveconvergence.api.multiblock.blocks.registry.MultiblockBlockEntityMaster;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -17,10 +17,8 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraftforge.client.model.data.ModelData;
 
 import javax.annotation.Nonnull;
 
@@ -34,7 +32,6 @@ public class CokeOvenRenderer implements BlockEntityRenderer<MultiblockBlockEnti
     private static final float FIRE_MAX = 0.85F;
     private static final float FIRE_HEIGHT = 0.7F;
     private static final ResourceLocation FIRE_SPRITE = ResourceLocation.fromNamespaceAndPath("minecraft", "block/fire_0");
-    private static final RandomSource RANDOM = RandomSource.create();
 
     @Override public void render(@Nonnull MultiblockBlockEntityMaster<CokeOvenLogic.State> oven, float partialTicks, @Nonnull PoseStack poseStack, @Nonnull MultiBufferSource buffer, int packedLight, int packedOverlay) {
         Level level = oven.getLevel();
@@ -50,9 +47,7 @@ public class CokeOvenRenderer implements BlockEntityRenderer<MultiblockBlockEnti
     }
 
     private static void drawDoor(BlockPos pos, Level level, CokeOvenLogic.State state, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
-        StoneRender.pushSwing(poseStack, PIVOT_X, PIVOT_Y, PIVOT_Z, state.getDoor().angle(level, partialTicks));
-        RenderUtils.renderModelTESRFancy((state.isActive() ? CokeOvenModels.DOOR_ACTIVE : CokeOvenModels.DOOR).get().getQuads(null, null, RANDOM, ModelData.EMPTY, null), buffer.getBuffer(RenderType.solid()), poseStack, level, pos, false, 0xffffff, packedLight);
-        poseStack.popPose();
+        StoneDoorDraw.draw(state.isActive() ? CokeOvenModels.DOOR_ACTIVE : CokeOvenModels.DOOR, pos, level, PIVOT_X, PIVOT_Y, PIVOT_Z, state.getDoor().angle(level, partialTicks), poseStack, buffer, packedLight);
     }
 
     private static void drawChamber(BlockPos pos, Level level, CokeOvenLogic.State state, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {

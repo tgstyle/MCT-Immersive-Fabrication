@@ -6,6 +6,7 @@ import mctmods.immersivefabrication.common.multiblocks.stone.StoneItemInput;
 import mctmods.immersivefabrication.common.multiblocks.stone.StoneMultiblocks;
 import mctmods.immersivefabrication.common.util.StoneDoor;
 import mctmods.immersivefabrication.common.util.StoneDoorShape;
+import mctmods.immersivefabrication.common.util.StoneDoorUse;
 import mctmods.immersivefabrication.common.util.StonePorts;
 import mctmods.immersivefabrication.common.util.StoneState;
 import mctmods.immersivefabrication.core.registration.IFabBlocks;
@@ -205,7 +206,7 @@ public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, ISe
             state.getDoor().set(true, now);
         }
         else if (isCokeBlock(chamber)) {
-            ItemHandlerHelper.giveItemToPlayer(player, chamber, hand == InteractionHand.MAIN_HAND ? player.getInventory().selected : -1);
+            StoneDoorUse.giveBack(player, hand, chamber);
             state.setChamber(ItemStack.EMPTY);
         }
         else {

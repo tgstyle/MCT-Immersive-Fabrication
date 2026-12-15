@@ -4,18 +4,19 @@ import mctmods.immersivefabrication.ImmersiveFabrication;
 import mctmods.immersivefabrication.common.multiblocks.MultiblockGui;
 import mctmods.immersivefabrication.common.multiblocks.stone.ReverberatoryBasin;
 import mctmods.immersivefabrication.common.multiblocks.stone.ReverberatoryMode;
+import mctmods.immersivefabrication.common.multiblocks.stone.StoneActivePartBlock;
 import mctmods.immersivefabrication.common.multiblocks.stone.StoneItemInput;
 import mctmods.immersivefabrication.common.multiblocks.stone.StoneMultiblocks;
 import mctmods.immersivefabrication.common.recipes.ReverberatoryRecipes;
 import mctmods.immersivefabrication.common.util.StoneDoor;
 import mctmods.immersivefabrication.common.util.StoneDoorShape;
+import mctmods.immersivefabrication.common.util.StoneDoorUse;
 import mctmods.immersivefabrication.common.util.StonePorts;
 import mctmods.immersivefabrication.common.util.StoneState;
 import mctmods.immersivefabrication.core.registration.IFabMenuTypes;
 import mctmods.immersivefabrication.core.registration.IFabMultiblocks;
 
 import com.immersiveconvergence.ImmersiveConvergence;
-import com.immersiveconvergence.api.block.ModProperties;
 import com.immersiveconvergence.api.multiblock.IDataReloadAware;
 import com.immersiveconvergence.api.multiblock.MultiblockPOIHelper;
 import com.immersiveconvergence.api.multiblock.PoIJSONSchema;
@@ -41,7 +42,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.BooleanOp;
@@ -122,15 +122,9 @@ public class ReverberatoryLogic implements IMultiblockLogic<ReverberatoryLogic.S
                 }
             }
         }
-        showActive(ctx, level, state.active);
+        StoneActivePartBlock.show(ctx, DOOR_CELL, state.active);
         if (state.active != wasActive || state.streaming != wasStreaming || outputs || state.inputsChanged()) { ctx.requestMasterBESync(); }
         if (changed || outputs || state.active) { ctx.markMasterDirty(); }
-    }
-
-    private static void showActive(IMultiblockContext<State> ctx, Level level, boolean active) {
-        BlockPos master = ctx.getLevel().toAbsolute(DOOR_CELL);
-        BlockState shown = level.getBlockState(master);
-        if (shown.hasProperty(ModProperties.ACTIVE) && shown.getValue(ModProperties.ACTIVE) != active) { level.setBlock(master, shown.setValue(ModProperties.ACTIVE, active), 3); }
     }
 
     @Override public <T> LazyOptional<T> getCapability(IMultiblockContext<State> ctx, CapabilityPosition position, Capability<T> cap) {
@@ -159,16 +153,9 @@ public class ReverberatoryLogic implements IMultiblockLogic<ReverberatoryLogic.S
         long now = ctx.getLevel().getRawLevel().getGameTime();
         ItemStack held = player.getItemInHand(hand);
         if (!state.door.isOpen()) { state.door.set(true, now); }
-        else if (held.isEmpty() || !insertHeld(state, player, held)) { state.door.set(false, now); }
+        else if (held.isEmpty() || StoneDoorUse.heldRefused(state.input, player, held)) { state.door.set(false, now); }
         ctx.markDirtyAndSync();
         return InteractionResult.SUCCESS;
-    }
-
-    private static boolean insertHeld(State state, Player player, ItemStack held) {
-        ItemStack remaining = state.input.insertItem(0, held, false);
-        int accepted = held.getCount() - remaining.getCount();
-        if (accepted > 0 && !player.getAbilities().instabuild) { held.shrink(accepted); }
-        return accepted > 0;
     }
 
     @Override public void dropExtraItems(State state, Consumer<ItemStack> drop) {
