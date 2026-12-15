@@ -69,10 +69,11 @@ public class TarStillLogic implements IMultiblockLogic<TarStillLogic.State>, ISe
     public static final int BUCKET_IN = 1;
     public static final int BUCKET_OUT = 2;
     public static final int SLOTS = 3;
-    private static final AABB DOOR_BOX = new AABB(0.0D, 0.0D, 0.75D, 1.0D, 1.0D, 0.84375D);
+    private static final AABB DOOR_BOX = new AABB(0.0D, 0.0D, 0.6875D, 1.0D, 1.0D, 0.84375D);
     private static final double DOOR_PIVOT_X = 0.0D;
     private static final double DOOR_PIVOT_Z = 0.78125D;
     private static BlockPos DOOR_CELL;
+    private static BlockPos HINGE_CELL;
     private static MultiblockFace GAS_PORT;
     private static MultiblockFace CREOSOTE_PORT;
     private static MultiblockFace ITEM_INPUT_PORT;
@@ -96,7 +97,7 @@ public class TarStillLogic implements IMultiblockLogic<TarStillLogic.State>, ISe
         changed |= state.creosote.getFluidAmount() > 0 && ICFluidUtils.fillFluidContainer(state.creosote, BUCKET_IN, BUCKET_OUT, state.slots);
         pumpOutputs(ctx);
         boolean active = state.isActive();
-        if (active != wasActive) { StoneActivePartBlock.show(ctx, DOOR_CELL, active); }
+        StoneActivePartBlock.show(ctx, DOOR_CELL, active);
         if (active != wasActive || state.paused != wasPaused || result.consume || active && ctx.getLevel().getRawLevel().getGameTime() % 8 == 0) { ctx.requestMasterBESync(); }
         if (changed || active) { ctx.markMasterDirty(); }
     }
@@ -115,17 +116,13 @@ public class TarStillLogic implements IMultiblockLogic<TarStillLogic.State>, ISe
     }
 
     @Override public InteractionResult click(IMultiblockContext<State> ctx, BlockPos posInMultiblock, Player player, InteractionHand hand, BlockHitResult absoluteHit, boolean isClient) {
-        if (!DOOR_CELL.equals(posInMultiblock)) { return GUI.open(ctx, posInMultiblock, player, hand, isClient); }
-        if (isClient) { return InteractionResult.SUCCESS; }
         State state = ctx.getState();
+        boolean panel = HINGE_CELL.equals(posInMultiblock) && state.isDoorOpen() && StoneDoorShape.onPanel(ctx, absoluteHit, hingePanel());
+        if (!DOOR_CELL.equals(posInMultiblock) && !panel) { return GUI.open(ctx, posInMultiblock, player, hand, isClient); }
+        if (isClient) { return InteractionResult.SUCCESS; }
         long now = ctx.getLevel().getRawLevel().getGameTime();
         ItemStack held = player.getItemInHand(hand);
-        ItemStack fuel = state.inventory.get(FUEL_SLOT);
         if (!state.door.isOpen()) { state.door.set(true, now); }
-        else if (held.isEmpty() && !fuel.isEmpty()) {
-            StoneDoorUse.giveBack(player, hand, fuel);
-            state.inventory.set(FUEL_SLOT, ItemStack.EMPTY);
-        }
         else if (held.isEmpty() || StoneDoorUse.heldRefused(state.input, player, held)) { state.door.set(false, now); }
         ctx.markDirtyAndSync();
         return InteractionResult.SUCCESS;
@@ -140,9 +137,11 @@ public class TarStillLogic implements IMultiblockLogic<TarStillLogic.State>, ISe
         return pos -> DOOR_CELL.equals(pos) ? Shapes.create(DOOR_BOX) : base.apply(pos);
     }
 
-    public static VoxelShape selection(@Nullable BlockEntity be, VoxelShape closed) { return StoneDoorShape.selection(be, closed, DOOR_CELL, State.class, State::isDoorOpen, TarStillLogic::swungDoor); }
+    public static VoxelShape selection(@Nullable BlockEntity be, VoxelShape closed) { return StoneDoorShape.selection(be, StoneDoorShape.withPanel(be, closed, HINGE_CELL, State.class, State::isDoorOpen, () -> Shapes.create(hingePanel())), DOOR_CELL, State.class, State::isDoorOpen, TarStillLogic::swungDoor); }
 
-    private static VoxelShape swungDoor() { return StoneDoorShape.swung(Shapes.empty(), List.of(DOOR_BOX), DOOR_PIVOT_X, DOOR_PIVOT_Z); }
+    private static AABB hingePanel() { return StoneDoorShape.swing(DOOR_BOX, DOOR_PIVOT_X, DOOR_PIVOT_Z).move(DOOR_CELL.getX() - HINGE_CELL.getX(), 0.0D, 0.0D); }
+
+    private static VoxelShape swungDoor() { return StoneDoorShape.swung(Shapes.create(DOOR_BOX), List.of(DOOR_BOX), DOOR_PIVOT_X, DOOR_PIVOT_Z); }
 
     @Override public List<BlockPos> getOutputPositions() { return List.of(CREOSOTE_PORT.posInMultiblock()); }
 
@@ -154,6 +153,7 @@ public class TarStillLogic implements IMultiblockLogic<TarStillLogic.State>, ISe
 
     private static void loadPois(List<PoIJSONSchema> pois) {
         DOOR_CELL = MultiblockPOIHelper.getPosList(pois, "master").get(0);
+        HINGE_CELL = DOOR_CELL.west();
         GAS_PORT = StonePorts.port(pois, "fluid_input0");
         CREOSOTE_PORT = StonePorts.port(pois, "fluid_output0");
         ITEM_INPUT_PORT = StonePorts.port(pois, "item_input0");
