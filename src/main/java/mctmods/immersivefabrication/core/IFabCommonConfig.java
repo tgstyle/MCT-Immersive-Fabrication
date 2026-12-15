@@ -17,6 +17,8 @@ public final class IFabCommonConfig {
     public static final ForgeConfigSpec.BooleanValue ORE_RETROGEN;
     public static final ForgeConfigSpec.ConfigValue<String> ORE_RETROGEN_KEY;
     public static final ForgeConfigSpec.IntValue ORE_RETROGEN_PER_TICK;
+    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> REVERBERATORY_FURNACE_ALLOW;
+    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> REVERBERATORY_FURNACE_DENY;
     private static final String FILE = ImmersiveFabrication.MODID + "-common.toml";
     private static final String WIRES_PATH = "wires.enable_with_immersive_engineering";
 
@@ -34,6 +36,10 @@ public final class IFabCommonConfig {
         ORE_RETROGEN = builder.comment("Chunks that were saved without the retrogeneration key get the ores added when they load.").define("ore_retrogen", false);
         ORE_RETROGEN_KEY = builder.comment("The retrogeneration key saved in each chunk. Change it to retrogenerate every chunk again.").define("ore_retrogen_key", "DEFAULT");
         ORE_RETROGEN_PER_TICK = builder.comment("How many chunks are retrogenerated per world tick in each dimension.").defineInRange("ore_retrogen_per_tick", 2, 1, 64);
+        builder.pop();
+        builder.push("reverberatory");
+        REVERBERATORY_FURNACE_ALLOW = builder.comment("Game furnace recipes the Reverberatory Furnace also smelts in Furnace mode. A recipe is taken when its input or its result matches an entry here and neither matches an entry of furnace_deny. Entries: #namespace:tag or namespace:item.").defineListAllowEmpty("furnace_allow", List.of("#forge:glass"), entry -> entry instanceof String);
+        REVERBERATORY_FURNACE_DENY = builder.comment("Game furnace recipes left out of Furnace mode, even when furnace_allow takes them. Same entries as furnace_allow.").defineListAllowEmpty("furnace_deny", List.of("#forge:nuggets"), entry -> entry instanceof String);
         builder.pop();
         SPEC = builder.build();
     }

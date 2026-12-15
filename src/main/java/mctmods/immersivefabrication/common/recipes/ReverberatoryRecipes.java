@@ -55,7 +55,7 @@ public final class ReverberatoryRecipes {
         List<ReverberatoryRecipe> list = rows(level);
         Match match = null;
         if (mode != ReverberatoryMode.FURNACE) { match = findAlloy(list, a, b); }
-        if (match == null && mode != ReverberatoryMode.ALLOY) { match = findSingle(list, a, b); }
+        if (match == null && mode != ReverberatoryMode.ALLOY) { match = findSingle(list, mode, a, b); }
         return match;
     }
 
@@ -69,7 +69,7 @@ public final class ReverberatoryRecipes {
     public static boolean accepts(Level level, ReverberatoryMode mode, ItemStack stack, ItemStack a, ItemStack b) {
         for (ReverberatoryRecipe recipe : rows(level)) {
             if (!recipe.matchesInput(stack)) { continue; }
-            if (recipe.isAlloy() ? mode != ReverberatoryMode.FURNACE && pairs(recipe, stack, a, b) : mode != ReverberatoryMode.ALLOY) { return true; }
+            if (recipe.isAlloy() ? mode != ReverberatoryMode.FURNACE && pairs(recipe, stack, a, b) : recipe.isFurnaceOnly() ? mode == ReverberatoryMode.FURNACE : mode != ReverberatoryMode.ALLOY) { return true; }
         }
         return false;
     }
@@ -99,9 +99,9 @@ public final class ReverberatoryRecipes {
         return null;
     }
 
-    private static Match findSingle(List<ReverberatoryRecipe> list, ItemStack a, ItemStack b) {
+    private static Match findSingle(List<ReverberatoryRecipe> list, ReverberatoryMode mode, ItemStack a, ItemStack b) {
         for (ReverberatoryRecipe recipe : list) {
-            if (recipe.isAlloy()) { continue; }
+            if (recipe.isAlloy() || recipe.isFurnaceOnly() && mode != ReverberatoryMode.FURNACE) { continue; }
             if (recipe.matchesA(a)) { return new Match(recipe, 0, -1); }
             if (recipe.matchesA(b)) { return new Match(recipe, 1, -1); }
         }
@@ -111,7 +111,9 @@ public final class ReverberatoryRecipes {
     private static synchronized List<ReverberatoryRecipe> rows(Level level) {
         RecipeManager manager = level.getRecipeManager();
         if (rows == null || builtFor != manager) {
-            rows = ModList.get().isLoaded(IE_MOD_ID) ? ReverberatoryIERecipes.build(level) : buildOwn(level);
+            List<ReverberatoryRecipe> list = ModList.get().isLoaded(IE_MOD_ID) ? ReverberatoryIERecipes.build(level) : buildOwn(level);
+            list.addAll(ReverberatoryFurnaceRecipes.build(level, list));
+            rows = list;
             builtFor = manager;
         }
         return rows;
@@ -158,13 +160,13 @@ public final class ReverberatoryRecipes {
         return metal.indexOf('/') < 0 ? metal : null;
     }
 
-    private static ITagManager<Item> tags() { return Objects.requireNonNull(ForgeRegistries.ITEMS.tags()); }
+    static ITagManager<Item> tags() { return Objects.requireNonNull(ForgeRegistries.ITEMS.tags()); }
 
     private static Predicate<ItemStack> matcher(TagKey<Item> tag) { return stack -> stack.is(tag); }
 
     private static Predicate<ItemStack> metalMatcher(String metal) { return matcher(forge(INGOTS + metal)).or(matcher(forge(DUSTS + metal))); }
 
-    private static ItemStack preferred(Level level, TagKey<Item> tag) { return ModList.get().isLoaded(IE_MOD_ID) ? ReverberatoryIERecipes.preferred(level, tag) : ownPreferred(tag); }
+    static ItemStack preferred(Level level, TagKey<Item> tag) { return ModList.get().isLoaded(IE_MOD_ID) ? ReverberatoryIERecipes.preferred(level, tag) : ownPreferred(tag); }
 
     private static ItemStack ownPreferred(TagKey<Item> tag) {
         Item chosen = null;
