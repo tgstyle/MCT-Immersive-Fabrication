@@ -1,6 +1,5 @@
 package mctmods.immersivefabrication.common.multiblocks.stone.logic;
 
-import mctmods.immersivefabrication.client.util.IFabParticles;
 import mctmods.immersivefabrication.common.multiblocks.stone.ReverberatoryMode;
 import mctmods.immersivefabrication.common.multiblocks.stone.StoneItemInput;
 import mctmods.immersivefabrication.common.multiblocks.stone.StoneItemInputHolder;
@@ -8,6 +7,7 @@ import mctmods.immersivefabrication.common.multiblocks.stone.StoneMultiblocks;
 import mctmods.immersivefabrication.common.recipes.ReverberatoryRecipes;
 
 import com.immersiveconvergence.ImmersiveConvergence;
+import com.immersiveconvergence.api.particles.ICParticleKind;
 import com.immersiveconvergence.api.multiblock.BlockMatcher;
 import com.immersiveconvergence.api.multiblock.ICBlockInterfaces;
 import com.immersiveconvergence.api.network.ITileSyncReceiver;
@@ -69,7 +69,7 @@ public class TileEntityReverberatoryFurnaceMaster extends TileEntityReverberator
         if (!active || world.getTotalWorldTime() % 4 != 0) { return; }
         BlockPos top = getBlockPosForPos(CHIMNEY);
         if (ImmersiveConvergence.proxy.skipParticles(world.rand, top, 64)) { return; }
-        IFabParticles.coloredSmoke(world, top.getX() + 0.5, top.getY() + 1.0, top.getZ() + 0.5, 0, 0.125, 0, 0.2f, 0.2f, 0.2f);
+        ImmersiveConvergence.proxy.addParticle(ICParticleKind.COLORED_SMOKE, world, top.getX() + 0.5, top.getY() + 1.0, top.getZ() + 0.5, 0, 0.125, 0, 0.2f, 0.2f, 0.2f);
     }
 
     private void serverTick() {
