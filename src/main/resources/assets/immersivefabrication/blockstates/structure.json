@@ -36,7 +36,7 @@
 		},
 		"boolean0": {
 			"false": {},
-			"true": {"textures": {"heater": "immersivefabrication:blocks/metal/heating_element_active"}}
+			"true": {"textures": {"heater": "immersivefabrication:blocks/metal/heating_element_active", "#cube_active": "immersivefabrication:blocks/industrial_pump_active"}}
 		}
 	}
 }

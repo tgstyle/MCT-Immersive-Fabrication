@@ -40,7 +40,6 @@ import net.minecraft.util.registry.IRegistry;
 import net.minecraftforge.client.event.ColorHandlerEvent;
 import net.minecraftforge.client.event.ModelBakeEvent;
 import net.minecraftforge.client.event.ModelRegistryEvent;
-import net.minecraftforge.client.event.TextureStitchEvent;
 import net.minecraftforge.client.model.ForgeBlockStateV1;
 import net.minecraftforge.client.model.IModel;
 import net.minecraftforge.client.model.ModelLoader;
@@ -70,16 +69,17 @@ import java.util.function.Function;
 public final class IFabModels {
 
     private static final int IRON_TINT = 0xFF9EA2A6;
-    private static final ResourceLocation PUMP_INACTIVE = new ResourceLocation(ImmersiveFabrication.MODID, "blocks/industrial_pump_inactive");
-    private static final ResourceLocation PUMP_ACTIVE = new ResourceLocation(ImmersiveFabrication.MODID, "blocks/industrial_pump_active");
+    private static final String PUMP_ACTIVE_TEXTURE = ImmersiveFabrication.MODID + ":blocks/industrial_pump_active";
+    private static final String REVERBERATORY_ACTIVE_TEXTURE = ImmersiveFabrication.MODID + ":multiblock/stone/reverberatory_furnace_active";
+    private static final String CUBE_ACTIVE = ICObjParts.part("active");
     private static final String COKE_OVEN_BODY = ICObjParts.part("body");
     private static final String COKE_OVEN_DOOR = ICObjParts.BODY;
     private static final String COKE_OVEN_MATERIAL = "#m_a6288e9a-453c-caf4-fa9b-7895b1409db1";
     private static final String COKE_OVEN_ACTIVE_TEXTURE = ImmersiveFabrication.MODID + ":multiblock/stone/coke_oven_active";
-    private static final String REVERBERATORY_ACTIVE_TEXTURE = ImmersiveFabrication.MODID + ":multiblock/stone/reverberatory_furnace_active";
-    private static final String CUBE_ACTIVE = ICObjParts.part("active");
     private static final String REVERBERATORY_DOOR = ICObjParts.part("door");
     private static final String REVERBERATORY_DOOR_ACTIVE = ICObjParts.part("door_active");
+    private static final ImmutableSet<String> PUMP_SHAFT = ImmutableSet.of(ICObjParts.part("shaft"));
+    private static final ImmutableSet<String> PUMP_MOTOR = ImmutableSet.of(ICObjParts.part("motor"), CUBE_ACTIVE);
 
     private IFabModels() {}
 
@@ -174,24 +174,22 @@ public final class IFabModels {
         Function<ResourceLocation, TextureAtlasSprite> getter = ModelLoader.defaultTextureGetter();
         IBakedModel base = ICObjParts.bake(ICObjParts.obj(new ResourceLocation(ImmersiveFabrication.MODID, "block/metal_device/industrial_pump.obj")), ICObjParts.BODY, part -> Optional.empty());
         ResourceLocation name = Objects.requireNonNull(IFabBlocks.structure.getRegistryName());
+        IModel lit = model.retexture(ImmutableMap.of("#cube_active", PUMP_ACTIVE_TEXTURE));
+        event.getModelRegistry().putObject(pumpShaft(), bakePumpPart(model, PUMP_SHAFT, EnumFacing.NORTH));
         for (boolean active : new boolean[] {false, true}) {
-            event.getModelRegistry().putObject(pumpShaft(active), bakePumpPart(model, "shaft", EnumFacing.NORTH, active));
-            for (EnumFacing facing : EnumFacing.HORIZONTALS) { event.getModelRegistry().putObject(new ModelResourceLocation(name, "boolean0=" + active + ",facing=" + facing.getName() + ",type=industrial_pump_top"), bakePumpPart(model, "motor", facing, active)); }
+            for (EnumFacing facing : EnumFacing.HORIZONTALS) { event.getModelRegistry().putObject(new ModelResourceLocation(name, "boolean0=" + active + ",facing=" + facing.getName() + ",type=industrial_pump_top"), bakePumpPart(active ? lit : model, PUMP_MOTOR, facing)); }
         }
         event.getModelRegistry().putObject(new ModelResourceLocation(name, "boolean0=false,facing=north,type=industrial_pump"), new PumpBaseBakedModel(base, getter));
     }
 
-    private static IBakedModel bakePumpPart(IModel model, String part, EnumFacing facing, boolean active) {
-        Function<ResourceLocation, TextureAtlasSprite> getter = ModelLoader.defaultTextureGetter();
+    private static IBakedModel bakePumpPart(IModel model, Set<String> parts, EnumFacing facing) {
         IModelState rest = ICObjParts.moved(TRSRTransformation.blockCenterToCorner(new TRSRTransformation(null, TRSRTransformation.quatFromXYZDegrees(new Vector3f(0.0F, StoneMultiblocks.yRotation(facing), 0.0F)), null, null)));
-        return model.bake(ICObjParts.only(ImmutableSet.of(ICObjParts.part(part)), rest), DefaultVertexFormats.ITEM, location -> getter.apply(active && location.equals(PUMP_INACTIVE) ? PUMP_ACTIVE : location));
+        return bakeParts(model, parts, rest);
     }
 
-    @SubscribeEvent public static void stitchPump(TextureStitchEvent.Pre event) { event.getMap().registerSprite(PUMP_ACTIVE); }
+    private static ModelResourceLocation pumpShaft() { return new ModelResourceLocation(Objects.requireNonNull(IFabBlocks.structure.getRegistryName()), "inventory,type=industrial_pump_shaft"); }
 
-    private static ModelResourceLocation pumpShaft(boolean active) { return new ModelResourceLocation(Objects.requireNonNull(IFabBlocks.structure.getRegistryName()), "inventory,type=industrial_pump_shaft" + (active ? "_active" : "")); }
-
-    public static List<BakedQuad> pumpShaftQuads(boolean active) { return Minecraft.getMinecraft().getRenderItem().getItemModelMesher().getModelManager().getModel(pumpShaft(active)).getQuads(null, null, 0L); }
+    public static List<BakedQuad> pumpShaftQuads() { return Minecraft.getMinecraft().getRenderItem().getItemModelMesher().getModelManager().getModel(pumpShaft()).getQuads(null, null, 0L); }
 
     private static List<BakedQuad> tinted(List<BakedQuad> source) {
         ImmutableList.Builder<BakedQuad> out = ImmutableList.builder();
