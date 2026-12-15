@@ -136,7 +136,11 @@ public class ModBlockState extends BlockStateProvider {
     }
 
     private void industrialPump() {
-        getVariantBuilder(block("industrial_pump")).partialState().with(IndustrialPumpBlock.HALF, DoubleBlockHalf.LOWER).modelForState().modelFile(existing("industrial_pump_lower")).addModel().partialState().with(IndustrialPumpBlock.HALF, DoubleBlockHalf.UPPER).modelForState().modelFile(existing("industrial_pump")).addModel();
+        getVariantBuilder(block("industrial_pump")).partialState().with(IndustrialPumpBlock.HALF, DoubleBlockHalf.LOWER).modelForState().modelFile(existing("industrial_pump_lower")).addModel();
+        for (boolean active : new boolean[]{false, true}) {
+            ModelFile model = existing(active ? "industrial_pump_active" : "industrial_pump");
+            for (Direction facing : Direction.Plane.HORIZONTAL) { getVariantBuilder(block("industrial_pump")).partialState().with(IndustrialPumpBlock.HALF, DoubleBlockHalf.UPPER).with(IndustrialPumpBlock.ACTIVE, active).with(IndustrialPumpBlock.FACING, facing).modelForState().modelFile(model).rotationY((int) ((facing.toYRot() + 180) % 360)).addModel(); }
+        }
     }
 
     private void flax() {
