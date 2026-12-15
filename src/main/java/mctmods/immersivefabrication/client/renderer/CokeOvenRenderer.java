@@ -1,6 +1,7 @@
 package mctmods.immersivefabrication.client.renderer;
 
 import mctmods.immersivefabrication.client.models.CokeOvenModels;
+import mctmods.immersivefabrication.client.util.ChamberItems;
 import mctmods.immersivefabrication.client.util.StoneRender;
 import mctmods.immersivefabrication.common.multiblocks.stone.logic.CokeOvenLogic;
 
@@ -9,20 +10,14 @@ import com.immersiveconvergence.api.multiblock.blocks.registry.MultiblockBlockEn
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.item.ItemDisplayContext;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.neoforged.neoforge.client.model.data.ModelData;
@@ -61,19 +56,7 @@ public class CokeOvenRenderer implements BlockEntityRenderer<MultiblockBlockEnti
     }
 
     private static void drawChamber(BlockPos pos, Level level, CokeOvenLogic.State state, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
-        ItemStack stack = state.getChamber();
-        if (stack.isEmpty()) { return; }
-        int light = packedLight;
-        if (state.isActive()) {
-            float pulse = 0.5F + 0.5F * Mth.sin((level.getGameTime() + partialTicks) * 0.1F);
-            int glow = (int) ((120.0F + 120.0F * pulse) / 16.0F);
-            light = LightTexture.pack(glow, glow);
-        }
-        poseStack.pushPose();
-        poseStack.translate(0.5D, 0.5D, 0.5D);
-        poseStack.scale(ITEM_SCALE, ITEM_SCALE, ITEM_SCALE);
-        Minecraft.getInstance().getItemRenderer().renderStatic(stack, ItemDisplayContext.NONE, light, OverlayTexture.NO_OVERLAY, poseStack, buffer, level, (int) pos.asLong());
-        poseStack.popPose();
+        ChamberItems.draw(level, pos, state.getChamber(), 0.5D, 0.5D, 0.5D, ITEM_SCALE, state.isActive(), partialTicks, poseStack, buffer, packedLight);
     }
 
     private static void drawFire(PoseStack poseStack, VertexConsumer consumer) {

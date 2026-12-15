@@ -13,6 +13,7 @@ import mctmods.immersivefabrication.common.util.StoneState;
 import mctmods.immersivefabrication.core.registration.IFabMenuTypes;
 
 import com.immersiveconvergence.ImmersiveConvergence;
+import com.immersiveconvergence.api.block.ModProperties;
 import com.immersiveconvergence.api.multiblock.MultiblockPOIHelper;
 import com.immersiveconvergence.api.multiblock.PoIJSONSchema;
 import com.immersiveconvergence.api.multiblock.ShapeData;
@@ -43,6 +44,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.BooleanOp;
@@ -115,8 +117,15 @@ public class ReverberatoryLogic implements IMultiblockLogic<ReverberatoryLogic.S
                 }
             }
         }
-        if (state.active != wasActive || state.streaming != wasStreaming || outputs) { ctx.requestMasterBESync(); }
+        if (state.active != wasActive) { showActive(ctx, level, state.active); }
+        if (state.refreshShown() || state.active != wasActive || state.streaming != wasStreaming || outputs) { ctx.requestMasterBESync(); }
         if (changed || outputs || state.active) { ctx.markMasterDirty(); }
+    }
+
+    private static void showActive(IMultiblockContext<State> ctx, Level level, boolean active) {
+        BlockPos master = ctx.getLevel().toAbsolute(DOOR_CELL);
+        BlockState current = level.getBlockState(master);
+        if (current.hasProperty(ModProperties.ACTIVE) && current.getValue(ModProperties.ACTIVE) != active) { level.setBlock(master, current.setValue(ModProperties.ACTIVE, active), 3); }
     }
 
     @Override public void registerCapabilities(IMultiblockComponent.CapabilityRegistrar<State> register) {
@@ -178,6 +187,7 @@ public class ReverberatoryLogic implements IMultiblockLogic<ReverberatoryLogic.S
 
     public static class State extends StoneState {
         private final NonNullList<ItemStack> inventory = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
+        private final NonNullList<ItemStack> shown = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
         private final StoneMultiblocks.Slots slots = new StoneMultiblocks.Slots(inventory, () -> {}, (slot, stack) -> true);
         private final Supplier<Level> levelSupplier;
         private final Input input = new Input(this);
@@ -202,6 +212,17 @@ public class ReverberatoryLogic implements IMultiblockLogic<ReverberatoryLogic.S
         }
 
         private Level level() { return levelSupplier.get(); }
+
+        private boolean refreshShown() {
+            boolean differs = false;
+            for (int i = 0; i < SLOTS; i++) {
+                ItemStack now = inventory.get(i);
+                if (ItemStack.matches(now, shown.get(i))) { continue; }
+                shown.set(i, now.copy());
+                differs = true;
+            }
+            return differs;
+        }
 
         private boolean flushPending() {
             int moved = Math.min(pending, room(inventory.get(PRODUCT_SLOT), pendingOut));

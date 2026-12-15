@@ -1,6 +1,7 @@
 package mctmods.immersivefabrication.client.renderer;
 
 import mctmods.immersivefabrication.client.models.ReverberatoryModels;
+import mctmods.immersivefabrication.client.util.ChamberItems;
 import mctmods.immersivefabrication.client.util.StoneRender;
 import mctmods.immersivefabrication.common.multiblocks.stone.logic.ReverberatoryLogic;
 
@@ -53,6 +54,11 @@ public class ReverberatoryRenderer implements BlockEntityRenderer<MultiblockBloc
     private static final float SCROLL_SPEED = 0.04F;
     private static final float TEXTURE_SPAN = 0.25F;
     private static final int PENDING_FULL = 9;
+    private static final double CHAMBER_Z = -1.0D;
+    private static final double PAIR_LEFT_X = 0.3D;
+    private static final double PAIR_RIGHT_X = 0.7D;
+    private static final float PAIR_SCALE = 0.4F;
+    private static final float SINGLE_SCALE = 0.6F;
     private static final ResourceLocation LAVA_SPRITE = ResourceLocation.fromNamespaceAndPath("minecraft", "block/lava_still");
     private static final RandomSource RANDOM = RandomSource.create();
 
@@ -63,7 +69,7 @@ public class ReverberatoryRenderer implements BlockEntityRenderer<MultiblockBloc
         Direction facing = furnace.getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING);
         StoneRender.pushFacing(poseStack, facing);
         drawDoor(furnace.getBlockPos(), level, state, partialTicks, poseStack, buffer, packedLight);
-        if (state.isActive()) { drawQuads(ReverberatoryModels.GLOW, poseStack, buffer); }
+        drawChamber(state, furnace.getBlockPos(), level, partialTicks, poseStack, buffer, packedLight);
         if (state.isStreaming()) { drawStreams(level, partialTicks, poseStack, buffer.getBuffer(RenderType.cutout())); }
         drawProduct(state, level, furnace.getBlockPos(), poseStack, buffer, packedLight);
         drawSlag(state, level, furnace.getBlockPos(), poseStack, buffer, packedLight);
@@ -74,6 +80,20 @@ public class ReverberatoryRenderer implements BlockEntityRenderer<MultiblockBloc
         StoneRender.pushSwing(poseStack, PIVOT_X, PIVOT_Y, PIVOT_Z, state.getDoor().angle(level, partialTicks));
         RenderUtils.renderModelTESRFancy(ReverberatoryModels.DOOR.get().getQuads(null, null, RANDOM, ModelData.EMPTY, null), buffer.getBuffer(RenderType.solid()), poseStack, level, pos, false, 0xffffff, packedLight);
         if (state.isActive()) { drawQuads(ReverberatoryModels.DOOR_ACTIVE, poseStack, buffer); }
+        poseStack.popPose();
+    }
+
+    private static void drawChamber(ReverberatoryLogic.State state, BlockPos pos, Level level, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
+        ItemStack first = state.getInventory().get(ReverberatoryLogic.INPUT_A);
+        ItemStack second = state.getInventory().get(ReverberatoryLogic.INPUT_B);
+        boolean glow = state.isActive();
+        poseStack.pushPose();
+        poseStack.translate(0.0D, 0.0D, CHAMBER_Z);
+        if (!first.isEmpty() && !second.isEmpty()) {
+            ChamberItems.draw(level, pos, first, PAIR_LEFT_X, 0.5D, 0.5D, PAIR_SCALE, glow, partialTicks, poseStack, buffer, packedLight);
+            ChamberItems.draw(level, pos, second, PAIR_RIGHT_X, 0.5D, 0.5D, PAIR_SCALE, glow, partialTicks, poseStack, buffer, packedLight);
+        }
+        else { ChamberItems.draw(level, pos, first.isEmpty() ? second : first, 0.5D, 0.5D, 0.5D, SINGLE_SCALE, glow, partialTicks, poseStack, buffer, packedLight); }
         poseStack.popPose();
     }
 

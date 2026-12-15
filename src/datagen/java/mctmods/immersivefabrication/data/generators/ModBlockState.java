@@ -228,9 +228,11 @@ public class ModBlockState extends BlockStateProvider {
         Block block = registration.block().get();
         BooleanProperty slave = (BooleanProperty) Objects.requireNonNull(block.getStateDefinition().getProperty("multiblockslave"));
         DirectionProperty facing = (DirectionProperty) Objects.requireNonNull(block.getStateDefinition().getProperty("facing"));
+        BooleanProperty active = (BooleanProperty) block.getStateDefinition().getProperty("active");
+        ModelFile lit = active == null ? body : existing(name + "_active");
         getVariantBuilder(block).forAllStates(state -> {
             if (state.getValue(slave)) { return ConfiguredModel.builder().modelFile(empty).build(); }
-            return ConfiguredModel.builder().modelFile(body).rotationY(((int) state.getValue(facing).toYRot() + 180) % 360).build();
+            return ConfiguredModel.builder().modelFile(active != null && state.getValue(active) ? lit : body).rotationY(((int) state.getValue(facing).toYRot() + 180) % 360).build();
         });
     }
 
