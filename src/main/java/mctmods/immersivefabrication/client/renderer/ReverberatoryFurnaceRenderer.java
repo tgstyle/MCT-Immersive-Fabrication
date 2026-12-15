@@ -15,7 +15,6 @@ import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.RenderHelper;
 import net.minecraft.client.renderer.Tessellator;
-import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.ItemCameraTransforms;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureMap;
@@ -27,7 +26,6 @@ import net.minecraft.util.math.MathHelper;
 import org.lwjgl.opengl.GL11;
 
 import javax.annotation.Nonnull;
-import java.util.List;
 
 public class ReverberatoryFurnaceRenderer extends TileEntitySpecialRenderer<TileEntityReverberatoryFurnaceMaster> {
     private static final double PIVOT_X = 0.25D;
@@ -86,10 +84,9 @@ public class ReverberatoryFurnaceRenderer extends TileEntitySpecialRenderer<Tile
         RenderHelper.disableStandardItemLighting();
         ICClientUtils.bindAtlas();
         buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.BLOCK);
-        RenderUtils.renderModelTESRFancy(IFabModels.reverberatoryDoorQuads(false), buffer, furnace.getWorld(), furnace.getPos(), false);
+        RenderUtils.renderModelTESRFancy(IFabModels.reverberatoryDoorQuads(furnace.getIsActive()), buffer, furnace.getWorld(), furnace.getPos(), false);
         tessellator.draw();
         RenderHelper.enableStandardItemLighting();
-        if (furnace.getIsActive()) { drawGlow(IFabModels.reverberatoryDoorQuads(true)); }
         GlStateManager.popMatrix();
     }
 
@@ -106,21 +103,6 @@ public class ReverberatoryFurnaceRenderer extends TileEntitySpecialRenderer<Tile
         }
         else { ChamberItems.draw(furnace.getWorld(), a.isEmpty() ? b : a, 0.5D, 0.5D, 0.5D, SINGLE_SCALE, glow); }
         GlStateManager.popMatrix();
-    }
-
-    private void drawGlow(List<BakedQuad> quads) {
-        beginLava();
-        Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder buffer = tessellator.getBuffer();
-        buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX);
-        for (BakedQuad quad : quads) {
-            int[] data = quad.getVertexData();
-            int size = quad.getFormat().getIntegerSize();
-            int uv = quad.getFormat().getUvOffsetById(0) / 4;
-            for (int i = 0; i < 4; i++) { buffer.pos(Float.intBitsToFloat(data[size * i]), Float.intBitsToFloat(data[size * i + 1]), Float.intBitsToFloat(data[size * i + 2])).tex(Float.intBitsToFloat(data[size * i + uv]), Float.intBitsToFloat(data[size * i + uv + 1])).endVertex(); }
-        }
-        tessellator.draw();
-        endLava();
     }
 
     private void drawStreams(TileEntityReverberatoryFurnaceMaster furnace, float partialTicks) {
