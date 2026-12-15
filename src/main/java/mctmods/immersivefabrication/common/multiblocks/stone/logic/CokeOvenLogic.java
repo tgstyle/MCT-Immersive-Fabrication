@@ -12,6 +12,7 @@ import mctmods.immersivefabrication.core.registration.IFabBlocks;
 import mctmods.immersivefabrication.core.registration.IFabFluids;
 import mctmods.immersivefabrication.core.registration.IFabMenuTypes;
 
+import com.immersiveconvergence.api.block.ModProperties;
 import com.immersiveconvergence.api.multiblock.IDataReloadAware;
 import com.immersiveconvergence.api.multiblock.IFluidOutputPump;
 import com.immersiveconvergence.api.multiblock.MultiblockPOIHelper;
@@ -51,6 +52,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
@@ -84,6 +86,7 @@ public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, ISe
     private static final ResourceLocation FLUE_GAS = ResourceLocation.fromNamespaceAndPath("immersivetechnology", "flue_gas");
     public static BlockPos DOOR_CELL;
     public static BlockPos CHAMBER_CELL;
+    private static BlockPos MASTER_CELL;
     public static MultiblockFace RCOG_PORT;
     public static MultiblockFace FLUE_PORT;
     public static MultiblockFace ITEM_INPUT_PORT;
@@ -129,8 +132,15 @@ public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, ISe
             changed = true;
         }
         boolean active = state.isActive();
+        if (active != wasActive) { showActive(ctx, ctx.getLevel().getRawLevel(), active); }
         if (active != wasActive || state.paused != wasPaused || result.finished || pushed || active && time % 8 == 0) { ctx.requestMasterBESync(); }
         if (changed || active) { ctx.markMasterDirty(); }
+    }
+
+    private static void showActive(IMultiblockContext<State> ctx, Level level, boolean active) {
+        BlockPos master = ctx.getLevel().toAbsolute(MASTER_CELL);
+        BlockState shown = level.getBlockState(master);
+        if (shown.hasProperty(ModProperties.ACTIVE) && shown.getValue(ModProperties.ACTIVE) != active) { level.setBlock(master, shown.setValue(ModProperties.ACTIVE, active), 3); }
     }
 
     @Override public <T> LazyOptional<T> getCapability(IMultiblockContext<State> ctx, CapabilityPosition position, Capability<T> cap) {
@@ -165,7 +175,8 @@ public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, ISe
 
     private static void loadPois(List<PoIJSONSchema> pois) {
         DOOR_CELL = MultiblockPOIHelper.getPosList(pois, "trigger").get(0);
-        CHAMBER_CELL = RelativeBlockFace.FRONT.offsetRelative(MultiblockPOIHelper.getPosList(pois, "master").get(0), 1);
+        MASTER_CELL = MultiblockPOIHelper.getPosList(pois, "master").get(0);
+        CHAMBER_CELL = RelativeBlockFace.FRONT.offsetRelative(MASTER_CELL, 1);
         RCOG_PORT = StonePorts.port(pois, "fluid_output0");
         FLUE_PORT = StonePorts.port(pois, "fluid_output1");
         ITEM_INPUT_PORT = StonePorts.port(pois, "item_input0");

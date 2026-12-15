@@ -1,7 +1,3 @@
 # Made in Blockbench 5.2.4
-newmtl m_d9723c54-2346-4d44-8b59-4b32b0b326e9
-map_Kd immersivefabrication:multiblock/stone/coke_oven
-newmtl m_9755952e-a9b3-82a8-c48d-5a98bc2cbaec
-map_Kd immersivefabrication:multiblock/stone/cokebrick_stack_end
-newmtl m_1f4a4e6b-0ef7-21f5-85dc-135962462f06
-map_Kd immersivefabrication:multiblock/stone/cokebrick_standpipe_end
+newmtl m_a6288e9a-453c-caf4-fa9b-7895b1409db1
+map_Kd #sheet
