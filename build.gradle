@@ -192,6 +192,7 @@ dependencies {
     modRuntimeOnly "net.mezzdev.config:mezz_config-${version_minecraft}-forge:${versionProps['version_mezz_config']}"
     modRuntimeOnly "curse.maven:${versionProps['version_jade_curse']}"
     modRuntimeOnly "curse.maven:${versionProps['version_top_curse']}"
+    modCompileOnly "curse.maven:${versionProps['version_ie_curse']}"
     modRuntimeOnly "curse.maven:${versionProps['version_ie_curse']}"
     modRuntimeOnly "curse.maven:${versionProps['version_engineered_schematics_curse']}"
 }

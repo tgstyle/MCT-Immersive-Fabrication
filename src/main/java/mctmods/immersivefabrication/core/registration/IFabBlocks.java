@@ -104,6 +104,7 @@ public final class IFabBlocks {
         fullWithSlab("blast_brick", StoneProperties::blastBrick);
         fullWithSlab("blast_brick_reinforced", StoneProperties::reinforcedBlastBrick);
         fullWithSlab("alloy_brick", StoneProperties::alloyBrick);
+        full("alloy_brick_reinforced", StoneProperties::reinforcedAlloyBrick);
         full("coal_coke_block", StoneProperties::coalCokeBlock);
     }
 

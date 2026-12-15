@@ -66,6 +66,7 @@ public class ItemModel extends ItemModelProvider {
         bucket("raw_coke_oven_gas_bucket", IFabFluids.RAW_COKE_OVEN_GAS.getStill(), true);
         multiblockItem("coke_oven");
         multiblockItem("tar_still");
+        multiblockItem("reverberatory_furnace");
         for (String tool : HANDHELD) { withExistingParent(tool, mcLoc("item/handheld")).texture("layer0", tex(tool)); }
         Set<String> blocks = new LinkedHashSet<>(IFabBlocks.ENTRIES.keySet());
         blocks.addAll(IFabBlocks.WIRES.keySet());

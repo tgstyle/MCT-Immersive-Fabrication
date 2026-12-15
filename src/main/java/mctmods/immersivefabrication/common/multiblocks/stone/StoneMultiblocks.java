@@ -6,7 +6,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.entity.player.Player;
@@ -42,11 +41,11 @@ public final class StoneMultiblocks {
 
     public static boolean isFuel(ItemStack stack) { return burnTime(stack) > 0; }
 
-    public static ListTag writeInventory(NonNullList<ItemStack> slots) { return ContainerHelper.saveAllItems(new CompoundTag(), slots).getList("Items", Tag.TAG_COMPOUND); }
+    public static void writeInventory(CompoundTag nbt, NonNullList<ItemStack> slots) { nbt.put("inventory", ContainerHelper.saveAllItems(new CompoundTag(), slots).getList("Items", Tag.TAG_COMPOUND)); }
 
-    public static void readInventory(ListTag list, NonNullList<ItemStack> slots) {
+    public static void readInventory(CompoundTag nbt, NonNullList<ItemStack> slots) {
         CompoundTag tag = new CompoundTag();
-        tag.put("Items", list);
+        tag.put("Items", nbt.getList("inventory", Tag.TAG_COMPOUND));
         slots.clear();
         ContainerHelper.loadAllItems(tag, slots);
     }

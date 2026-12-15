@@ -18,5 +18,7 @@ public final class StoneProperties {
 
     public static Properties alloyBrick() { return Properties.of().mapColor(MapColor.STONE).instrument(NoteBlockInstrument.BASEDRUM).sound(SoundType.STONE).requiresCorrectToolForDrops().strength(2.0F, 10.0F); }
 
+    public static Properties reinforcedAlloyBrick() { return Properties.of().mapColor(MapColor.STONE).instrument(NoteBlockInstrument.BASEDRUM).sound(SoundType.STONE).requiresCorrectToolForDrops().strength(2.0F, 10.0F); }
+
     public static Properties coalCokeBlock() { return Properties.of().mapColor(MapColor.STONE).instrument(NoteBlockInstrument.BASEDRUM).sound(SoundType.STONE).requiresCorrectToolForDrops().strength(2.0F, 10.0F); }
 }

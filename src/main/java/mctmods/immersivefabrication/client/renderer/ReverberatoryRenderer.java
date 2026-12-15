@@ -1,0 +1,133 @@
+package mctmods.immersivefabrication.client.renderer;
+
+import mctmods.immersivefabrication.client.models.ReverberatoryModels;
+import mctmods.immersivefabrication.client.util.StoneRender;
+import mctmods.immersivefabrication.common.multiblocks.stone.logic.ReverberatoryLogic;
+
+import com.immersiveconvergence.api.client.RenderUtils;
+import com.immersiveconvergence.api.client.StandaloneModel;
+import com.immersiveconvergence.api.multiblock.blocks.registry.MultiblockBlockEntityMaster;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraftforge.client.model.data.ModelData;
+
+import javax.annotation.Nonnull;
+
+public class ReverberatoryRenderer implements BlockEntityRenderer<MultiblockBlockEntityMaster<ReverberatoryLogic.State>> {
+    private static final double PIVOT_X = 0.25D;
+    private static final double PIVOT_Y = 0.375D;
+    private static final double PIVOT_Z = 0.8125D;
+    private static final float FLOOR_Y = -0.75F;
+    private static final float RIM_Y = 0.0F;
+    private static final float SPOUT_Y = 0.1875F;
+    private static final double SLAG_CENTER_X = 2.5D;
+    private static final double SLAG_CENTER_Z = -1.5D;
+    private static final float SLAG_STREAM_X = 2.25F;
+    private static final float SLAG_STREAM_Z = -1.5F;
+    private static final double PRODUCT_CENTER_X = 0.5D;
+    private static final double PRODUCT_CENTER_Z = -3.5D;
+    private static final float PRODUCT_STREAM_X = 0.5F;
+    private static final float PRODUCT_STREAM_Z = -3.25F;
+    private static final float INTERIOR_HALF = 0.375F;
+    private static final float STREAM_HALF = 0.06F;
+    private static final double INGOT_LIFT = 0.03D;
+    private static final float SCROLL_SPEED = 0.04F;
+    private static final float TEXTURE_SPAN = 0.25F;
+    private static final int PENDING_FULL = 9;
+    private static final ResourceLocation LAVA_SPRITE = ResourceLocation.fromNamespaceAndPath("minecraft", "block/lava_still");
+    private static final RandomSource RANDOM = RandomSource.create();
+
+    @Override public void render(@Nonnull MultiblockBlockEntityMaster<ReverberatoryLogic.State> furnace, float partialTicks, @Nonnull PoseStack poseStack, @Nonnull MultiBufferSource buffer, int packedLight, int packedOverlay) {
+        Level level = furnace.getLevel();
+        ReverberatoryLogic.State state = furnace.getHelper().getState();
+        if (level == null) { return; }
+        Direction facing = furnace.getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING);
+        StoneRender.pushFacing(poseStack, facing);
+        drawDoor(furnace.getBlockPos(), level, state, partialTicks, poseStack, buffer, packedLight);
+        if (state.isActive()) { drawQuads(ReverberatoryModels.GLOW, poseStack, buffer); }
+        if (state.isStreaming()) { drawStreams(level, partialTicks, poseStack, buffer.getBuffer(RenderType.cutout())); }
+        drawProduct(state, level, furnace.getBlockPos(), poseStack, buffer, packedLight);
+        drawSlag(state, level, furnace.getBlockPos(), poseStack, buffer, packedLight);
+        poseStack.popPose();
+    }
+
+    private static void drawDoor(BlockPos pos, Level level, ReverberatoryLogic.State state, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
+        StoneRender.pushSwing(poseStack, PIVOT_X, PIVOT_Y, PIVOT_Z, state.getDoor().angle(level, partialTicks));
+        RenderUtils.renderModelTESRFancy(ReverberatoryModels.DOOR.get().getQuads(null, null, RANDOM, ModelData.EMPTY, null), buffer.getBuffer(RenderType.solid()), poseStack, level, pos, false, 0xffffff, packedLight);
+        if (state.isActive()) { drawQuads(ReverberatoryModels.DOOR_ACTIVE, poseStack, buffer); }
+        poseStack.popPose();
+    }
+
+    private static void drawQuads(StandaloneModel model, PoseStack poseStack, MultiBufferSource buffer) {
+        RenderUtils.renderModelTESRFast(model.get().getQuads(null, null, RANDOM, ModelData.EMPTY, null), buffer.getBuffer(RenderType.cutout()), poseStack, -1, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+    }
+
+    private static void drawStreams(Level level, float partialTicks, PoseStack poseStack, VertexConsumer consumer) {
+        float scroll = ((level.getGameTime() + partialTicks) * SCROLL_SPEED) % 1.0F;
+        TextureAtlasSprite sprite = lava();
+        float span = sprite.getV1() - sprite.getV0();
+        float v0 = sprite.getV0() + span * scroll * (1.0F - TEXTURE_SPAN);
+        float v1 = v0 + span * TEXTURE_SPAN;
+        float u1 = sprite.getU0() + (sprite.getU1() - sprite.getU0()) * TEXTURE_SPAN;
+        stream(consumer, poseStack.last(), SLAG_STREAM_X, SLAG_STREAM_Z, sprite.getU0(), u1, v0, v1);
+        stream(consumer, poseStack.last(), PRODUCT_STREAM_X, PRODUCT_STREAM_Z, sprite.getU0(), u1, v0, v1);
+    }
+
+    private static void stream(VertexConsumer consumer, PoseStack.Pose pose, float x, float z, float u0, float u1, float v0, float v1) {
+        StoneRender.quad(consumer, pose, new float[][] {{x - STREAM_HALF, FLOOR_Y, z, u0, v1}, {x + STREAM_HALF, FLOOR_Y, z, u1, v1}, {x + STREAM_HALF, SPOUT_Y, z, u1, v0}, {x - STREAM_HALF, SPOUT_Y, z, u0, v0}});
+        StoneRender.quad(consumer, pose, new float[][] {{x, FLOOR_Y, z - STREAM_HALF, u0, v1}, {x, FLOOR_Y, z + STREAM_HALF, u1, v1}, {x, SPOUT_Y, z + STREAM_HALF, u1, v0}, {x, SPOUT_Y, z - STREAM_HALF, u0, v0}});
+    }
+
+    private static void drawProduct(ReverberatoryLogic.State state, Level level, BlockPos pos, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
+        ItemStack stack = state.getInventory().get(ReverberatoryLogic.PRODUCT_SLOT);
+        if (state.isBlockMode() && state.getPending() > 0) { drawPending(state.getPending(), poseStack, buffer.getBuffer(RenderType.cutout())); }
+        if (stack.isEmpty()) { return; }
+        if (state.isBlockMode() && stack.getItem() instanceof BlockItem) { drawItem(stack, level, pos, PRODUCT_CENTER_X, FLOOR_Y + INTERIOR_HALF, PRODUCT_CENTER_Z, false, INTERIOR_HALF * 2.0F, poseStack, buffer, packedLight); }
+        else { drawItem(stack, level, pos, PRODUCT_CENTER_X, FLOOR_Y + INGOT_LIFT, PRODUCT_CENTER_Z, true, 1.0F, poseStack, buffer, packedLight); }
+    }
+
+    private static void drawSlag(ReverberatoryLogic.State state, Level level, BlockPos pos, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
+        ItemStack stack = state.getInventory().get(ReverberatoryLogic.SLAG_SLOT);
+        if (!stack.isEmpty()) { drawItem(stack, level, pos, SLAG_CENTER_X, FLOOR_Y + INGOT_LIFT, SLAG_CENTER_Z, true, 1.0F, poseStack, buffer, packedLight); }
+    }
+
+    private static void drawPending(int pending, PoseStack poseStack, VertexConsumer consumer) {
+        float y = FLOOR_Y + (RIM_Y - FLOOR_Y) * Mth.clamp(pending / (float) PENDING_FULL, 0.0F, 1.0F);
+        float x0 = (float) PRODUCT_CENTER_X - INTERIOR_HALF;
+        float x1 = (float) PRODUCT_CENTER_X + INTERIOR_HALF;
+        float z0 = (float) PRODUCT_CENTER_Z - INTERIOR_HALF;
+        float z1 = (float) PRODUCT_CENTER_Z + INTERIOR_HALF;
+        TextureAtlasSprite sprite = lava();
+        StoneRender.quad(consumer, poseStack.last(), new float[][] {{x0, y, z0, sprite.getU0(), sprite.getV0()}, {x0, y, z1, sprite.getU0(), sprite.getV1()}, {x1, y, z1, sprite.getU1(), sprite.getV1()}, {x1, y, z0, sprite.getU1(), sprite.getV0()}});
+    }
+
+    private static void drawItem(ItemStack stack, Level level, BlockPos pos, double x, double y, double z, boolean flat, float scale, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
+        poseStack.pushPose();
+        poseStack.translate(x, y, z);
+        if (flat) { poseStack.mulPose(Axis.XP.rotationDegrees(90.0F)); }
+        poseStack.scale(scale, scale, scale);
+        Minecraft.getInstance().getItemRenderer().renderStatic(stack, flat ? ItemDisplayContext.GROUND : ItemDisplayContext.NONE, packedLight, OverlayTexture.NO_OVERLAY, poseStack, buffer, level, (int) pos.asLong());
+        poseStack.popPose();
+    }
+
+    private static TextureAtlasSprite lava() { return StoneRender.sprite(LAVA_SPRITE); }
+}

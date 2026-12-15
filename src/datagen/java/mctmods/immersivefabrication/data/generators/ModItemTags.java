@@ -1,6 +1,7 @@
 package mctmods.immersivefabrication.data.generators;
 
 import mctmods.immersivefabrication.ImmersiveFabrication;
+import mctmods.immersivefabrication.common.recipes.ReverberatoryRecipes;
 import mctmods.immersivefabrication.common.util.IFabBlockNames;
 import mctmods.immersivefabrication.common.util.IFabItemNames;
 import mctmods.immersivefabrication.core.registration.IFabItems;
@@ -15,6 +16,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraftforge.common.data.ExistingFileHelper;
 import javax.annotation.Nonnull;
@@ -54,6 +56,7 @@ public class ModItemTags extends ItemTagsProvider {
         addMaterials();
         addCopies();
         addMisc();
+        addFuel();
         addTools();
         addMinecraft();
     }
@@ -104,6 +107,10 @@ public class ModItemTags extends ItemTagsProvider {
             tag(key("forge", "wires/" + wire)).add(ResourceKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(ImmersiveFabrication.MODID, wire + "_wire")));
             tag(key("forge", "wires")).addTag(key("forge", "wires/" + wire));
         }
+    }
+
+    private void addFuel() {
+        tag(ReverberatoryRecipes.FUEL).add(Items.COAL, Items.CHARCOAL).addTag(key("forge", "coal_coke")).addTag(key("forge", "storage_blocks/coal")).addTag(key("forge", "storage_blocks/coal_coke"));
     }
 
     private void addTools() {

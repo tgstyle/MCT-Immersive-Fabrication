@@ -1,0 +1,9 @@
+{
+  "values": [
+    "minecraft:coal",
+    "minecraft:charcoal",
+    "#forge:coal_coke",
+    "#forge:storage_blocks/coal",
+    "#forge:storage_blocks/coal_coke"
+  ]
+}

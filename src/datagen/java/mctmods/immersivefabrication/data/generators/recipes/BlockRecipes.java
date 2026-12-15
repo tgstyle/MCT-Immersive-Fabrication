@@ -66,6 +66,7 @@ public final class BlockRecipes extends RecipeBase {
         shaped("stone", "alloy_brick", "alloy_brick", 2, "SB/BS", 'S', tag("sandstone"), 'B', vanilla(Items.BRICK));
         shaped("stone", "blast_brick", "blast_brick", 3, "NBN/BDB/NBN", 'D', vanilla(Items.BLAZE_POWDER), 'N', vanilla(Items.NETHER_BRICK), 'B', vanilla(Items.BRICK));
         shaped("stone", "blast_brick_reinforced", "blast_brick_reinforced", 1, "P/B", 'P', tag("plates/steel"), 'B', in("blast_brick"));
+        shaped("stone", "alloy_brick_reinforced", "alloy_brick_reinforced", 1, "P/B", 'P', tag("plates/steel"), 'B', in("alloy_brick"));
         shaped("stone", "coke_block", "coal_coke_block", 1, "CCC/CCC/CCC", 'C', tag("coal_coke"));
         shapeless("stone", "coke_block_uncraft", tag("storage_blocks/coal_coke"), "coal_coke", 9);
         shaped("stone", "coke_brick", "coke_brick", 3, "CBC/BSB/CBC", 'S', tag("sandstone"), 'C', vanilla(Items.CLAY_BALL), 'B', vanilla(Items.BRICK));
