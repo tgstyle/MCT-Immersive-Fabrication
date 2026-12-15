@@ -74,7 +74,6 @@ public class TileEntityReverberatoryFurnaceMaster extends TileEntityReverberator
         boolean wasActive = active;
         boolean wasStreaming = streaming;
         ReverberatoryRecipes.Match match = ReverberatoryRecipes.find(mode, inventory.get(INPUT_A), inventory.get(INPUT_B));
-        streaming = match != null;
         boolean changed = false;
         boolean outputs = false;
         boolean blocked = false;
@@ -101,6 +100,7 @@ public class TileEntityReverberatoryFurnaceMaster extends TileEntityReverberator
                 }
             }
         }
+        streaming = active;
         if (active != wasActive || streaming != wasStreaming || outputs) { sync(); }
         if (changed || outputs || active) { world.getChunk(getPos()).markDirty(); }
     }

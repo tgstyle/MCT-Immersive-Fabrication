@@ -31,15 +31,19 @@ public class ReverberatoryFurnaceRenderer extends TileEntitySpecialRenderer<Tile
     private static final double PIVOT_Z = 0.8125D;
     private static final double FLOOR_Y = -0.75D;
     private static final double RIM_Y = 0.0D;
-    private static final double SPOUT_Y = 0.1875D;
+    private static final double SPOUT_Y = 0.25D;
+    private static final double LAVA_Y = SPOUT_Y + 0.01D;
+    private static final double CHANNEL_HALF = 0.1875D;
+    private static final double SLAG_START_X = 1.875D;
+    private static final double PRODUCT_START_Z = -2.875D;
     private static final double SLAG_CENTER_X = 2.5D;
     private static final double SLAG_CENTER_Z = -1.5D;
-    private static final double SLAG_STREAM_X = 2.25D;
+    private static final double SLAG_STREAM_X = 2.3125D;
     private static final double SLAG_STREAM_Z = -1.5D;
     private static final double PRODUCT_CENTER_X = 0.5D;
     private static final double PRODUCT_CENTER_Z = -3.5D;
     private static final double PRODUCT_STREAM_X = 0.5D;
-    private static final double PRODUCT_STREAM_Z = -3.25D;
+    private static final double PRODUCT_STREAM_Z = -3.3125D;
     private static final double INTERIOR_HALF = 0.375D;
     private static final double STREAM_HALF = 0.06D;
     private static final double INGOT_LIFT = 0.03D;
@@ -90,24 +94,40 @@ public class ReverberatoryFurnaceRenderer extends TileEntitySpecialRenderer<Tile
         BufferBuilder buffer = tessellator.getBuffer();
         buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX);
         TextureAtlasSprite sprite = lava();
-        float v0 = sprite.getMinV() + (sprite.getMaxV() - sprite.getMinV()) * scroll * (1.0F - TEXTURE_SPAN);
+        float v0 = sprite.getMinV() + (sprite.getMaxV() - sprite.getMinV()) * (1.0F - scroll) * (1.0F - TEXTURE_SPAN);
         float v1 = v0 + (sprite.getMaxV() - sprite.getMinV()) * TEXTURE_SPAN;
         float u1 = sprite.getMinU() + (sprite.getMaxU() - sprite.getMinU()) * TEXTURE_SPAN;
-        stream(buffer, SLAG_STREAM_X, SLAG_STREAM_Z, sprite.getMinU(), u1, v0, v1);
-        stream(buffer, PRODUCT_STREAM_X, PRODUCT_STREAM_Z, sprite.getMinU(), u1, v0, v1);
+        stream(buffer, SLAG_START_X, SLAG_STREAM_Z, SLAG_STREAM_X, SLAG_STREAM_Z, sprite.getMinU(), u1, v0, v1);
+        stream(buffer, PRODUCT_STREAM_X, PRODUCT_START_Z, PRODUCT_STREAM_X, PRODUCT_STREAM_Z, sprite.getMinU(), u1, v0, v1);
         tessellator.draw();
         endLava();
     }
 
-    private static void stream(BufferBuilder buffer, double x, double z, double u0, double u1, double v0, double v1) {
-        buffer.pos(x - STREAM_HALF, FLOOR_Y, z).tex(u0, v1).endVertex();
-        buffer.pos(x + STREAM_HALF, FLOOR_Y, z).tex(u1, v1).endVertex();
-        buffer.pos(x + STREAM_HALF, SPOUT_Y, z).tex(u1, v0).endVertex();
-        buffer.pos(x - STREAM_HALF, SPOUT_Y, z).tex(u0, v0).endVertex();
-        buffer.pos(x, FLOOR_Y, z - STREAM_HALF).tex(u0, v1).endVertex();
-        buffer.pos(x, FLOOR_Y, z + STREAM_HALF).tex(u1, v1).endVertex();
-        buffer.pos(x, SPOUT_Y, z + STREAM_HALF).tex(u1, v0).endVertex();
-        buffer.pos(x, SPOUT_Y, z - STREAM_HALF).tex(u0, v0).endVertex();
+    private static void stream(BufferBuilder buffer, double startX, double startZ, double x, double z, double u0, double u1, double v0, double v1) {
+        double length = Math.hypot(x - startX, z - startZ);
+        double px = -(z - startZ) / length * CHANNEL_HALF;
+        double pz = (x - startX) / length * CHANNEL_HALF;
+        buffer.pos(startX - px, LAVA_Y, startZ - pz).tex(u0, v0).endVertex();
+        buffer.pos(startX + px, LAVA_Y, startZ + pz).tex(u1, v0).endVertex();
+        double rx = pz / CHANNEL_HALF * STREAM_HALF;
+        double rz = -px / CHANNEL_HALF * STREAM_HALF;
+        double cx = x + rx;
+        double cz = z + rz;
+        double ex = cx + rx;
+        double ez = cz + rz;
+        buffer.pos(ex + px, LAVA_Y, ez + pz).tex(u1, v1).endVertex();
+        buffer.pos(ex - px, LAVA_Y, ez - pz).tex(u0, v1).endVertex();
+        fall(buffer, cx - px - rx, cz - pz - rz, cx + px - rx, cz + pz - rz, u0, u1, v0, v1);
+        fall(buffer, cx + px - rx, cz + pz - rz, cx + px + rx, cz + pz + rz, u0, u1, v0, v1);
+        fall(buffer, cx + px + rx, cz + pz + rz, cx - px + rx, cz - pz + rz, u0, u1, v0, v1);
+        fall(buffer, cx - px + rx, cz - pz + rz, cx - px - rx, cz - pz - rz, u0, u1, v0, v1);
+    }
+
+    private static void fall(BufferBuilder buffer, double ax, double az, double bx, double bz, double u0, double u1, double v0, double v1) {
+        buffer.pos(ax, FLOOR_Y, az).tex(u0, v1).endVertex();
+        buffer.pos(bx, FLOOR_Y, bz).tex(u1, v1).endVertex();
+        buffer.pos(bx, LAVA_Y, bz).tex(u1, v0).endVertex();
+        buffer.pos(ax, LAVA_Y, az).tex(u0, v0).endVertex();
     }
 
     private void drawProduct(TileEntityReverberatoryFurnaceMaster furnace) {
