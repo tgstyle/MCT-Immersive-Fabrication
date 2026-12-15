@@ -11,6 +11,7 @@ public class IFabCommonConfig {
     public static Wires wires = new Wires();
     public static Pump pump = new Pump();
     public static Ores ores = new Ores();
+    public static Reverberatory reverberatory = new Reverberatory();
 
     public static class Wires {
         @Config.Comment({"Add the wires, terminals, insulators, anchors and transformers when Immersive Engineering is installed [Default=false]. Without Immersive Engineering they are always added."})
@@ -36,6 +37,13 @@ public class IFabCommonConfig {
         @Config.Comment({"How many chunks are retrogenerated per world tick in each dimension [Default=2]"})
         @Config.RangeInt(min = 1, max = 64)
         public int ore_retrogen_per_tick = 2;
+    }
+
+    public static class Reverberatory {
+        @Config.Comment({"Game furnace recipes the Reverberatory Furnace also smelts in Furnace mode. A recipe is taken when its input or its result matches an entry here and neither matches an entry of furnace_deny. Entries: ore:Name (one trailing * allowed, as in ore:ore*), modid:item or modid:item:meta [Default=ore:ore*, ore:dust*, ore:blockGlass*]"})
+        public String[] furnace_allow = {"ore:ore*", "ore:dust*", "ore:blockGlass*"};
+        @Config.Comment({"Game furnace recipes left out of Furnace mode, even when furnace_allow takes them. Same entries as furnace_allow [Default=ore:nugget*]"})
+        public String[] furnace_deny = {"ore:nugget*"};
     }
 
     public static boolean wires() { return !ICMods.immersiveEngineering() || wires.enableWithImmersiveEngineering; }

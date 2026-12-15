@@ -9,19 +9,25 @@ public final class ReverberatoryRecipe {
     private final ItemStack slag;
     private final Predicate<ItemStack> inputA;
     private final Predicate<ItemStack> inputB;
+    private final boolean furnaceOnly;
 
-    private ReverberatoryRecipe(Predicate<ItemStack> inputA, Predicate<ItemStack> inputB, ItemStack ingot, ItemStack slag) {
+    private ReverberatoryRecipe(Predicate<ItemStack> inputA, Predicate<ItemStack> inputB, ItemStack ingot, ItemStack slag, boolean furnaceOnly) {
         this.inputA = inputA;
         this.inputB = inputB;
         this.ingot = ingot.copy();
         this.slag = slag.copy();
+        this.furnaceOnly = furnaceOnly;
     }
 
-    public static ReverberatoryRecipe single(Predicate<ItemStack> input, ItemStack ingot, ItemStack slag) { return new ReverberatoryRecipe(input, null, ingot, slag); }
+    public static ReverberatoryRecipe single(Predicate<ItemStack> input, ItemStack ingot, ItemStack slag) { return new ReverberatoryRecipe(input, null, ingot, slag, false); }
 
-    public static ReverberatoryRecipe alloy(Predicate<ItemStack> inputA, Predicate<ItemStack> inputB, ItemStack ingot) { return new ReverberatoryRecipe(inputA, inputB, ingot, ItemStack.EMPTY); }
+    public static ReverberatoryRecipe smelting(Predicate<ItemStack> input, ItemStack output, ItemStack slag) { return new ReverberatoryRecipe(input, null, output, slag, true); }
+
+    public static ReverberatoryRecipe alloy(Predicate<ItemStack> inputA, Predicate<ItemStack> inputB, ItemStack ingot) { return new ReverberatoryRecipe(inputA, inputB, ingot, ItemStack.EMPTY, false); }
 
     public ItemStack getIngot() { return ingot.copy(); }
+
+    public boolean isFurnaceOnly() { return furnaceOnly; }
 
     public ItemStack getSlag() { return slag.copy(); }
 

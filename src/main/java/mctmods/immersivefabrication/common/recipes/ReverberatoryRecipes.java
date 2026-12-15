@@ -8,6 +8,7 @@ import mctmods.immersivefabrication.core.registration.IFabItems;
 
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.fml.common.Loader;
+import net.minecraftforge.fml.common.LoaderState;
 import net.minecraftforge.items.ItemHandlerHelper;
 import net.minecraftforge.oredict.OreDictionary;
 
@@ -46,7 +47,7 @@ public final class ReverberatoryRecipes {
         List<ReverberatoryRecipe> list = rows();
         Match match = null;
         if (mode != ReverberatoryMode.FURNACE) { match = findAlloy(list, a, b); }
-        if (match == null && mode != ReverberatoryMode.ALLOY) { match = findSingle(list, a, b); }
+        if (match == null && mode != ReverberatoryMode.ALLOY) { match = findSingle(list, mode, a, b); }
         return match;
     }
 
@@ -60,7 +61,7 @@ public final class ReverberatoryRecipes {
     public static boolean accepts(ReverberatoryMode mode, ItemStack stack, ItemStack a, ItemStack b) {
         for (ReverberatoryRecipe recipe : rows()) {
             if (!recipe.matchesInput(stack)) { continue; }
-            if (recipe.isAlloy() ? mode != ReverberatoryMode.FURNACE && pairs(recipe, stack, a, b) : mode != ReverberatoryMode.ALLOY) { return true; }
+            if (recipe.isAlloy() ? mode != ReverberatoryMode.FURNACE && pairs(recipe, stack, a, b) : recipe.isFurnaceOnly() ? mode == ReverberatoryMode.FURNACE : mode != ReverberatoryMode.ALLOY) { return true; }
         }
         return false;
     }
@@ -89,9 +90,9 @@ public final class ReverberatoryRecipes {
         return null;
     }
 
-    private static Match findSingle(List<ReverberatoryRecipe> list, ItemStack a, ItemStack b) {
+    private static Match findSingle(List<ReverberatoryRecipe> list, ReverberatoryMode mode, ItemStack a, ItemStack b) {
         for (ReverberatoryRecipe recipe : list) {
-            if (recipe.isAlloy()) { continue; }
+            if (recipe.isAlloy() || recipe.isFurnaceOnly() && mode != ReverberatoryMode.FURNACE) { continue; }
             if (recipe.matchesA(a)) { return new Match(recipe, 0, -1); }
             if (recipe.matchesA(b)) { return new Match(recipe, 1, -1); }
         }
@@ -99,16 +100,20 @@ public final class ReverberatoryRecipes {
     }
 
     private static synchronized List<ReverberatoryRecipe> rows() {
-        if (rows == null) {
-            if (Loader.isModLoaded(IE_MOD_ID)) {
-                preferred = ReverberatoryIERecipes::preferred;
-                rows = ReverberatoryIERecipes.build();
-            } else {
-                rows = buildOwn();
-            }
+        if (rows != null) { return rows; }
+        List<ReverberatoryRecipe> list;
+        if (Loader.isModLoaded(IE_MOD_ID)) {
+            preferred = ReverberatoryIERecipes::preferred;
+            list = ReverberatoryIERecipes.build();
+        } else {
+            list = buildOwn();
         }
-        return rows;
+        list.addAll(ReverberatorySmelting.build(list));
+        if (Loader.instance().hasReachedState(LoaderState.AVAILABLE)) { rows = list; }
+        return list;
     }
+
+    static ItemStack preferredOre(String oreName) { return preferred.apply(oreName); }
 
     private static List<ReverberatoryRecipe> buildOwn() {
         List<ReverberatoryRecipe> list = new ArrayList<>();
