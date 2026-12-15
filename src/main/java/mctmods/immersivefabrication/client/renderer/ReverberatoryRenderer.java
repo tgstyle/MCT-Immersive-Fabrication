@@ -69,7 +69,7 @@ public class ReverberatoryRenderer implements BlockEntityRenderer<MultiblockBloc
         StoneRender.pushFacing(poseStack, facing);
         drawDoor(furnace.getBlockPos(), level, state, partialTicks, poseStack, buffer, packedLight);
         drawChamber(state, furnace.getBlockPos(), level, partialTicks, poseStack, buffer, packedLight);
-        if (state.isStreaming()) { drawStreams(level, partialTicks, poseStack, buffer.getBuffer(RenderType.cutout())); }
+        if (state.isStreaming()) { drawStreams(state, level, partialTicks, poseStack, buffer.getBuffer(RenderType.cutout())); }
         drawProduct(state, level, furnace.getBlockPos(), poseStack, buffer, packedLight);
         drawSlag(state, level, furnace.getBlockPos(), poseStack, buffer, packedLight);
         poseStack.popPose();
@@ -93,14 +93,14 @@ public class ReverberatoryRenderer implements BlockEntityRenderer<MultiblockBloc
         poseStack.popPose();
     }
 
-    private static void drawStreams(Level level, float partialTicks, PoseStack poseStack, VertexConsumer consumer) {
+    private static void drawStreams(ReverberatoryLogic.State state, Level level, float partialTicks, PoseStack poseStack, VertexConsumer consumer) {
         float scroll = ((level.getGameTime() + partialTicks) * SCROLL_SPEED) % 1.0F;
         TextureAtlasSprite sprite = lava();
         float span = sprite.getV1() - sprite.getV0();
         float v0 = sprite.getV0() + span * (1.0F - scroll) * (1.0F - TEXTURE_SPAN);
         float v1 = v0 + span * TEXTURE_SPAN;
         float u1 = sprite.getU0() + (sprite.getU1() - sprite.getU0()) * TEXTURE_SPAN;
-        stream(consumer, poseStack.last(), SLAG_START_X, SLAG_STREAM_Z, SLAG_STREAM_X, SLAG_STREAM_Z, sprite.getU0(), u1, v0, v1);
+        if (state.isSlagging()) { stream(consumer, poseStack.last(), SLAG_START_X, SLAG_STREAM_Z, SLAG_STREAM_X, SLAG_STREAM_Z, sprite.getU0(), u1, v0, v1); }
         stream(consumer, poseStack.last(), PRODUCT_STREAM_X, PRODUCT_START_Z, PRODUCT_STREAM_X, PRODUCT_STREAM_Z, sprite.getU0(), u1, v0, v1);
     }
 
@@ -126,10 +126,14 @@ public class ReverberatoryRenderer implements BlockEntityRenderer<MultiblockBloc
     }
 
     private static void drawProduct(ReverberatoryLogic.State state, Level level, BlockPos pos, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
-        ItemStack stack = state.getInventory().get(ReverberatoryLogic.PRODUCT_SLOT);
         if (state.isBlockMode() && state.getPending() > 0) { drawPending(state.getPending(), poseStack, buffer.getBuffer(RenderType.cutout())); }
+        drawBasinStack(state.getInventory().get(ReverberatoryLogic.PRODUCT_SLOT), level, pos, poseStack, buffer, packedLight);
+        drawBasinStack(state.getInventory().get(ReverberatoryLogic.LEFTOVER_SLOT), level, pos, poseStack, buffer, packedLight);
+    }
+
+    private static void drawBasinStack(ItemStack stack, Level level, BlockPos pos, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
         if (stack.isEmpty()) { return; }
-        if (state.isBlockMode() && stack.getItem() instanceof BlockItem) { drawItem(stack, level, pos, PRODUCT_CENTER_X, FLOOR_Y + INTERIOR_HALF, PRODUCT_CENTER_Z, false, INTERIOR_HALF * 2.0F, poseStack, buffer, packedLight); }
+        if (stack.getItem() instanceof BlockItem) { drawItem(stack, level, pos, PRODUCT_CENTER_X, FLOOR_Y + INTERIOR_HALF, PRODUCT_CENTER_Z, false, INTERIOR_HALF * 2.0F, poseStack, buffer, packedLight); }
         else { drawItem(stack, level, pos, PRODUCT_CENTER_X, FLOOR_Y + INGOT_LIFT, PRODUCT_CENTER_Z, true, 1.0F, poseStack, buffer, packedLight); }
     }
 
