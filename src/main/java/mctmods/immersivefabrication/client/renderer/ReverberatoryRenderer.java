@@ -6,14 +6,12 @@ import mctmods.immersivefabrication.client.util.StoneRender;
 import mctmods.immersivefabrication.common.multiblocks.stone.logic.ReverberatoryLogic;
 
 import com.immersiveconvergence.api.client.RenderUtils;
-import com.immersiveconvergence.api.client.StandaloneModel;
 import com.immersiveconvergence.api.multiblock.blocks.registry.MultiblockBlockEntityMaster;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
@@ -78,8 +76,7 @@ public class ReverberatoryRenderer implements BlockEntityRenderer<MultiblockBloc
 
     private static void drawDoor(BlockPos pos, Level level, ReverberatoryLogic.State state, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
         StoneRender.pushSwing(poseStack, PIVOT_X, PIVOT_Y, PIVOT_Z, state.getDoor().angle(level, partialTicks));
-        RenderUtils.renderModelTESRFancy(ReverberatoryModels.DOOR.get().getQuads(null, null, RANDOM, ModelData.EMPTY, null), buffer.getBuffer(RenderType.solid()), poseStack, level, pos, false, 0xffffff, packedLight);
-        if (state.isActive()) { drawQuads(ReverberatoryModels.DOOR_ACTIVE, poseStack, buffer); }
+        RenderUtils.renderModelTESRFancy((state.isActive() ? ReverberatoryModels.DOOR_ACTIVE : ReverberatoryModels.DOOR).get().getQuads(null, null, RANDOM, ModelData.EMPTY, null), buffer.getBuffer(RenderType.solid()), poseStack, level, pos, false, 0xffffff, packedLight);
         poseStack.popPose();
     }
 
@@ -95,10 +92,6 @@ public class ReverberatoryRenderer implements BlockEntityRenderer<MultiblockBloc
         }
         else { ChamberItems.draw(level, pos, first.isEmpty() ? second : first, 0.5D, 0.5D, 0.5D, SINGLE_SCALE, glow, partialTicks, poseStack, buffer, packedLight); }
         poseStack.popPose();
-    }
-
-    private static void drawQuads(StandaloneModel model, PoseStack poseStack, MultiBufferSource buffer) {
-        RenderUtils.renderModelTESRFast(model.get().getQuads(null, null, RANDOM, ModelData.EMPTY, null), buffer.getBuffer(RenderType.cutout()), poseStack, -1, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
     }
 
     private static void drawStreams(Level level, float partialTicks, PoseStack poseStack, VertexConsumer consumer) {
