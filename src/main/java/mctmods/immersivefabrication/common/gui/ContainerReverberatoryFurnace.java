@@ -1,6 +1,7 @@
 package mctmods.immersivefabrication.common.gui;
 
 import mctmods.immersivefabrication.common.multiblocks.stone.logic.TileEntityReverberatoryFurnaceMaster;
+import mctmods.immersivefabrication.common.multiblocks.stone.logic.TileEntityReverberatoryFurnaceSlave;
 import mctmods.immersivefabrication.common.recipes.ReverberatoryRecipes;
 
 import com.immersiveconvergence.api.gui.ICContainerBase;
@@ -17,11 +18,12 @@ public class ContainerReverberatoryFurnace extends ICContainerBase<TileEntityRev
     public ContainerReverberatoryFurnace(InventoryPlayer inventoryPlayer, TileEntityReverberatoryFurnaceMaster tile) {
         super(inventoryPlayer, tile);
         slotCount = TileEntityReverberatoryFurnaceMaster.SLOTS;
-        addSlotToContainer(new FuelSlot(TileEntityReverberatoryFurnaceMaster.FUEL_SLOT, 52, 53));
-        addSlotToContainer(new InputSlot(TileEntityReverberatoryFurnaceMaster.INPUT_A, 38, 17));
-        addSlotToContainer(new InputSlot(TileEntityReverberatoryFurnaceMaster.INPUT_B, 66, 17));
-        addSlotToContainer(new ICSlot.Output(this, inv, 3, 120, 57));
-        addSlotToContainer(new ICSlot.Output(this, inv, 4, 120, 35));
+        addSlotToContainer(new FuelSlot(TileEntityReverberatoryFurnaceMaster.FUEL_SLOT, 44, 53));
+        addSlotToContainer(new InputSlot(TileEntityReverberatoryFurnaceMaster.INPUT_A, 30, 17));
+        addSlotToContainer(new InputSlot(TileEntityReverberatoryFurnaceMaster.INPUT_B, 58, 17));
+        addSlotToContainer(new ICSlot.Output(this, inv, TileEntityReverberatoryFurnaceSlave.SLAG_SLOT, 114, 53));
+        addSlotToContainer(new ICSlot.Output(this, inv, TileEntityReverberatoryFurnaceSlave.PRODUCT_SLOT, 100, 17));
+        addSlotToContainer(new ICSlot.Output(this, inv, TileEntityReverberatoryFurnaceSlave.LEFTOVER_SLOT, 128, 17));
         for (Slot slot : ICContainerSlots.playerInventorySlots(inventoryPlayer, 84)) { addSlotToContainer(slot); }
     }
 

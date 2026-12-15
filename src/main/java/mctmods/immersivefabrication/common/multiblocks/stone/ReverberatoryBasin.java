@@ -9,28 +9,28 @@ import javax.annotation.Nonnull;
 
 public final class ReverberatoryBasin extends StoneItemInput {
     private final TileEntityReverberatoryFurnaceMaster furnace;
-    private final int slot;
+    private final int[] slots;
 
-    public ReverberatoryBasin(TileEntityReverberatoryFurnaceMaster furnace, int slot) {
+    public ReverberatoryBasin(TileEntityReverberatoryFurnaceMaster furnace, int... slots) {
         super(furnace);
         this.furnace = furnace;
-        this.slot = slot;
+        this.slots = slots;
     }
 
-    @Override public int getSlots() { return 1; }
+    @Override public int getSlots() { return slots.length; }
 
-    @Override @Nonnull public ItemStack getStackInSlot(int index) { return index == 0 ? furnace.getInventory().get(slot) : ItemStack.EMPTY; }
+    @Override @Nonnull public ItemStack getStackInSlot(int index) { return index >= 0 && index < slots.length ? furnace.getInventory().get(slots[index]) : ItemStack.EMPTY; }
 
     @Override @Nonnull public ItemStack insertItem(int index, @Nonnull ItemStack stack, boolean simulate) { return stack; }
 
     @Override @Nonnull public ItemStack extractItem(int index, int amount, boolean simulate) {
         ItemStack held = getStackInSlot(index);
-        if (index != 0 || amount <= 0 || held.isEmpty()) { return ItemStack.EMPTY; }
+        if (amount <= 0 || held.isEmpty()) { return ItemStack.EMPTY; }
         ItemStack taken = ItemHandlerHelper.copyStackWithSize(held, Math.min(amount, held.getCount()));
         if (!simulate) {
             held.shrink(taken.getCount());
-            if (held.isEmpty()) { furnace.getInventory().set(slot, ItemStack.EMPTY); }
-            sync(slot);
+            if (held.isEmpty()) { furnace.getInventory().set(slots[index], ItemStack.EMPTY); }
+            sync(slots[index]);
             furnace.markDirty();
         }
         return taken;

@@ -28,13 +28,13 @@ public class GuiReverberatoryFurnace extends GuiICContainerBase {
     private static final int FLAME_V = 1;
     private static final int FLAME_W = 9;
     private static final int FLAME_H = 12;
-    private static final int FLAME_X = 56;
+    private static final int FLAME_X = 48;
     private static final int FLAME_Y = 37;
     private static final int ARROW_U = 196;
     private static final int ARROW_V = 0;
     private static final int ARROW_W = 21;
     private static final int ARROW_H = 16;
-    private static final int ARROW_X = 84;
+    private static final int ARROW_X = 76;
     private static final int ARROW_Y = 35;
     private static final int BUTTON_X = 148;
     private static final int BUTTON_SIZE = 18;
@@ -78,22 +78,22 @@ public class GuiReverberatoryFurnace extends GuiICContainerBase {
         drawTexturedModalRect(guiLeft, guiTop, 0, 0, PANEL_W, PANEL_H);
         int burnMax = tile.getBurnMax();
         if (burnMax > 0) { ICClientUtils.drawFillUp(this, FLAME_X, FLAME_Y, FLAME_U, FLAME_V, FLAME_W, FLAME_H, (float) tile.getBurn() / burnMax); }
-        ICClientUtils.drawFillRight(this, ARROW_X, ARROW_Y, ARROW_U, ARROW_V, ARROW_W, ARROW_H, (float) tile.getProgress() / TileEntityReverberatoryFurnaceMaster.CYCLE_TICKS);
+        ICClientUtils.drawFillRight(this, ARROW_X, ARROW_Y, ARROW_U, ARROW_V, ARROW_W, ARROW_H, tile.getFill() / 1000f);
     }
 
     @Override protected void drawGuiContainerForegroundLayer(int mouseX, int mouseY) {
         GlStateManager.color(1f, 1f, 1f, 1f);
         mc.getTextureManager().bindTexture(TEXTURE);
-        drawIcon(MODE_Y, MODE_U + MODE_STEP * tile.getMode().ordinal(), MODE_V);
-        drawIcon(OUTPUT_Y, OUTPUT_U + OUTPUT_STEP * (tile.isBlockMode() ? 1 : 0), OUTPUT_V);
+        drawIcon(MODE_Y, MODE_U + MODE_STEP * tile.getShownMode().ordinal(), MODE_V);
+        drawIcon(OUTPUT_Y, OUTPUT_U + OUTPUT_STEP * (tile.isShownBlockMode() ? 1 : 0), OUTPUT_V);
     }
 
     private void drawIcon(int y, int u, int v) { drawTexturedModalRect(BUTTON_X + 1, y + 1, u, v, ICON_SIZE, ICON_SIZE); }
 
     @Override protected void renderHoveredToolTip(int mouseX, int mouseY) {
         super.renderHoveredToolTip(mouseX, mouseY);
-        if (hovers(MODE_Y, mouseX, mouseY)) { drawHoveringText(Collections.singletonList(I18n.format("gui.immersivefabrication.reverberatory.mode." + MODE_KEYS[tile.getMode().ordinal()])), mouseX, mouseY); }
-        else if (hovers(OUTPUT_Y, mouseX, mouseY)) { drawHoveringText(Collections.singletonList(I18n.format("gui.immersivefabrication.reverberatory.output." + OUTPUT_KEYS[tile.isBlockMode() ? 1 : 0])), mouseX, mouseY); }
+        if (hovers(MODE_Y, mouseX, mouseY)) { drawHoveringText(Collections.singletonList(I18n.format("gui.immersivefabrication.reverberatory.mode." + MODE_KEYS[tile.getShownMode().ordinal()])), mouseX, mouseY); }
+        else if (hovers(OUTPUT_Y, mouseX, mouseY)) { drawHoveringText(Collections.singletonList(I18n.format("gui.immersivefabrication.reverberatory.output." + OUTPUT_KEYS[tile.isShownBlockMode() ? 1 : 0])), mouseX, mouseY); }
     }
 
     private boolean hovers(int y, int mouseX, int mouseY) { return mouseX >= guiLeft + BUTTON_X && mouseX < guiLeft + BUTTON_X + BUTTON_SIZE && mouseY >= guiTop + y && mouseY < guiTop + y + BUTTON_SIZE; }

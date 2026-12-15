@@ -6,6 +6,7 @@ import mctmods.immersivefabrication.common.multiblocks.stone.ReverberatoryFurnac
 import mctmods.immersivefabrication.common.util.StoneDoorShape;
 
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
@@ -23,6 +24,7 @@ import java.util.List;
 public class TileEntityReverberatoryFurnaceSlave extends StoneSlaveBase<TileEntityReverberatoryFurnaceSlave, TileEntityReverberatoryFurnaceMaster> {
     public static final int SLAG_SLOT = 3;
     public static final int PRODUCT_SLOT = 4;
+    public static final int LEFTOVER_SLOT = 5;
     private static final AxisAlignedBB DOOR_BOX = new AxisAlignedBB(0.25D, 0.0D, 0.75D, 0.75D, 0.75D, 1.0D);
     private static final double DOOR_PIVOT_X = 0.25D;
     private static final double DOOR_PIVOT_Z = 0.8125D;
@@ -51,13 +53,40 @@ public class TileEntityReverberatoryFurnaceSlave extends StoneSlaveBase<TileEnti
 
     @Override protected boolean useDoor(EntityPlayer player, EnumHand hand, ItemStack heldItem, EnumFacing side) {
         TileEntityReverberatoryFurnaceMaster m = master();
-        if (m == null || !posInMultiblock().equals(m.poi("master").position)) { return false; }
+        if (m == null) { return false; }
+        if (!posInMultiblock().equals(m.poi("master").position)) { return takeBasin(m, player, hand, heldItem); }
         if (world.isRemote) { return true; }
         long now = world.getTotalWorldTime();
         if (!m.isDoorOpen()) { m.setDoor(true, now); }
         else if (heldItem.isEmpty() || heldRefused(m.getInput(), player, heldItem)) { m.setDoor(false, now); }
         m.sync();
         return true;
+    }
+
+    private boolean takeBasin(TileEntityReverberatoryFurnaceMaster m, EntityPlayer player, EnumHand hand, ItemStack heldItem) {
+        int slot = hand == EnumHand.MAIN_HAND && heldItem.isEmpty() ? takeSlot(m) : -1;
+        if (slot < 0) { return false; }
+        if (!world.isRemote) {
+            ItemStack taken = m.getInventory().get(slot);
+            m.getInventory().set(slot, ItemStack.EMPTY);
+            giveBack(player, hand, taken);
+            world.getChunk(getPos()).markDirty();
+            m.sync();
+        }
+        return true;
+    }
+
+    private int takeSlot(TileEntityReverberatoryFurnaceMaster m) {
+        int basin = basinSlot(m);
+        if (basin == SLAG_SLOT) { return m.getInventory().get(SLAG_SLOT).isEmpty() ? -1 : SLAG_SLOT; }
+        if (basin < 0) { return -1; }
+        for (int slot : new int[]{PRODUCT_SLOT, LEFTOVER_SLOT}) {
+            if (m.getInventory().get(slot).getItem() instanceof ItemBlock) { return slot; }
+        }
+        for (int slot : new int[]{PRODUCT_SLOT, LEFTOVER_SLOT}) {
+            if (!m.getInventory().get(slot).isEmpty()) { return slot; }
+        }
+        return -1;
     }
 
     private int basinSlot(TileEntityReverberatoryFurnaceMaster m) {
@@ -73,7 +102,7 @@ public class TileEntityReverberatoryFurnaceSlave extends StoneSlaveBase<TileEnti
         if (slot < 0) { return null; }
         TileEntity neighbor = world.getTileEntity(getPos().offset(side));
         if (neighbor instanceof TileEntityReverberatoryFurnaceSlave && ((TileEntityReverberatoryFurnaceSlave)neighbor).master() == m) { return null; }
-        return new ReverberatoryBasin(m, slot);
+        return slot == PRODUCT_SLOT ? new ReverberatoryBasin(m, PRODUCT_SLOT, LEFTOVER_SLOT) : new ReverberatoryBasin(m, slot);
     }
 
     @Override public boolean hasCapability(@Nonnull Capability<?> capability, @Nullable EnumFacing facing) {

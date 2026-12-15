@@ -97,7 +97,7 @@ public class ReverberatoryFurnaceRenderer extends TileEntitySpecialRenderer<Tile
         float v0 = sprite.getMinV() + (sprite.getMaxV() - sprite.getMinV()) * (1.0F - scroll) * (1.0F - TEXTURE_SPAN);
         float v1 = v0 + (sprite.getMaxV() - sprite.getMinV()) * TEXTURE_SPAN;
         float u1 = sprite.getMinU() + (sprite.getMaxU() - sprite.getMinU()) * TEXTURE_SPAN;
-        stream(buffer, SLAG_START_X, SLAG_STREAM_Z, SLAG_STREAM_X, SLAG_STREAM_Z, sprite.getMinU(), u1, v0, v1);
+        if (furnace.isSlagging()) { stream(buffer, SLAG_START_X, SLAG_STREAM_Z, SLAG_STREAM_X, SLAG_STREAM_Z, sprite.getMinU(), u1, v0, v1); }
         stream(buffer, PRODUCT_STREAM_X, PRODUCT_START_Z, PRODUCT_STREAM_X, PRODUCT_STREAM_Z, sprite.getMinU(), u1, v0, v1);
         tessellator.draw();
         endLava();
@@ -131,10 +131,14 @@ public class ReverberatoryFurnaceRenderer extends TileEntitySpecialRenderer<Tile
     }
 
     private void drawProduct(TileEntityReverberatoryFurnaceMaster furnace) {
-        ItemStack stack = furnace.getInventory().get(TileEntityReverberatoryFurnaceSlave.PRODUCT_SLOT);
         if (furnace.isBlockMode() && furnace.getPending() > 0) { drawPending(furnace.getPending()); }
+        drawBasinStack(furnace.getInventory().get(TileEntityReverberatoryFurnaceSlave.PRODUCT_SLOT));
+        drawBasinStack(furnace.getInventory().get(TileEntityReverberatoryFurnaceSlave.LEFTOVER_SLOT));
+    }
+
+    private void drawBasinStack(ItemStack stack) {
         if (stack.isEmpty()) { return; }
-        if (furnace.isBlockMode() && stack.getItem() instanceof ItemBlock) { drawItem(stack, PRODUCT_CENTER_X, FLOOR_Y + INTERIOR_HALF, PRODUCT_CENTER_Z, false, (float)(INTERIOR_HALF * 2.0D)); }
+        if (stack.getItem() instanceof ItemBlock) { drawItem(stack, PRODUCT_CENTER_X, FLOOR_Y + INTERIOR_HALF, PRODUCT_CENTER_Z, false, (float)(INTERIOR_HALF * 2.0D)); }
         else { drawItem(stack, PRODUCT_CENTER_X, FLOOR_Y + INGOT_LIFT, PRODUCT_CENTER_Z, true, 1.0F); }
     }
 
