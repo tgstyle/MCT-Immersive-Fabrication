@@ -1,0 +1,58 @@
+package mctmods.immersivefabrication.client.integration.jei;
+
+import mctmods.immersivefabrication.ImmersiveFabrication;
+import mctmods.immersivefabrication.client.gui.CokeOvenScreen;
+import mctmods.immersivefabrication.client.gui.ReverberatoryScreen;
+import mctmods.immersivefabrication.client.gui.TarStillScreen;
+import mctmods.immersivefabrication.client.integration.jei.cokeoven.CokeOvenCategory;
+import mctmods.immersivefabrication.client.integration.jei.reverberatory.ReverberatoryCategory;
+import mctmods.immersivefabrication.client.integration.jei.tarstill.TarStillCategory;
+import mctmods.immersivefabrication.common.recipes.CokeOvenRecipe;
+import mctmods.immersivefabrication.common.recipes.ReverberatoryRecipes;
+import mctmods.immersivefabrication.common.recipes.TarStillRecipe;
+import mctmods.immersivefabrication.core.registration.IFabMultiblocks;
+
+import com.immersiveconvergence.api.integration.jei.JeiGuiHandlers;
+import mezz.jei.api.IModPlugin;
+import mezz.jei.api.JeiPlugin;
+import mezz.jei.api.helpers.IGuiHelper;
+import mezz.jei.api.registration.IGuiHandlerRegistration;
+import mezz.jei.api.registration.IRecipeCatalystRegistration;
+import mezz.jei.api.registration.IRecipeCategoryRegistration;
+import mezz.jei.api.registration.IRecipeRegistration;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.Rect2i;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.Level;
+import java.util.List;
+import javax.annotation.Nonnull;
+
+@SuppressWarnings("unused") @JeiPlugin public class IFabJEIPlugin implements IModPlugin {
+    private static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(ImmersiveFabrication.MODID, "main");
+
+    @Override @Nonnull public ResourceLocation getPluginUid() { return ID; }
+
+    @Override public void registerCategories(IRecipeCategoryRegistration registration) {
+        IGuiHelper helper = registration.getJeiHelpers().getGuiHelper();
+        registration.addRecipeCategories(new CokeOvenCategory(helper), new TarStillCategory(helper), new ReverberatoryCategory(helper));
+    }
+
+    @Override public void registerRecipes(IRecipeRegistration registration) {
+        registration.addRecipes(IFabJEIRecipeTypes.COKE_OVEN, CokeOvenRecipe.all());
+        registration.addRecipes(IFabJEIRecipeTypes.TAR_STILL, TarStillRecipe.all());
+        Level level = Minecraft.getInstance().level;
+        if (level != null) { registration.addRecipes(IFabJEIRecipeTypes.REVERBERATORY, ReverberatoryRecipes.all(level)); }
+    }
+
+    @Override public void registerRecipeCatalysts(@Nonnull IRecipeCatalystRegistration registration) {
+        registration.addRecipeCatalyst(IFabMultiblocks.COKE_OVEN.iconStack(), IFabJEIRecipeTypes.COKE_OVEN);
+        registration.addRecipeCatalyst(IFabMultiblocks.TAR_STILL.iconStack(), IFabJEIRecipeTypes.TAR_STILL);
+        registration.addRecipeCatalyst(IFabMultiblocks.REVERBERATORY.iconStack(), IFabJEIRecipeTypes.REVERBERATORY);
+    }
+
+    @Override public void registerGuiHandlers(@Nonnull IGuiHandlerRegistration registration) {
+        JeiGuiHandlers.register(registration, CokeOvenScreen.class, gui -> List.of(JeiGuiHandlers.clickableArea(new Rect2i(80, 42, 16, 22), IFabJEIRecipeTypes.COKE_OVEN)));
+        JeiGuiHandlers.register(registration, TarStillScreen.class, gui -> List.of(JeiGuiHandlers.clickableArea(new Rect2i(80, 34, 21, 16), IFabJEIRecipeTypes.TAR_STILL)));
+        JeiGuiHandlers.register(registration, ReverberatoryScreen.class, gui -> List.of(JeiGuiHandlers.clickableArea(new Rect2i(84, 35, 21, 16), IFabJEIRecipeTypes.REVERBERATORY)));
+    }
+}

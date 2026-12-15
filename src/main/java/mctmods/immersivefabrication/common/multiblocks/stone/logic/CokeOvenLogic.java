@@ -73,9 +73,9 @@ import net.neoforged.neoforge.items.ItemStackHandler;
 
 public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, IServerTickableComponent<CokeOvenLogic.State>, IClientTickableComponent<CokeOvenLogic.State>, IFluidOutputPump<CokeOvenLogic.State> {
     public static final int TANK = 8000;
-    private static final int COOK_UNITS = 19200;
-    private static final int GAS_PER_BLOCK = 2000;
-    private static final int FLUE_BURN_TICKS_PER_MB = 4;
+    public static final int COOK_UNITS = 19200;
+    public static final int GAS_PER_BLOCK = 2000;
+    public static final int FLUE_BURN_TICKS_PER_MB = 4;
     private static final int FIRE_TICKS = 60;
     private static final ResourceLocation FLUE_GAS = ResourceLocation.fromNamespaceAndPath("immersivetechnology", "flue_gas");
     private static final TagKey<Item> COKE_BLOCKS = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "storage_blocks/coal_coke"));
@@ -216,7 +216,7 @@ public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, ISe
 
     public static boolean isCokeBlock(ItemStack stack) { return stack.is(COKE_BLOCKS); }
 
-    private static Fluid flueGas() { return BuiltInRegistries.FLUID.get(FLUE_GAS); }
+    public static Fluid flueGas() { return BuiltInRegistries.FLUID.get(FLUE_GAS); }
 
     public static Fluid rawGas() { return IFabFluids.RAW_COKE_OVEN_GAS.getStill(); }
 

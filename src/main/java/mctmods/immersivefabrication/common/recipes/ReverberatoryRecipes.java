@@ -12,13 +12,14 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.Level;
 import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.common.crafting.CompoundIngredient;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.function.Predicate;
 
 public final class ReverberatoryRecipes {
     public static final String IE_MOD_ID = "immersiveengineering";
@@ -66,7 +67,7 @@ public final class ReverberatoryRecipes {
     public static boolean accepts(Level level, ReverberatoryMode mode, ItemStack stack, ItemStack a, ItemStack b) {
         for (ReverberatoryRecipe recipe : rows(level)) {
             if (!recipe.matchesInput(stack)) { continue; }
-            if (recipe.isAlloy() ? mode != ReverberatoryMode.FURNACE && pairs(recipe, stack, a, b) : recipe.isFurnaceOnly() ? mode == ReverberatoryMode.FURNACE : mode != ReverberatoryMode.ALLOY) { return true; }
+            if (recipe.isAlloy() ? mode != ReverberatoryMode.FURNACE && pairs(recipe, stack, a, b) : recipe.furnaceOnly() ? mode == ReverberatoryMode.FURNACE : mode != ReverberatoryMode.ALLOY) { return true; }
         }
         return false;
     }
@@ -98,7 +99,7 @@ public final class ReverberatoryRecipes {
 
     private static Match findSingle(List<ReverberatoryRecipe> list, ReverberatoryMode mode, ItemStack a, ItemStack b) {
         for (ReverberatoryRecipe recipe : list) {
-            if (recipe.isAlloy() || recipe.isFurnaceOnly() && mode != ReverberatoryMode.FURNACE) { continue; }
+            if (recipe.isAlloy() || recipe.furnaceOnly() && mode != ReverberatoryMode.FURNACE) { continue; }
             if (recipe.matchesA(a)) { return new Match(recipe, 0, -1); }
             if (recipe.matchesA(b)) { return new Match(recipe, 1, -1); }
         }
@@ -157,9 +158,9 @@ public final class ReverberatoryRecipes {
         return metal.indexOf('/') < 0 ? metal : null;
     }
 
-    private static Predicate<ItemStack> matcher(TagKey<Item> tag) { return stack -> stack.is(tag); }
+    private static Ingredient matcher(TagKey<Item> tag) { return Ingredient.of(tag); }
 
-    private static Predicate<ItemStack> metalMatcher(String metal) { return matcher(common(INGOTS + metal)).or(matcher(common(DUSTS + metal))); }
+    private static Ingredient metalMatcher(String metal) { return CompoundIngredient.of(matcher(common(INGOTS + metal)), matcher(common(DUSTS + metal))); }
 
     static ItemStack preferred(Level level, TagKey<Item> tag) { return ModList.get().isLoaded(IE_MOD_ID) ? ReverberatoryIERecipes.preferred(level, tag) : ownPreferred(tag); }
 

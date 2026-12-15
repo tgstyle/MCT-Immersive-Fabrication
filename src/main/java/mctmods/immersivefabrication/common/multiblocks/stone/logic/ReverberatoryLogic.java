@@ -213,10 +213,10 @@ public class ReverberatoryLogic implements IMultiblockLogic<ReverberatoryLogic.S
         }
 
         private boolean canOutput(ReverberatoryRecipes.Match match) {
-            ItemStack slag = match.recipe.getSlag();
+            ItemStack slag = match.recipe.slag();
             if (!slag.isEmpty() && room(inventory.get(SLAG_SLOT), slag) < slag.getCount()) { return false; }
-            ItemStack ingot = match.recipe.getIngot();
-            ItemStack block = blockMode ? match.recipe.getBlock() : ItemStack.EMPTY;
+            ItemStack ingot = match.recipe.ingot();
+            ItemStack block = blockMode ? match.recipe.block() : ItemStack.EMPTY;
             if (block.isEmpty()) { return room(inventory.get(PRODUCT_SLOT), ingot) >= ingot.getCount(); }
             if (pending > 0 && !stacks(pendingOut, ingot)) { return false; }
             return pending + ingot.getCount() < BLOCK_INGOTS || room(inventory.get(PRODUCT_SLOT), block) >= block.getCount();
@@ -225,10 +225,10 @@ public class ReverberatoryLogic implements IMultiblockLogic<ReverberatoryLogic.S
         private void complete(ReverberatoryRecipes.Match match) {
             ICUtils.consumeOne(inventory, INPUT_A + match.first);
             if (match.second >= 0) { ICUtils.consumeOne(inventory, INPUT_A + match.second); }
-            ItemStack slag = match.recipe.getSlag();
+            ItemStack slag = match.recipe.slag();
             if (!slag.isEmpty()) { add(SLAG_SLOT, slag); }
-            ItemStack ingot = match.recipe.getIngot();
-            ItemStack block = blockMode ? match.recipe.getBlock() : ItemStack.EMPTY;
+            ItemStack ingot = match.recipe.ingot();
+            ItemStack block = blockMode ? match.recipe.block() : ItemStack.EMPTY;
             if (block.isEmpty()) { add(PRODUCT_SLOT, ingot); }
             else {
                 pending += ingot.getCount();

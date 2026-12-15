@@ -176,6 +176,7 @@ dependencies {
         runtimeOnly files(itJar)
         runtimeOnly "malte0811:DualCodecs:${version_dualcodecs}"
     }
+    compileOnly "mezz.jei:jei-${version_minecraft}-neoforge-api:${versionProps['version_jei']}"
     runtimeOnly "mezz.jei:jei-${version_minecraft}-neoforge:${versionProps['version_jei']}"
     runtimeOnly "curse.maven:${versionProps['version_jade_curse']}"
     runtimeOnly "curse.maven:${versionProps['version_top_curse']}"

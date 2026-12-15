@@ -57,8 +57,8 @@ public class TarStillLogic implements IMultiblockLogic<TarStillLogic.State>, ISe
     public static final int BUCKET_OUT = 2;
     public static final int SLOTS = 3;
     public static final int CYCLE_TICKS = 120;
-    private static final int GAS_PER_CYCLE = 25;
-    private static final int CREOSOTE_HALF_PER_CYCLE = 125;
+    public static final int GAS_PER_CYCLE = 25;
+    public static final int CREOSOTE_HALF_PER_CYCLE = 125;
     private static CapabilityPosition FLUID_INPUT0_POI;
     private static CapabilityPosition FLUID_OUTPUT0_POI;
     private static CapabilityPosition ITEM_INPUT0_POI;
