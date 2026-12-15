@@ -142,7 +142,9 @@ public class TileEntityTarStillMaster extends TileEntityTarStillSlave implements
 
     @Override public void readCustomNBT(@Nonnull NBTTagCompound nbt, boolean descPacket) {
         super.readCustomNBT(nbt, descPacket);
+        boolean wasActive = getIsActive();
         readOwn(nbt);
+        if (getIsActive() != wasActive && world != null && world.isRemote) { world.markBlockRangeForRenderUpdate(getPos().add(-4, -4, -4), getPos().add(4, 4, 4)); }
     }
 
     @Override public NonNullList<ItemStack> getInventory() { return inventory; }
