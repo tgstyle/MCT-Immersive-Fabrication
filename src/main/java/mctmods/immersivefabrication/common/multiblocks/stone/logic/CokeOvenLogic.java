@@ -13,6 +13,7 @@ import mctmods.immersivefabrication.core.registration.IFabBlocks;
 import mctmods.immersivefabrication.core.registration.IFabFluids;
 import mctmods.immersivefabrication.core.registration.IFabMenuTypes;
 
+import com.immersiveconvergence.api.block.ModProperties;
 import com.immersiveconvergence.api.multiblock.IFluidOutputPump;
 import com.immersiveconvergence.api.multiblock.MultiblockPOIHelper;
 import com.immersiveconvergence.api.multiblock.PoIJSONSchema;
@@ -56,6 +57,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
@@ -139,8 +141,15 @@ public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, ISe
             changed = true;
         }
         boolean active = state.isActive();
+        if (active != wasActive) { showActive(mbLevel, level, active); }
         if (active != wasActive || state.paused != wasPaused || result.finished || pushed || active && level.getGameTime() % 8 == 0) { ctx.requestMasterBESync(); }
         if (changed || active) { ctx.markMasterDirty(); }
+    }
+
+    private static void showActive(IMultiblockLevel mbLevel, Level level, boolean active) {
+        BlockPos master = mbLevel.toAbsolute(MASTER_POI);
+        BlockState shown = level.getBlockState(master);
+        if (shown.hasProperty(ModProperties.ACTIVE) && shown.getValue(ModProperties.ACTIVE) != active) { level.setBlock(master, shown.setValue(ModProperties.ACTIVE, active), 3); }
     }
 
     @Override public void registerCapabilities(IMultiblockComponent.CapabilityRegistrar<State> register) {

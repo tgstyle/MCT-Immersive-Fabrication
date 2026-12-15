@@ -51,7 +51,7 @@ public class CokeOvenRenderer implements BlockEntityRenderer<MultiblockBlockEnti
 
     private static void drawDoor(BlockPos pos, Level level, CokeOvenLogic.State state, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
         StoneRender.pushSwing(poseStack, PIVOT_X, PIVOT_Y, PIVOT_Z, state.getDoor().angle(level, partialTicks));
-        RenderUtils.renderModelTESRFancy(CokeOvenModels.DOOR.get().getQuads(null, null, RANDOM, ModelData.EMPTY, null), buffer.getBuffer(RenderType.solid()), poseStack, level, pos, false, 0xffffff, packedLight);
+        RenderUtils.renderModelTESRFancy((state.isActive() ? CokeOvenModels.DOOR_ACTIVE : CokeOvenModels.DOOR).get().getQuads(null, null, RANDOM, ModelData.EMPTY, null), buffer.getBuffer(RenderType.solid()), poseStack, level, pos, false, 0xffffff, packedLight);
         poseStack.popPose();
     }
 
