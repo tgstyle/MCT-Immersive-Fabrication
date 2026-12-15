@@ -63,6 +63,18 @@ public final class ReverberatoryRecipes {
         return false;
     }
 
+    public static boolean accepts(Level level, ReverberatoryMode mode, ItemStack stack, ItemStack a, ItemStack b) {
+        for (ReverberatoryRecipe recipe : rows(level)) {
+            if (!recipe.matchesInput(stack)) { continue; }
+            if (recipe.isAlloy() ? mode != ReverberatoryMode.FURNACE && pairs(recipe, stack, a, b) : mode != ReverberatoryMode.ALLOY) { return true; }
+        }
+        return false;
+    }
+
+    private static boolean pairs(ReverberatoryRecipe recipe, ItemStack stack, ItemStack a, ItemStack b) { return a.isEmpty() && b.isEmpty() || fits(recipe, stack, a) || fits(recipe, stack, b); }
+
+    private static boolean fits(ReverberatoryRecipe recipe, ItemStack stack, ItemStack held) { return !held.isEmpty() && (ItemStack.isSameItemSameComponents(stack, held) || recipe.matchesA(stack) && recipe.matchesB(held) || recipe.matchesB(stack) && recipe.matchesA(held)); }
+
     public static List<ReverberatoryRecipe> all(Level level) { return Collections.unmodifiableList(rows(level)); }
 
     public static ItemStack blockOf(Level level, ItemStack ingot) {
