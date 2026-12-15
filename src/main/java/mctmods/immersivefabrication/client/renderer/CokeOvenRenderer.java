@@ -63,7 +63,7 @@ public class CokeOvenRenderer extends TileEntitySpecialRenderer<TileEntityCokeOv
         RenderHelper.disableStandardItemLighting();
         ICClientUtils.bindAtlas();
         buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.BLOCK);
-        RenderUtils.renderModelTESRFancy(IFabModels.cokeOvenDoorQuads(), buffer, oven.getWorld(), oven.getPos(), false);
+        RenderUtils.renderModelTESRFancy(IFabModels.cokeOvenDoorQuads(oven.getIsActive()), buffer, oven.getWorld(), oven.getPos(), false);
         tessellator.draw();
         RenderHelper.enableStandardItemLighting();
         GlStateManager.popMatrix();

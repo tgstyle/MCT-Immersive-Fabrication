@@ -74,6 +74,8 @@ public final class IFabModels {
     private static final ResourceLocation PUMP_ACTIVE = new ResourceLocation(ImmersiveFabrication.MODID, "blocks/industrial_pump_active");
     private static final String COKE_OVEN_BODY = ICObjParts.part("body");
     private static final String COKE_OVEN_DOOR = ICObjParts.BODY;
+    private static final String COKE_OVEN_MATERIAL = "#m_a6288e9a-453c-caf4-fa9b-7895b1409db1";
+    private static final String COKE_OVEN_ACTIVE_TEXTURE = ImmersiveFabrication.MODID + ":multiblock/stone/coke_oven_active";
     private static final String REVERBERATORY_ACTIVE_TEXTURE = ImmersiveFabrication.MODID + ":multiblock/stone/reverberatory_furnace_active";
     private static final String CUBE_ACTIVE = ICObjParts.part("active");
     private static final String REVERBERATORY_DOOR = ICObjParts.part("door");
@@ -124,8 +126,9 @@ public final class IFabModels {
     }
 
     @SubscribeEvent(priority = EventPriority.HIGH) public static void bakeCokeOven(ModelBakeEvent event) {
-        IModel model = bakeStone(event, "block/multiblock/stone/coke_oven/coke_oven.obj", "stone_multiblock_coke_oven", ImmutableSet.of(COKE_OVEN_BODY), ImmutableMap.of());
-        event.getModelRegistry().putObject(cokeOvenDoor(), ICObjParts.bake(model, COKE_OVEN_DOOR, part -> Optional.empty()));
+        IModel model = bakeStone(event, "block/multiblock/stone/coke_oven/coke_oven.obj", "stone_multiblock_coke_oven", ImmutableSet.of(COKE_OVEN_BODY), ImmutableMap.of(COKE_OVEN_MATERIAL, COKE_OVEN_ACTIVE_TEXTURE));
+        event.getModelRegistry().putObject(cokeOvenDoor(false), ICObjParts.bake(model, COKE_OVEN_DOOR, part -> Optional.empty()));
+        event.getModelRegistry().putObject(cokeOvenDoor(true), ICObjParts.bake(model.retexture(ImmutableMap.of(COKE_OVEN_MATERIAL, COKE_OVEN_ACTIVE_TEXTURE)), COKE_OVEN_DOOR, part -> Optional.empty()));
     }
 
     @SubscribeEvent(priority = EventPriority.HIGH) public static void bakeTarStill(ModelBakeEvent event) { bakeStone(event, "block/multiblock/stone/tar_still/tar_still.obj", "stone_multiblock_tar_still", ImmutableSet.of(ICObjParts.BODY), ImmutableMap.of()); }
@@ -158,13 +161,13 @@ public final class IFabModels {
         return model;
     }
 
-    private static ModelResourceLocation cokeOvenDoor() { return new ModelResourceLocation(Objects.requireNonNull(IFabBlocks.stoneMultiblock.getRegistryName()), "inventory,type=coke_oven_door"); }
+    private static ModelResourceLocation cokeOvenDoor(boolean active) { return new ModelResourceLocation(Objects.requireNonNull(IFabBlocks.stoneMultiblock.getRegistryName()), "inventory,type=coke_oven_door" + (active ? "_active" : "")); }
 
     private static ModelResourceLocation reverberatoryDoor(boolean active) { return new ModelResourceLocation(Objects.requireNonNull(IFabBlocks.stoneMultiblock.getRegistryName()), "inventory,type=reverberatory_furnace_door" + (active ? "_active" : "")); }
 
     public static List<BakedQuad> reverberatoryDoorQuads(boolean active) { return Minecraft.getMinecraft().getRenderItem().getItemModelMesher().getModelManager().getModel(reverberatoryDoor(active)).getQuads(null, null, 0L); }
 
-    public static List<BakedQuad> cokeOvenDoorQuads() { return Minecraft.getMinecraft().getRenderItem().getItemModelMesher().getModelManager().getModel(cokeOvenDoor()).getQuads(null, null, 0L); }
+    public static List<BakedQuad> cokeOvenDoorQuads(boolean active) { return Minecraft.getMinecraft().getRenderItem().getItemModelMesher().getModelManager().getModel(cokeOvenDoor(active)).getQuads(null, null, 0L); }
 
     @SubscribeEvent public static void bakePump(ModelBakeEvent event) {
         IModel model = ICObjParts.obj(new ResourceLocation(ImmersiveFabrication.MODID, "block/metal_device/industrial_pump_top.obj"));
