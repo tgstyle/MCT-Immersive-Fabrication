@@ -11,6 +11,7 @@ import mctmods.immersivefabrication.common.util.StoneDoor;
 import mctmods.immersivefabrication.common.util.StoneState;
 import mctmods.immersivefabrication.core.registration.IFabMenuTypes;
 
+import com.immersiveconvergence.ImmersiveConvergence;
 import com.immersiveconvergence.api.multiblock.MultiblockPOIHelper;
 import com.immersiveconvergence.api.multiblock.PoIJSONSchema;
 import com.immersiveconvergence.api.multiblock.ShapeData;
@@ -23,7 +24,6 @@ import com.immersiveconvergence.api.multiblock.blocks.logic.IMultiblockLogic;
 import com.immersiveconvergence.api.multiblock.blocks.util.CapabilityPosition;
 import com.immersiveconvergence.api.multiblock.blocks.util.RelativeBlockFace;
 import com.immersiveconvergence.api.multiblock.blocks.util.ShapeType;
-import com.immersiveconvergence.api.particles.ColoredSmoke;
 import com.immersiveconvergence.api.util.ICUtils;
 import com.immersiveconvergence.api.util.MultiBlockInventoryUtils;
 import java.util.List;
@@ -54,7 +54,6 @@ public class ReverberatoryLogic implements IMultiblockLogic<ReverberatoryLogic.S
     public static final int SLAG_SLOT = 3;
     public static final int PRODUCT_SLOT = 4;
     private static final int BLOCK_INGOTS = 9;
-    private static final int SMOKE_RANGE = 64;
     private static final BlockPos CHIMNEY = new BlockPos(1, 3, 1);
     private static final MultiblockGui<State> GUI = new MultiblockGui<>(IFabMenuTypes.REVERBERATORY);
     public static BlockPos DOOR_CELL;
@@ -71,8 +70,7 @@ public class ReverberatoryLogic implements IMultiblockLogic<ReverberatoryLogic.S
         double x = top.getX() + 0.5;
         double y = top.getY() + 1.0;
         double z = top.getZ() + 0.5;
-        if (level.getNearestPlayer(x, y, z, SMOKE_RANGE, false) == null) { return; }
-        level.addParticle(new ColoredSmoke(0.2F, 0.2F, 0.2F), x, y, z, 0, 0.125, 0);
+        ImmersiveConvergence.proxy.coloredSmoke(level, x, y, z, 0, 0.125, 0, 0.2F, 0.2F, 0.2F, 1.0F);
     }
 
     @Override public void tickServer(IMultiblockContext<State> ctx) {
