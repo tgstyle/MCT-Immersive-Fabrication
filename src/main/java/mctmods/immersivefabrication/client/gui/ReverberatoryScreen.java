@@ -3,7 +3,6 @@ package mctmods.immersivefabrication.client.gui;
 import mctmods.immersivefabrication.ImmersiveFabrication;
 import mctmods.immersivefabrication.client.util.IFabGuiPainter;
 import mctmods.immersivefabrication.common.gui.ReverberatoryMenu;
-import mctmods.immersivefabrication.common.multiblocks.stone.logic.ReverberatoryLogic;
 
 import com.immersiveconvergence.api.client.gui.BaseContainerScreen;
 import java.util.function.IntSupplier;
@@ -25,13 +24,13 @@ public class ReverberatoryScreen extends BaseContainerScreen<ReverberatoryMenu> 
     private static final int FLAME_V = 1;
     private static final int FLAME_W = 9;
     private static final int FLAME_H = 12;
-    private static final int FLAME_X = 56;
+    private static final int FLAME_X = 48;
     private static final int FLAME_Y = 37;
     private static final int ARROW_U = 196;
     private static final int ARROW_V = 0;
     private static final int ARROW_W = 21;
     private static final int ARROW_H = 16;
-    private static final int ARROW_X = 84;
+    private static final int ARROW_X = 76;
     private static final int ARROW_Y = 35;
     private static final int BUTTON_X = 148;
     private static final int BUTTON_SIZE = 18;
@@ -62,7 +61,7 @@ public class ReverberatoryScreen extends BaseContainerScreen<ReverberatoryMenu> 
     @Override protected void drawContainerBackgroundPre(@Nonnull GuiGraphics graphics) {
         int burnMax = menu.getBurnMax();
         if (burnMax > 0) { IFabGuiPainter.fillUp(graphics, this, TEXTURE, FLAME_X, FLAME_Y, FLAME_U, FLAME_V, FLAME_W, FLAME_H, (float) menu.getBurn() / burnMax); }
-        IFabGuiPainter.fillRight(graphics, this, TEXTURE, ARROW_X, ARROW_Y, ARROW_U, ARROW_V, ARROW_W, ARROW_H, (float) menu.getProgress() / ReverberatoryLogic.CYCLE_TICKS);
+        IFabGuiPainter.fillRight(graphics, this, TEXTURE, ARROW_X, ARROW_Y, ARROW_U, ARROW_V, ARROW_W, ARROW_H, menu.getFill() / 1000f);
     }
 
     @Override protected void gatherAdditionalTooltips(int mouseX, int mouseY, Consumer<Component> addLine) {

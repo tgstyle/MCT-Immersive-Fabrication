@@ -39,6 +39,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -60,12 +61,13 @@ import java.util.function.Function;
 
 public class ReverberatoryLogic implements IMultiblockLogic<ReverberatoryLogic.State>, IServerTickableComponent<ReverberatoryLogic.State>, IClientTickableComponent<ReverberatoryLogic.State> {
     public static final int CYCLE_TICKS = 80;
-    public static final int SLOTS = 5;
+    public static final int SLOTS = 6;
     public static final int FUEL_SLOT = 0;
     public static final int INPUT_A = 1;
     public static final int INPUT_B = 2;
     public static final int SLAG_SLOT = 3;
     public static final int PRODUCT_SLOT = 4;
+    public static final int LEFTOVER_SLOT = 5;
     private static final int BLOCK_INGOTS = 9;
     private static final BlockPos CHIMNEY = new BlockPos(1, 3, 1);
     private static final MultiblockGui<State> GUI = new MultiblockGui<>(IFabMenuTypes.REVERBERATORY);
@@ -94,17 +96,22 @@ public class ReverberatoryLogic implements IMultiblockLogic<ReverberatoryLogic.S
         Level level = ctx.getLevel().getRawLevel();
         boolean wasActive = state.active;
         boolean wasStreaming = state.streaming;
-        ReverberatoryRecipes.Match match = ReverberatoryRecipes.find(level, state.mode, state.inventory.get(INPUT_A), state.inventory.get(INPUT_B));
+        boolean wasSlagging = state.slagging;
         boolean changed = false;
         boolean outputs = false;
         boolean blocked = false;
-        if (!state.blockMode && state.pending > 0) {
-            outputs = state.flushPending();
+        ReverberatoryRecipes.Match match = state.startable(level);
+        if (state.applyRequests(match == null)) {
+            outputs = true;
+            match = state.startable(level);
+        }
+        if (state.runLeft == 0 && state.pending > 0 && (!state.blockMode || match != null && !ItemHandlerHelper.canItemStacksStack(state.pendingOut, match.recipe.ingot()))) {
+            outputs |= state.flushPending();
             blocked = state.pending > 0;
         }
         state.active = false;
-        if (match == null) { state.progress = 0; }
-        else if (!blocked && state.canOutput(match)) {
+        if (state.runLeft == 0 && match == null) { state.progress = 0; }
+        else if (!blocked && state.canOutput(state.ingotOf(match), state.slagOf(match), state.blockOf(match))) {
             if (state.burn == 0 && ReverberatoryRecipes.isFuel(state.inventory.get(FUEL_SLOT))) {
                 state.burn = StoneMultiblocks.burnTime(state.inventory.get(FUEL_SLOT));
                 state.burnMax = state.burn;
@@ -112,18 +119,21 @@ public class ReverberatoryLogic implements IMultiblockLogic<ReverberatoryLogic.S
                 changed = true;
             }
             if (state.burn > 0) {
+                if (match != null) { state.startRun(match); }
                 state.active = true;
                 state.burn--;
                 state.progress++;
                 if (state.progress >= CYCLE_TICKS) {
-                    state.complete(match);
+                    state.complete();
                     outputs = true;
                 }
             }
         }
         state.streaming = state.active;
+        state.slagging = state.active && !state.slagOf(match).isEmpty();
+        state.updateFill(match);
         StoneActivePartBlock.show(ctx, DOOR_CELL, state.active);
-        if (state.active != wasActive || state.streaming != wasStreaming || outputs || state.inputsChanged()) { ctx.requestMasterBESync(); }
+        if (state.active != wasActive || state.streaming != wasStreaming || state.slagging != wasSlagging || outputs || state.inputsChanged()) { ctx.requestMasterBESync(); }
         if (changed || outputs || state.active) { ctx.markMasterDirty(); }
     }
 
@@ -147,9 +157,19 @@ public class ReverberatoryLogic implements IMultiblockLogic<ReverberatoryLogic.S
     }
 
     @Override public InteractionResult click(IMultiblockContext<State> ctx, BlockPos posInMultiblock, Player player, InteractionHand hand, BlockHitResult absoluteHit, boolean isClient) {
-        if (!DOOR_CELL.equals(posInMultiblock)) { return GUI.open(ctx, posInMultiblock, player, hand, isClient); }
-        if (isClient) { return InteractionResult.SUCCESS; }
         State state = ctx.getState();
+        if (!DOOR_CELL.equals(posInMultiblock)) {
+            int slot = hand == InteractionHand.MAIN_HAND && player.getItemInHand(hand).isEmpty() ? state.takeSlot(posInMultiblock) : -1;
+            if (slot < 0) { return GUI.open(ctx, posInMultiblock, player, hand, isClient); }
+            if (!isClient) {
+                ItemStack taken = state.inventory.get(slot);
+                state.inventory.set(slot, ItemStack.EMPTY);
+                StoneDoorUse.giveBack(player, hand, taken);
+                ctx.markDirtyAndSync();
+            }
+            return InteractionResult.SUCCESS;
+        }
+        if (isClient) { return InteractionResult.SUCCESS; }
         long now = ctx.getLevel().getRawLevel().getGameTime();
         ItemStack held = player.getItemInHand(hand);
         if (!state.door.isOpen()) { state.door.set(true, now); }
@@ -196,19 +216,27 @@ public class ReverberatoryLogic implements IMultiblockLogic<ReverberatoryLogic.S
         private ItemStack shownA = ItemStack.EMPTY;
         private ItemStack shownB = ItemStack.EMPTY;
         private boolean blockMode;
+        private ReverberatoryMode requestedMode;
+        private int requestedBlock = -1;
         private final StoneDoor door = new StoneDoor();
         private boolean streaming;
+        private boolean slagging;
         private boolean active;
         private int burn;
         private int burnMax;
         private int progress;
+        private int fill;
         private int pending;
+        private int runLeft;
+        private ItemStack runIngot = ItemStack.EMPTY;
+        private ItemStack runSlag = ItemStack.EMPTY;
+        private ItemStack runBlock = ItemStack.EMPTY;
 
         public State(IInitialMultiblockContext<State> ctx) {
             super(ctx);
             this.inputCap = new StoredCapability<>(input);
             this.slagCap = new StoredCapability<>(new ReverberatoryBasin(this::changed, this, SLAG_SLOT));
-            this.productCap = new StoredCapability<>(new ReverberatoryBasin(this::changed, this, PRODUCT_SLOT));
+            this.productCap = new StoredCapability<>(new ReverberatoryBasin(this::changed, this, PRODUCT_SLOT, LEFTOVER_SLOT));
         }
 
         @Override public void onDataReload(IInitialMultiblockContext<?> context) {}
@@ -222,41 +250,115 @@ public class ReverberatoryLogic implements IMultiblockLogic<ReverberatoryLogic.S
             return !same;
         }
 
+        private ReverberatoryRecipes.Match startable(Level level) {
+            if (runLeft > 0) { return null; }
+            ReverberatoryRecipes.Match match = ReverberatoryRecipes.find(level, mode, inventory.get(INPUT_A), inventory.get(INPUT_B));
+            if (match == null) { return null; }
+            int cycles = cyclesOf(match.recipe.ingot(), match.recipe.block());
+            boolean stocked = inventory.get(INPUT_A + match.first).getCount() >= cycles && (match.second < 0 || inventory.get(INPUT_A + match.second).getCount() >= cycles);
+            return stocked ? match : null;
+        }
+
+        private int cyclesOf(ItemStack ingot, ItemStack block) { return !blockMode || block.isEmpty() ? 1 : (BLOCK_INGOTS + ingot.getCount() - 1) / ingot.getCount(); }
+
+        private ItemStack ingotOf(ReverberatoryRecipes.Match match) { return runLeft > 0 ? runIngot : match == null ? ItemStack.EMPTY : match.recipe.ingot(); }
+
+        private ItemStack slagOf(ReverberatoryRecipes.Match match) { return runLeft > 0 ? runSlag : match == null ? ItemStack.EMPTY : match.recipe.slag(); }
+
+        private ItemStack blockOf(ReverberatoryRecipes.Match match) {
+            if (!blockMode) { return ItemStack.EMPTY; }
+            return runLeft > 0 ? runBlock : match == null ? ItemStack.EMPTY : match.recipe.block();
+        }
+
+        private void startRun(ReverberatoryRecipes.Match match) {
+            runIngot = match.recipe.ingot();
+            runSlag = match.recipe.slag();
+            runBlock = match.recipe.block();
+            runLeft = cyclesOf(runIngot, runBlock);
+            for (int i = 0; i < runLeft; i++) {
+                ICUtils.consumeOne(inventory, INPUT_A + match.first);
+                if (match.second >= 0) { ICUtils.consumeOne(inventory, INPUT_A + match.second); }
+            }
+        }
+
+        private void updateFill(ReverberatoryRecipes.Match match) {
+            ItemStack ingot = ingotOf(match);
+            if (ingot.isEmpty() || blockOf(match).isEmpty()) { fill = progress * 1000 / CYCLE_TICKS; }
+            else { fill = Math.min(1000, (pending * CYCLE_TICKS + progress * ingot.getCount()) * 1000 / (BLOCK_INGOTS * CYCLE_TICKS)); }
+        }
+
         private boolean flushPending() {
-            int moved = Math.min(pending, room(inventory.get(PRODUCT_SLOT), pendingOut));
+            int moved = Math.min(pending, room(inventory.get(LEFTOVER_SLOT), pendingOut));
             if (moved <= 0) { return false; }
-            add(PRODUCT_SLOT, ItemHandlerHelper.copyStackWithSize(pendingOut, moved));
+            add(LEFTOVER_SLOT, ItemHandlerHelper.copyStackWithSize(pendingOut, moved));
             pending -= moved;
             if (pending == 0) { pendingOut = ItemStack.EMPTY; }
             return true;
         }
 
-        private boolean canOutput(ReverberatoryRecipes.Match match) {
-            ItemStack slag = match.recipe.slag();
+        private boolean canOutput(ItemStack ingot, ItemStack slag, ItemStack block) {
             if (!slag.isEmpty() && room(inventory.get(SLAG_SLOT), slag) < slag.getCount()) { return false; }
-            ItemStack ingot = match.recipe.ingot();
-            ItemStack block = blockMode ? match.recipe.block() : ItemStack.EMPTY;
-            if (block.isEmpty()) { return room(inventory.get(PRODUCT_SLOT), ingot) >= ingot.getCount(); }
+            if (block.isEmpty()) { return outSlot(ingot, ingot.getCount()) >= 0; }
             if (pending > 0 && !ItemHandlerHelper.canItemStacksStack(pendingOut, ingot)) { return false; }
-            return pending + ingot.getCount() < BLOCK_INGOTS || room(inventory.get(PRODUCT_SLOT), block) >= block.getCount();
+            int total = pending + ingot.getCount();
+            if (total < BLOCK_INGOTS) { return true; }
+            int left = total % BLOCK_INGOTS;
+            return blockSlot(block, ingot, left) >= 0;
         }
 
-        private void complete(ReverberatoryRecipes.Match match) {
-            ICUtils.consumeOne(inventory, INPUT_A + match.first);
-            if (match.second >= 0) { ICUtils.consumeOne(inventory, INPUT_A + match.second); }
-            ItemStack slag = match.recipe.slag();
+        private int blockSlot(ItemStack block, ItemStack ingot, int left) {
+            for (int slot : new int[]{PRODUCT_SLOT, LEFTOVER_SLOT}) {
+                int other = slot == PRODUCT_SLOT ? LEFTOVER_SLOT : PRODUCT_SLOT;
+                if (room(inventory.get(slot), block) >= block.getCount() && (left == 0 || room(inventory.get(other), ingot) >= left)) { return slot; }
+            }
+            return -1;
+        }
+
+        private int outSlot(ItemStack stack, int count) {
+            if (room(inventory.get(PRODUCT_SLOT), stack) >= count) { return PRODUCT_SLOT; }
+            return room(inventory.get(LEFTOVER_SLOT), stack) >= count ? LEFTOVER_SLOT : -1;
+        }
+
+        private boolean applyRequests(boolean idle) {
+            boolean applied = false;
+            if (requestedMode != null && progress == 0 && runLeft == 0) {
+                mode = requestedMode;
+                requestedMode = null;
+                applied = true;
+            }
+            if (requestedBlock >= 0 && progress == 0 && runLeft == 0 && (pending == 0 || idle)) {
+                blockMode = requestedBlock == 1;
+                requestedBlock = -1;
+                applied = true;
+            }
+            return applied;
+        }
+
+        private void complete() {
+            ItemStack slag = runSlag;
+            ItemStack ingot = runIngot;
+            ItemStack block = blockMode ? runBlock : ItemStack.EMPTY;
+            runLeft--;
             if (!slag.isEmpty()) { add(SLAG_SLOT, slag); }
-            ItemStack ingot = match.recipe.ingot();
-            ItemStack block = blockMode ? match.recipe.block() : ItemStack.EMPTY;
-            if (block.isEmpty()) { add(PRODUCT_SLOT, ingot); }
+            if (block.isEmpty()) { add(outSlot(ingot, ingot.getCount()), ingot); }
             else {
                 pending += ingot.getCount();
                 pendingOut = ItemHandlerHelper.copyStackWithSize(ingot, 1);
+                int slot = pending >= BLOCK_INGOTS ? blockSlot(block, pendingOut, pending % BLOCK_INGOTS) : -1;
                 while (pending >= BLOCK_INGOTS) {
-                    add(PRODUCT_SLOT, block);
+                    add(slot, block);
                     pending -= BLOCK_INGOTS;
                 }
+                if (slot >= 0 && pending > 0) {
+                    add(slot == PRODUCT_SLOT ? LEFTOVER_SLOT : PRODUCT_SLOT, ItemHandlerHelper.copyStackWithSize(pendingOut, pending));
+                    pending = 0;
+                }
                 if (pending == 0) { pendingOut = ItemStack.EMPTY; }
+            }
+            if (runLeft == 0) {
+                runIngot = ItemStack.EMPTY;
+                runSlag = ItemStack.EMPTY;
+                runBlock = ItemStack.EMPTY;
             }
             progress = 0;
         }
@@ -280,10 +382,19 @@ public class ReverberatoryLogic implements IMultiblockLogic<ReverberatoryLogic.S
             nbt.putInt("progress", progress);
             nbt.putInt("mode", mode.ordinal());
             nbt.putBoolean("blockMode", blockMode);
+            nbt.putInt("requestedMode", requestedMode == null ? -1 : requestedMode.ordinal());
+            nbt.putInt("requestedBlock", requestedBlock);
             nbt.putInt("pending", pending);
             if (pending > 0) { nbt.put("pendingOut", pendingOut.save(new CompoundTag())); }
+            nbt.putInt("runLeft", runLeft);
+            if (runLeft > 0) {
+                nbt.put("runIngot", runIngot.save(new CompoundTag()));
+                nbt.put("runSlag", runSlag.save(new CompoundTag()));
+                nbt.put("runBlock", runBlock.save(new CompoundTag()));
+            }
             door.write(nbt);
             nbt.putBoolean("streaming", streaming);
+            nbt.putBoolean("slagging", slagging);
             nbt.putBoolean("active", active);
         }
 
@@ -294,38 +405,65 @@ public class ReverberatoryLogic implements IMultiblockLogic<ReverberatoryLogic.S
             progress = nbt.getInt("progress");
             mode = nbt.contains("mode") ? ReverberatoryMode.fromOrdinal(nbt.getInt("mode")) : ReverberatoryMode.AUTOMATIC;
             blockMode = nbt.getBoolean("blockMode");
+            requestedMode = nbt.contains("requestedMode") && nbt.getInt("requestedMode") >= 0 ? ReverberatoryMode.fromOrdinal(nbt.getInt("requestedMode")) : null;
+            requestedBlock = nbt.contains("requestedBlock") ? nbt.getInt("requestedBlock") : -1;
             pending = Math.max(0, Math.min(BLOCK_INGOTS - 1, nbt.getInt("pending")));
             pendingOut = pending > 0 ? ItemStack.of(nbt.getCompound("pendingOut")) : ItemStack.EMPTY;
+            runLeft = Math.max(0, nbt.getInt("runLeft"));
+            runIngot = runLeft > 0 ? ItemStack.of(nbt.getCompound("runIngot")) : ItemStack.EMPTY;
+            runSlag = runLeft > 0 ? ItemStack.of(nbt.getCompound("runSlag")) : ItemStack.EMPTY;
+            runBlock = runLeft > 0 ? ItemStack.of(nbt.getCompound("runBlock")) : ItemStack.EMPTY;
             door.read(nbt);
             streaming = nbt.getBoolean("streaming");
+            slagging = nbt.getBoolean("slagging");
             active = nbt.getBoolean("active");
         }
 
         public NonNullList<ItemStack> getInventory() { return inventory; }
 
+        private int takeSlot(BlockPos cell) {
+            if (SLAG_CELL.equals(cell)) { return inventory.get(SLAG_SLOT).isEmpty() ? -1 : SLAG_SLOT; }
+            if (!PRODUCT_CELL.equals(cell)) { return -1; }
+            for (int slot : new int[]{PRODUCT_SLOT, LEFTOVER_SLOT}) {
+                if (inventory.get(slot).getItem() instanceof BlockItem) { return slot; }
+            }
+            for (int slot : new int[]{PRODUCT_SLOT, LEFTOVER_SLOT}) {
+                if (!inventory.get(slot).isEmpty()) { return slot; }
+            }
+            return -1;
+        }
+
         public boolean isActive() { return active; }
 
-        public ReverberatoryMode getMode() { return mode; }
+        public ReverberatoryMode getShownMode() { return requestedMode != null ? requestedMode : mode; }
 
         public void nextMode() {
-            mode = mode.next();
+            requestedMode = getShownMode().next();
+            if (requestedMode == mode) { requestedMode = null; }
+            applyRequests(false);
             changed();
         }
 
         public boolean isBlockMode() { return blockMode; }
 
+        public boolean isShownBlockMode() { return requestedBlock >= 0 ? requestedBlock == 1 : blockMode; }
+
         public void toggleBlockMode() {
-            blockMode = !blockMode;
+            requestedBlock = isShownBlockMode() ? 0 : 1;
+            if ((requestedBlock == 1) == blockMode) { requestedBlock = -1; }
+            applyRequests(false);
             changed();
         }
 
-        public int getProgress() { return progress; }
+        public int getFill() { return fill; }
 
         public int getBurn() { return burn; }
 
         public int getBurnMax() { return burnMax; }
 
         public boolean isStreaming() { return streaming; }
+
+        public boolean isSlagging() { return slagging; }
 
         public StoneDoor getDoor() { return door; }
 

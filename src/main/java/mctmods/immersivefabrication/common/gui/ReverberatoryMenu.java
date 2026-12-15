@@ -23,7 +23,7 @@ public class ReverberatoryMenu extends BaseContainerMenu {
     public static final int MODE_BUTTON = 0;
     public static final int OUTPUT_BUTTON = 1;
     private final ReverberatoryLogic.State state;
-    private int progress;
+    private int fill;
     private int burn;
     private int burnMax;
     private int mode = ReverberatoryMode.AUTOMATIC.ordinal();
@@ -41,18 +41,19 @@ public class ReverberatoryMenu extends BaseContainerMenu {
     protected ReverberatoryMenu(BaseContainerMenu.MenuContext ctx, Inventory inventoryPlayer, IItemHandler slots, @Nullable ReverberatoryLogic.State state) {
         super(ctx);
         this.state = state;
-        addSlot(new ModSlot.Fuel(slots, ReverberatoryLogic.FUEL_SLOT, 52, 53));
-        addSlot(new ModSlot.Fuel(slots, ReverberatoryLogic.INPUT_A, 38, 17));
-        addSlot(new ModSlot.Fuel(slots, ReverberatoryLogic.INPUT_B, 66, 17));
-        addSlot(new ModSlot.Output(slots, ReverberatoryLogic.SLAG_SLOT, 120, 57));
-        addSlot(new ModSlot.Output(slots, ReverberatoryLogic.PRODUCT_SLOT, 120, 35));
+        addSlot(new ModSlot.Fuel(slots, ReverberatoryLogic.FUEL_SLOT, 44, 53));
+        addSlot(new ModSlot.Fuel(slots, ReverberatoryLogic.INPUT_A, 30, 17));
+        addSlot(new ModSlot.Fuel(slots, ReverberatoryLogic.INPUT_B, 58, 17));
+        addSlot(new ModSlot.Output(slots, ReverberatoryLogic.SLAG_SLOT, 114, 53));
+        addSlot(new ModSlot.Output(slots, ReverberatoryLogic.PRODUCT_SLOT, 100, 17));
+        addSlot(new ModSlot.Output(slots, ReverberatoryLogic.LEFTOVER_SLOT, 128, 17));
         ownSlotCount = ReverberatoryLogic.SLOTS;
         addPlayerInventorySlots(inventoryPlayer);
-        addGenericData(MenuSyncData.int32(() -> state != null ? state.getProgress() : progress, i -> progress = i));
+        addGenericData(MenuSyncData.int32(() -> state != null ? state.getFill() : fill, i -> fill = i));
         addGenericData(MenuSyncData.int32(() -> state != null ? state.getBurn() : burn, i -> burn = i));
         addGenericData(MenuSyncData.int32(() -> state != null ? state.getBurnMax() : burnMax, i -> burnMax = i));
-        addGenericData(MenuSyncData.int32(() -> state != null ? state.getMode().ordinal() : mode, i -> mode = i));
-        addGenericData(MenuSyncData.int32(() -> state != null ? (state.isBlockMode() ? 1 : 0) : blockMode, i -> blockMode = i));
+        addGenericData(MenuSyncData.int32(() -> state != null ? state.getShownMode().ordinal() : mode, i -> mode = i));
+        addGenericData(MenuSyncData.int32(() -> state != null ? (state.isShownBlockMode() ? 1 : 0) : blockMode, i -> blockMode = i));
     }
 
     @Override public boolean clickMenuButton(@Nonnull Player player, int id) {
@@ -63,7 +64,7 @@ public class ReverberatoryMenu extends BaseContainerMenu {
         return true;
     }
 
-    public int getProgress() { return progress; }
+    public int getFill() { return fill; }
 
     public int getBurn() { return burn; }
 
