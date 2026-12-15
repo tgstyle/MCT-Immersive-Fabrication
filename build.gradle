@@ -137,7 +137,7 @@ dependencies {
     }
     if (ifJar != null) { runtimeOnly files(ifJar) }
     runtimeOnly(rfg.deobf("curse.maven:${common.engs_version}") as String)
-    runtimeOnly(rfg.deobf("${common.mjei_version}") as String)
+    implementation(rfg.deobf("${common.mjei_version}") as String)
     runtimeOnly(rfg.deobf("curse.maven:${common.imme_version}") as String)
     compileOnly(rfg.deobf("curse.maven:${common.imme_version}") as String)
     runtimeOnly(common.mxbt_version as String) { transitive = false }

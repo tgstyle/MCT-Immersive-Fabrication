@@ -2,6 +2,7 @@ package mctmods.immersivefabrication.common.recipes;
 
 import mctmods.immersivefabrication.common.multiblocks.stone.ReverberatoryMode;
 import mctmods.immersivefabrication.common.util.IFabItemNames;
+import mctmods.immersivefabrication.common.util.OreStacks;
 import mctmods.immersivefabrication.ImmersiveFabrication;
 import mctmods.immersivefabrication.core.integration.immersiveengineering.ReverberatoryIERecipes;
 import mctmods.immersivefabrication.core.registration.IFabItems;
@@ -131,19 +132,19 @@ public final class ReverberatoryRecipes {
     private static void addSingle(List<ReverberatoryRecipe> list, String name, String form, ItemStack slag) {
         if (!isForm(name, form)) { return; }
         ItemStack ingot = ownPreferred(INGOT + name.substring(form.length()));
-        if (!ingot.isEmpty()) { list.add(ReverberatoryRecipe.single(oreMatcher(name), ingot, slag)); }
+        if (!ingot.isEmpty()) { list.add(ReverberatoryRecipe.single(oreMatcher(name), OreStacks.of(name), ingot, slag)); }
     }
 
     private static void addAlloy(List<ReverberatoryRecipe> list, String result, String metalA, String metalB) {
         ItemStack ingot = ownPreferred(INGOT + result);
         if (ingot.isEmpty()) { return; }
         ingot.setCount(ALLOY_OUTPUT);
-        list.add(ReverberatoryRecipe.alloy(metalMatcher(metalA), metalMatcher(metalB), ingot));
+        list.add(ReverberatoryRecipe.alloy(metalMatcher(metalA), OreStacks.of(INGOT + metalA, DUST + metalA), metalMatcher(metalB), OreStacks.of(INGOT + metalB, DUST + metalB), ingot));
     }
 
     private static void addSteel(List<ReverberatoryRecipe> list) {
         ItemStack ingot = ownPreferred(INGOT + "Steel");
-        if (!ingot.isEmpty()) { list.add(ReverberatoryRecipe.alloy(metalMatcher("Iron"), oreMatcher(DUST + "Coke"), ingot)); }
+        if (!ingot.isEmpty()) { list.add(ReverberatoryRecipe.alloy(metalMatcher("Iron"), OreStacks.of(INGOT + "Iron", DUST + "Iron"), oreMatcher(DUST + "Coke"), OreStacks.of(DUST + "Coke"), ingot)); }
     }
 
     private static boolean isForm(String name, String prefix) { return name.length() > prefix.length() && name.startsWith(prefix) && Character.isUpperCase(name.charAt(prefix.length())); }

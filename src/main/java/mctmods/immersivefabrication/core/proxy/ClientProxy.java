@@ -4,6 +4,7 @@ import mctmods.immersivefabrication.ImmersiveFabrication;
 import mctmods.immersivefabrication.client.gui.GuiCokeOven;
 import mctmods.immersivefabrication.client.gui.GuiReverberatoryFurnace;
 import mctmods.immersivefabrication.client.gui.GuiTarStill;
+import mctmods.immersivefabrication.client.integration.jei.IFabMultiblockIngredients;
 import mctmods.immersivefabrication.client.manual.IFabManual;
 import mctmods.immersivefabrication.client.renderer.CokeOvenRenderer;
 import mctmods.immersivefabrication.client.renderer.IndustrialPumpRenderer;
@@ -23,6 +24,7 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.client.registry.ClientRegistry;
+import net.minecraftforge.fml.common.Loader;
 
 @SuppressWarnings("unused")
 public class ClientProxy extends CommonProxy {
@@ -35,6 +37,8 @@ public class ClientProxy extends CommonProxy {
         ClientRegistry.bindTileEntitySpecialRenderer(TileEntityReverberatoryFurnaceMaster.class, new ReverberatoryFurnaceRenderer());
         SplitModelHandler.register(ImmersiveFabrication.MODID, "stone_multiblock_reverberatory_furnace", () -> ReverberatoryFurnaceMultiblock.instance);
     }
+
+    @Override public void init() { if (Loader.isModLoaded("jei")) { IFabMultiblockIngredients.init(); } }
 
     @Override public void postInit() {
         super.postInit();

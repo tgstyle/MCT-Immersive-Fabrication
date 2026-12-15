@@ -2,6 +2,8 @@ package mctmods.immersivefabrication.common.recipes;
 
 import net.minecraft.item.ItemStack;
 
+import java.util.Collections;
+import java.util.List;
 import java.util.function.Predicate;
 
 public final class ReverberatoryRecipe {
@@ -10,20 +12,28 @@ public final class ReverberatoryRecipe {
     private final Predicate<ItemStack> inputA;
     private final Predicate<ItemStack> inputB;
     private final boolean furnaceOnly;
+    private final List<ItemStack> inputsA;
+    private final List<ItemStack> inputsB;
 
-    private ReverberatoryRecipe(Predicate<ItemStack> inputA, Predicate<ItemStack> inputB, ItemStack ingot, ItemStack slag, boolean furnaceOnly) {
+    private ReverberatoryRecipe(Predicate<ItemStack> inputA, List<ItemStack> inputsA, Predicate<ItemStack> inputB, List<ItemStack> inputsB, ItemStack ingot, ItemStack slag, boolean furnaceOnly) {
         this.inputA = inputA;
+        this.inputsA = inputsA;
         this.inputB = inputB;
+        this.inputsB = inputsB;
         this.ingot = ingot.copy();
         this.slag = slag.copy();
         this.furnaceOnly = furnaceOnly;
     }
 
-    public static ReverberatoryRecipe single(Predicate<ItemStack> input, ItemStack ingot, ItemStack slag) { return new ReverberatoryRecipe(input, null, ingot, slag, false); }
+    public static ReverberatoryRecipe single(Predicate<ItemStack> input, List<ItemStack> inputs, ItemStack ingot, ItemStack slag) { return new ReverberatoryRecipe(input, inputs, null, Collections.emptyList(), ingot, slag, false); }
 
-    public static ReverberatoryRecipe smelting(Predicate<ItemStack> input, ItemStack output, ItemStack slag) { return new ReverberatoryRecipe(input, null, output, slag, true); }
+    public static ReverberatoryRecipe smelting(Predicate<ItemStack> input, List<ItemStack> inputs, ItemStack output, ItemStack slag) { return new ReverberatoryRecipe(input, inputs, null, Collections.emptyList(), output, slag, true); }
 
-    public static ReverberatoryRecipe alloy(Predicate<ItemStack> inputA, Predicate<ItemStack> inputB, ItemStack ingot) { return new ReverberatoryRecipe(inputA, inputB, ingot, ItemStack.EMPTY, false); }
+    public static ReverberatoryRecipe alloy(Predicate<ItemStack> inputA, List<ItemStack> inputsA, Predicate<ItemStack> inputB, List<ItemStack> inputsB, ItemStack ingot) { return new ReverberatoryRecipe(inputA, inputsA, inputB, inputsB, ingot, ItemStack.EMPTY, false); }
+
+    public List<ItemStack> getInputsA() { return inputsA; }
+
+    public List<ItemStack> getInputsB() { return inputsB; }
 
     public ItemStack getIngot() { return ingot.copy(); }
 

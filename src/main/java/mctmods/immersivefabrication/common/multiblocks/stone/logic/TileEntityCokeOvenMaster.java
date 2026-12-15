@@ -35,6 +35,8 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 public class TileEntityCokeOvenMaster extends TileEntityCokeOvenSlave implements IICInventory, ICBlockInterfaces.IActiveState, ICFluidTank.TankListener, StoneItemInputHolder {
+    public static final String COAL_BLOCK_ORE = "blockCoal";
+    public static final String FLUE_GAS = "fluegas";
     public static final int COOK_UNITS = 19200;
     public static final int GAS_PER_BLOCK = 2000;
     public static final int FLUE_BURN_TICKS_PER_MB = 4;
@@ -284,7 +286,7 @@ public class TileEntityCokeOvenMaster extends TileEntityCokeOvenSlave implements
         }
     }
 
-    @Nullable private static Fluid flueGas() { return FluidRegistry.getFluid("fluegas"); }
+    @Nullable private static Fluid flueGas() { return FluidRegistry.getFluid(FLUE_GAS); }
 
     private static Fluid rawGas() { return IFabFluids.cokeOvenGas; }
 
@@ -296,7 +298,7 @@ public class TileEntityCokeOvenMaster extends TileEntityCokeOvenSlave implements
         return new ItemStack(IFabBlocks.stoneDecoration, 1, StoneDecorationType.COAL_COKE.getMeta());
     }
 
-    public static boolean isCoalBlock(ItemStack stack) { return !stack.isEmpty() && BlockMatcher.hasOreName(stack, "blockCoal"); }
+    public static boolean isCoalBlock(ItemStack stack) { return !stack.isEmpty() && BlockMatcher.hasOreName(stack, COAL_BLOCK_ORE); }
 
     public static boolean isCokeBlock(ItemStack stack) { return !stack.isEmpty() && BlockMatcher.hasOreName(stack, "blockFuelCoke"); }
 

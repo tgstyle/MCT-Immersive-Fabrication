@@ -1,6 +1,7 @@
 package mctmods.immersivefabrication.core.integration.immersiveengineering;
 
 import mctmods.immersivefabrication.common.recipes.ReverberatoryRecipe;
+import mctmods.immersivefabrication.common.util.OreStacks;
 
 import blusunrize.immersiveengineering.api.IEApi;
 import blusunrize.immersiveengineering.api.crafting.AlloyRecipe;
@@ -38,14 +39,14 @@ public final class ReverberatoryIERecipes {
         boolean ore = ORES.equals(recipe.specialRecipeType);
         ItemStack ingot = recipe.output.copy();
         if (ore) { ingot.setCount(Math.max(1, ingot.getCount() / 2)); }
-        rows.add(ReverberatoryRecipe.single(recipe.input::matchesItemStack, ingot, ore ? recipe.slag : ItemStack.EMPTY));
+        rows.add(ReverberatoryRecipe.single(recipe.input::matchesItemStack, OreStacks.ofAll(recipe.input.getSizedStackList()), ingot, ore ? recipe.slag : ItemStack.EMPTY));
     }
 
     private static void addAlloy(List<ReverberatoryRecipe> rows, IngredientStack inputA, IngredientStack inputB, ItemStack output) {
         ItemStack exampleA = inputA.getExampleStack();
         ItemStack exampleB = inputB.getExampleStack();
         if (exampleA.isEmpty() || exampleB.isEmpty() || output.isEmpty() || contains(rows, exampleA, exampleB)) { return; }
-        rows.add(ReverberatoryRecipe.alloy(inputA::matchesItemStack, inputB::matchesItemStack, output));
+        rows.add(ReverberatoryRecipe.alloy(inputA::matchesItemStack, OreStacks.ofAll(inputA.getSizedStackList()), inputB::matchesItemStack, OreStacks.ofAll(inputB.getSizedStackList()), output));
     }
 
     private static boolean contains(List<ReverberatoryRecipe> rows, ItemStack a, ItemStack b) {

@@ -2,6 +2,7 @@ package mctmods.immersivefabrication.common.recipes;
 
 import mctmods.immersivefabrication.ImmersiveFabrication;
 import mctmods.immersivefabrication.common.util.IFabItemNames;
+import mctmods.immersivefabrication.common.util.OreStacks;
 import mctmods.immersivefabrication.core.IFabCommonConfig;
 import mctmods.immersivefabrication.core.registration.IFabItems;
 
@@ -42,7 +43,7 @@ public final class ReverberatorySmelting {
             List<ItemStack> examples = examples(key);
             if (!passes(examples, output, allow, deny) || covered(existing, examples)) { continue; }
             boolean ingot = hasOreName(output, INGOT) && isOreInput(examples);
-            rows.add(ReverberatoryRecipe.smelting(stack -> OreDictionary.itemMatches(key, stack, false), output, ingot ? slag : ItemStack.EMPTY));
+            rows.add(ReverberatoryRecipe.smelting(stack -> OreDictionary.itemMatches(key, stack, false), OreStacks.ofAll(examples), output, ingot ? slag : ItemStack.EMPTY));
         }
         return rows;
     }
