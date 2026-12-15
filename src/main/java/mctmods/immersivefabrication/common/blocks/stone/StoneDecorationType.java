@@ -8,5 +8,6 @@ public enum StoneDecorationType implements IBlockEnum {
     BLAST_BRICK,
     BLAST_BRICK_REINFORCED,
     ALLOY_BRICK,
-    COAL_COKE
+    COAL_COKE,
+    ALLOY_BRICK_REINFORCED
 }

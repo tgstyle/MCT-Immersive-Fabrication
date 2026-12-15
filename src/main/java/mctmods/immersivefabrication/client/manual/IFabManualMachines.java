@@ -2,6 +2,7 @@ package mctmods.immersivefabrication.client.manual;
 
 import mctmods.immersivefabrication.common.blocks.metal.structure.StructureType;
 import mctmods.immersivefabrication.common.multiblocks.stone.CokeOvenMultiblock;
+import mctmods.immersivefabrication.common.multiblocks.stone.ReverberatoryFurnaceMultiblock;
 import mctmods.immersivefabrication.common.multiblocks.stone.TarStillMultiblock;
 import mctmods.immersivefabrication.core.registration.IFabBlocks;
 
@@ -16,6 +17,11 @@ public class IFabManualMachines {
                 ICManual.text("ifabCokeOven1"),
                 ICManual.text("ifabCokeOven2"),
                 ICManual.text("ifabCokeOven3"));
+        ICManual.addEntry("ifabReverberatoryFurnace", IFabManual.CAT_MACHINES,
+                ICManual.multiblock("ifabReverberatoryFurnace0", ReverberatoryFurnaceMultiblock.instance),
+                ICManual.text("ifabReverberatoryFurnace1"),
+                ICManual.text("ifabReverberatoryFurnace2"),
+                ICManual.text("ifabReverberatoryFurnace3"));
         ICManual.addEntry("ifabTarStill", IFabManual.CAT_MACHINES,
                 ICManual.multiblock("ifabTarStill0", TarStillMultiblock.instance),
                 ICManual.text("ifabTarStill1"),

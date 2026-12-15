@@ -49,6 +49,8 @@ import mctmods.immersivefabrication.common.blocks.wooden.TreatedWoodType;
 import mctmods.immersivefabrication.common.multiblocks.stone.StoneMultiblockBlock;
 import mctmods.immersivefabrication.common.multiblocks.stone.logic.TileEntityCokeOvenMaster;
 import mctmods.immersivefabrication.common.multiblocks.stone.logic.TileEntityCokeOvenSlave;
+import mctmods.immersivefabrication.common.multiblocks.stone.logic.TileEntityReverberatoryFurnaceMaster;
+import mctmods.immersivefabrication.common.multiblocks.stone.logic.TileEntityReverberatoryFurnaceSlave;
 import mctmods.immersivefabrication.common.multiblocks.stone.logic.TileEntityTarStillMaster;
 import mctmods.immersivefabrication.common.multiblocks.stone.logic.TileEntityTarStillSlave;
 import mctmods.immersivefabrication.core.IFabCommonConfig;
@@ -130,6 +132,8 @@ public final class IFabBlocks {
         tile(TileEntityCokeOvenMaster.class, "coke_oven");
         tile(TileEntityTarStillSlave.class, "tar_still_slave");
         tile(TileEntityTarStillMaster.class, "tar_still");
+        tile(TileEntityReverberatoryFurnaceSlave.class, "reverberatory_furnace_slave");
+        tile(TileEntityReverberatoryFurnaceMaster.class, "reverberatory_furnace");
         flax = new FlaxBlock();
         steelLadder = new SteelLadderBlock();
         strength(steelLadder, 3.0F, 15.0F);

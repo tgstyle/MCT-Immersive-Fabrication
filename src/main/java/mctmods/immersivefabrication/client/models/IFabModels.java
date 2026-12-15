@@ -54,6 +54,7 @@ import net.minecraftforge.fml.relauncher.Side;
 import javax.annotation.Nullable;
 import javax.vecmath.Vector3f;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -69,6 +70,9 @@ public final class IFabModels {
     private static final int IRON_TINT = 0xFF9EA2A6;
     private static final String COKE_OVEN_BODY = ICObjParts.part("body");
     private static final String COKE_OVEN_DOOR = ICObjParts.BODY;
+    private static final String REVERBERATORY_ACTIVE = ICObjParts.part("active");
+    private static final String REVERBERATORY_DOOR = ICObjParts.part("door");
+    private static final String REVERBERATORY_DOOR_ACTIVE = ICObjParts.part("door_active");
 
     private IFabModels() {}
 
@@ -115,17 +119,26 @@ public final class IFabModels {
     }
 
     @SubscribeEvent(priority = EventPriority.HIGH) public static void bakeCokeOven(ModelBakeEvent event) {
-        IModel model = bakeStone(event, "block/multiblock/stone/coke_oven/coke_oven.obj", "stone_multiblock_coke_oven", COKE_OVEN_BODY);
+        IModel model = bakeStone(event, "block/multiblock/stone/coke_oven/coke_oven.obj", "stone_multiblock_coke_oven", variant -> ImmutableSet.of(COKE_OVEN_BODY));
         event.getModelRegistry().putObject(cokeOvenDoor(), ICObjParts.bake(model, COKE_OVEN_DOOR, part -> Optional.empty()));
     }
 
-    @SubscribeEvent(priority = EventPriority.HIGH) public static void bakeTarStill(ModelBakeEvent event) { bakeStone(event, "block/multiblock/stone/tar_still/tar_still.obj", "stone_multiblock_tar_still", ICObjParts.BODY); }
+    @SubscribeEvent(priority = EventPriority.HIGH) public static void bakeTarStill(ModelBakeEvent event) { bakeStone(event, "block/multiblock/stone/tar_still/tar_still.obj", "stone_multiblock_tar_still", variant -> ImmutableSet.of(ICObjParts.BODY)); }
 
-    private static IModel bakeStone(ModelBakeEvent event, String objPath, String blockstate, String bodyPart) {
+    @SubscribeEvent(priority = EventPriority.HIGH) public static void bakeReverberatoryFurnace(ModelBakeEvent event) {
+        IModel model = bakeStone(event, "block/multiblock/stone/reverberatory_furnace/reverberatory_furnace.obj", "stone_multiblock_reverberatory_furnace", variant -> ImmutableSet.of(ICObjParts.BODY));
+        event.getModelRegistry().putObject(reverberatoryDoor(false), bakeParts(model, ImmutableSet.of(REVERBERATORY_DOOR), part -> Optional.empty()));
+        event.getModelRegistry().putObject(reverberatoryDoor(true), bakeParts(model, ImmutableSet.of(REVERBERATORY_DOOR_ACTIVE), part -> Optional.empty()));
+        event.getModelRegistry().putObject(reverberatoryGlow(), bakeParts(model, ImmutableSet.of(REVERBERATORY_ACTIVE), part -> Optional.empty()));
+    }
+
+    private static IBakedModel bakeParts(IModel model, Set<String> parts, IModelState rest) { return model.bake(ICObjParts.only(parts, rest), DefaultVertexFormats.ITEM, ModelLoader.defaultTextureGetter()); }
+
+    private static IModel bakeStone(ModelBakeEvent event, String objPath, String blockstate, Function<String, Set<String>> bodyParts) {
         IModel model = ICObjParts.obj(new ResourceLocation(ImmersiveFabrication.MODID, objPath));
         ResourceLocation name = Objects.requireNonNull(IFabBlocks.stoneMultiblock.getRegistryName());
         IRegistry<ModelResourceLocation, IBakedModel> registry = event.getModelRegistry();
-        Map<Float, IBakedModel> bodies = new HashMap<>();
+        Map<List<Object>, IBakedModel> bodies = new HashMap<>();
         for (ModelResourceLocation key : new ArrayList<>(registry.getKeys())) {
             String variant = key.getVariant();
             if (!key.getNamespace().equals(name.getNamespace()) || !key.getPath().equals(blockstate) || !"false".equals(SplitModelHandler.variantValue(variant, "_0multiblockslave"))) { continue; }
@@ -133,12 +146,21 @@ public final class IFabModels {
             EnumFacing facing = facingName == null ? null : EnumFacing.byName(facingName);
             if (facing == null) { continue; }
             float rotation = StoneMultiblocks.yRotation(facing);
-            registry.putObject(key, bodies.computeIfAbsent(rotation, angle -> ICObjParts.bake(model, bodyPart, ICObjParts.moved(TRSRTransformation.blockCenterToCorner(new TRSRTransformation(null, TRSRTransformation.quatFromXYZDegrees(new Vector3f(0.0F, angle, 0.0F)), null, null))))));
+            Set<String> parts = bodyParts.apply(variant);
+            registry.putObject(key, bodies.computeIfAbsent(Arrays.asList(rotation, parts), id -> bakeParts(model, parts, ICObjParts.moved(TRSRTransformation.blockCenterToCorner(new TRSRTransformation(null, TRSRTransformation.quatFromXYZDegrees(new Vector3f(0.0F, rotation, 0.0F)), null, null))))));
         }
         return model;
     }
 
     private static ModelResourceLocation cokeOvenDoor() { return new ModelResourceLocation(Objects.requireNonNull(IFabBlocks.stoneMultiblock.getRegistryName()), "inventory,type=coke_oven_door"); }
+
+    private static ModelResourceLocation reverberatoryDoor(boolean active) { return new ModelResourceLocation(Objects.requireNonNull(IFabBlocks.stoneMultiblock.getRegistryName()), "inventory,type=reverberatory_furnace_door" + (active ? "_active" : "")); }
+
+    private static ModelResourceLocation reverberatoryGlow() { return new ModelResourceLocation(Objects.requireNonNull(IFabBlocks.stoneMultiblock.getRegistryName()), "inventory,type=reverberatory_furnace_active"); }
+
+    public static List<BakedQuad> reverberatoryDoorQuads(boolean active) { return Minecraft.getMinecraft().getRenderItem().getItemModelMesher().getModelManager().getModel(reverberatoryDoor(active)).getQuads(null, null, 0L); }
+
+    public static List<BakedQuad> reverberatoryGlowQuads() { return Minecraft.getMinecraft().getRenderItem().getItemModelMesher().getModelManager().getModel(reverberatoryGlow()).getQuads(null, null, 0L); }
 
     public static List<BakedQuad> cokeOvenDoorQuads() { return Minecraft.getMinecraft().getRenderItem().getItemModelMesher().getModelManager().getModel(cokeOvenDoor()).getQuads(null, null, 0L); }
 

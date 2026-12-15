@@ -2,9 +2,11 @@ package mctmods.immersivefabrication.core.proxy;
 
 import mctmods.immersivefabrication.ImmersiveFabrication;
 import mctmods.immersivefabrication.common.gui.ContainerCokeOven;
+import mctmods.immersivefabrication.common.gui.ContainerReverberatoryFurnace;
 import mctmods.immersivefabrication.common.gui.ContainerTarStill;
 import mctmods.immersivefabrication.common.gui.IFabGuiIds;
 import mctmods.immersivefabrication.common.multiblocks.stone.logic.TileEntityCokeOvenMaster;
+import mctmods.immersivefabrication.common.multiblocks.stone.logic.TileEntityReverberatoryFurnaceMaster;
 
 import mctmods.immersivefabrication.common.multiblocks.stone.logic.TileEntityTarStillMaster;
 
@@ -20,6 +22,7 @@ public class IFabGuiHandler implements IGuiHandler {
         TileEntity tile = world.getTileEntity(new BlockPos(x, y, z));
         if (id == IFabGuiIds.COKE_OVEN && tile instanceof TileEntityCokeOvenMaster) { return new ContainerCokeOven(player.inventory, (TileEntityCokeOvenMaster) tile); }
         if (id == IFabGuiIds.TAR_STILL && tile instanceof TileEntityTarStillMaster) { return new ContainerTarStill(player.inventory, (TileEntityTarStillMaster) tile); }
+        if (id == IFabGuiIds.REVERBERATORY_FURNACE && tile instanceof TileEntityReverberatoryFurnaceMaster) { return new ContainerReverberatoryFurnace(player.inventory, (TileEntityReverberatoryFurnaceMaster) tile); }
         return null;
     }
 

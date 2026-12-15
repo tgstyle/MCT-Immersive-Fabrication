@@ -2,6 +2,8 @@ package mctmods.immersivefabrication.common.multiblocks.stone;
 
 import mctmods.immersivefabrication.common.multiblocks.stone.logic.TileEntityCokeOvenMaster;
 import mctmods.immersivefabrication.common.multiblocks.stone.logic.TileEntityCokeOvenSlave;
+import mctmods.immersivefabrication.common.multiblocks.stone.logic.TileEntityReverberatoryFurnaceMaster;
+import mctmods.immersivefabrication.common.multiblocks.stone.logic.TileEntityReverberatoryFurnaceSlave;
 import mctmods.immersivefabrication.common.multiblocks.stone.logic.TileEntityTarStillMaster;
 import mctmods.immersivefabrication.common.multiblocks.stone.logic.TileEntityTarStillSlave;
 import mctmods.immersivefabrication.core.util.IFabContext;
@@ -42,6 +44,8 @@ public class StoneMultiblockBlock extends ICBlockMultiblock<StoneMultiblockType>
             case COKE_OVEN_SLAVE: return new TileEntityCokeOvenSlave();
             case TAR_STILL: return new TileEntityTarStillMaster();
             case TAR_STILL_SLAVE: return new TileEntityTarStillSlave();
+            case REVERBERATORY_FURNACE: return new TileEntityReverberatoryFurnaceMaster();
+            case REVERBERATORY_FURNACE_SLAVE: return new TileEntityReverberatoryFurnaceSlave();
         }
         return null;
     }

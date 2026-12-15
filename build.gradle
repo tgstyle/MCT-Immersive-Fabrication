@@ -89,7 +89,7 @@ base { archivesName = modarchivename }
 
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(common.jdkv_version)
+        languageVersion = JavaLanguageVersion.of(common.jdkv_version as int)
         vendor = JvmVendorSpec.ADOPTIUM
     }
 }
@@ -139,7 +139,8 @@ dependencies {
     runtimeOnly(rfg.deobf("curse.maven:${common.engs_version}") as String)
     runtimeOnly(rfg.deobf("${common.mjei_version}") as String)
     runtimeOnly(rfg.deobf("curse.maven:${common.imme_version}") as String)
-    runtimeOnly(common.mxbt_version) { transitive = false }
+    compileOnly(rfg.deobf("curse.maven:${common.imme_version}") as String)
+    runtimeOnly(common.mxbt_version as String) { transitive = false }
     clientRuntime(rfg.deobf("curse.maven:${common.mtop_version}") as String)
     clientRuntime(rfg.deobf("curse.maven:${common.hwya_version}") as String)
 }

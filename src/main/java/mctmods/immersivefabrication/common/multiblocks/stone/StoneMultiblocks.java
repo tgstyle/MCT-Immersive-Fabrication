@@ -13,7 +13,7 @@ import java.util.Arrays;
 import java.util.Collection;
 
 public final class StoneMultiblocks {
-    private static final Collection<String> NAMES = Arrays.asList("IFab:CokeOven", "IFab:TarStill");
+    private static final Collection<String> NAMES = Arrays.asList("IFab:CokeOven", "IFab:TarStill", "IFab:ReverberatoryFurnace");
 
     private StoneMultiblocks() {}
 
