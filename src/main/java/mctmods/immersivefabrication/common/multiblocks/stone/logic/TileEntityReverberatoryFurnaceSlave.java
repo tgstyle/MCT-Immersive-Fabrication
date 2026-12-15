@@ -3,22 +3,29 @@ package mctmods.immersivefabrication.common.multiblocks.stone.logic;
 import mctmods.immersivefabrication.common.gui.IFabGuiIds;
 import mctmods.immersivefabrication.common.multiblocks.stone.ReverberatoryBasin;
 import mctmods.immersivefabrication.common.multiblocks.stone.ReverberatoryFurnaceMultiblock;
+import mctmods.immersivefabrication.common.util.StoneDoorShape;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
+import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.items.CapabilityItemHandler;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import java.util.Collections;
+import java.util.List;
 
 public class TileEntityReverberatoryFurnaceSlave extends StoneSlaveBase<TileEntityReverberatoryFurnaceSlave, TileEntityReverberatoryFurnaceMaster> {
     public static final int SLAG_SLOT = 3;
     public static final int PRODUCT_SLOT = 4;
+    private static final AxisAlignedBB DOOR_BOX = new AxisAlignedBB(0.25D, 0.0D, 0.75D, 0.75D, 0.75D, 1.0D);
+    private static final double DOOR_PIVOT_X = 0.25D;
+    private static final double DOOR_PIVOT_Z = 0.8125D;
 
     public TileEntityReverberatoryFurnaceSlave() { super(ReverberatoryFurnaceMultiblock.instance); }
 
@@ -29,6 +36,18 @@ public class TileEntityReverberatoryFurnaceSlave extends StoneSlaveBase<TileEnti
     @Override protected int guiId() { return IFabGuiIds.REVERBERATORY_FURNACE; }
 
     @Override protected boolean guiCell() { return true; }
+
+    private boolean swungDoorCell() {
+        TileEntityReverberatoryFurnaceMaster m = formed ? master() : null;
+        return m != null && StoneDoorShape.swungCell(true, m.poi("master").position, posInMultiblock(), m::isDoorOpen);
+    }
+
+    @Override protected int shapeKey() { return swungDoorCell() ? 1 : 0; }
+
+    @Override protected List<AxisAlignedBB> processShape(BlockPos posInMultiblock, List<AxisAlignedBB> local) {
+        if (!swungDoorCell()) { return local; }
+        return StoneDoorShape.swung(StoneDoorShape.carve(local, DOOR_BOX), Collections.singletonList(DOOR_BOX), DOOR_PIVOT_X, DOOR_PIVOT_Z);
+    }
 
     @Override protected boolean useDoor(EntityPlayer player, EnumHand hand, ItemStack heldItem, EnumFacing side) {
         TileEntityReverberatoryFurnaceMaster m = master();

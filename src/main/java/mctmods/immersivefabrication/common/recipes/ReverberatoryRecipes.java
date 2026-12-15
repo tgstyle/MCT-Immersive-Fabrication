@@ -8,6 +8,7 @@ import mctmods.immersivefabrication.core.registration.IFabItems;
 
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.fml.common.Loader;
+import net.minecraftforge.items.ItemHandlerHelper;
 import net.minecraftforge.oredict.OreDictionary;
 
 import java.util.ArrayList;
@@ -55,6 +56,18 @@ public final class ReverberatoryRecipes {
         }
         return false;
     }
+
+    public static boolean accepts(ReverberatoryMode mode, ItemStack stack, ItemStack a, ItemStack b) {
+        for (ReverberatoryRecipe recipe : rows()) {
+            if (!recipe.matchesInput(stack)) { continue; }
+            if (recipe.isAlloy() ? mode != ReverberatoryMode.FURNACE && pairs(recipe, stack, a, b) : mode != ReverberatoryMode.ALLOY) { return true; }
+        }
+        return false;
+    }
+
+    private static boolean pairs(ReverberatoryRecipe recipe, ItemStack stack, ItemStack a, ItemStack b) { return a.isEmpty() && b.isEmpty() || fits(recipe, stack, a) || fits(recipe, stack, b); }
+
+    private static boolean fits(ReverberatoryRecipe recipe, ItemStack stack, ItemStack held) { return !held.isEmpty() && (ItemHandlerHelper.canItemStacksStack(stack, held) || recipe.matchesA(stack) && recipe.matchesB(held) || recipe.matchesB(stack) && recipe.matchesA(held)); }
 
     public static ItemStack blockOf(ItemStack ingot) {
         rows();

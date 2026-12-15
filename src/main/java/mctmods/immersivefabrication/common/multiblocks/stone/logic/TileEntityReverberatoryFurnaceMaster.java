@@ -269,15 +269,17 @@ public class TileEntityReverberatoryFurnaceMaster extends TileEntityReverberator
         @Override @Nonnull public ItemStack insertItem(int slot, @Nonnull ItemStack stack, boolean simulate) {
             if (stack.isEmpty()) { return stack; }
             boolean fuel = isFuel(stack);
-            if (!fuel && !ReverberatoryRecipes.isInput(stack)) { return stack; }
+            if (!fuel && !accepts(stack)) { return stack; }
             ItemStack remaining = fuel ? insertStacked(furnace.getInventory().subList(FUEL_SLOT, INPUT_A), 0, stack, simulate) : stack;
-            if (!remaining.isEmpty() && ReverberatoryRecipes.isInput(remaining)) { remaining = insertInput(remaining, simulate); }
+            if (!remaining.isEmpty() && accepts(remaining)) { remaining = insertInput(remaining, simulate); }
             if (!simulate && remaining.getCount() < stack.getCount()) {
                 sync(0);
                 furnace.markDirty();
             }
             return remaining;
         }
+
+        private boolean accepts(ItemStack stack) { return ReverberatoryRecipes.accepts(furnace.getMode(), stack, furnace.getInventory().get(INPUT_A), furnace.getInventory().get(INPUT_B)); }
 
         private ItemStack insertInput(ItemStack stack, boolean simulate) {
             ItemStack remaining = insertStacked(furnace.getInventory().subList(INPUT_A, INPUT_B), 0, stack, simulate);
