@@ -103,8 +103,7 @@ public class TileEntityReverberatoryFurnaceMaster extends TileEntityReverberator
                 }
             }
         }
-        if (active != wasActive || streaming != wasStreaming) { sync(); }
-        else if (outputs) { requestClientSync(); }
+        if (active != wasActive || streaming != wasStreaming || outputs) { sync(); }
         if (changed || outputs || active) { world.getChunk(getPos()).markDirty(); }
     }
 
@@ -206,7 +205,9 @@ public class TileEntityReverberatoryFurnaceMaster extends TileEntityReverberator
         doorOpen = nbt.getBoolean("doorOpen");
         doorTime = nbt.getLong("doorTime");
         streaming = nbt.getBoolean("streaming");
+        boolean wasActive = active;
         active = nbt.getBoolean("active");
+        if (active != wasActive && world != null && world.isRemote) { world.markBlockRangeForRenderUpdate(getPos().add(-4, -4, -4), getPos().add(4, 4, 4)); }
     }
 
     @Override public NonNullList<ItemStack> getInventory() { return inventory; }
@@ -224,6 +225,8 @@ public class TileEntityReverberatoryFurnaceMaster extends TileEntityReverberator
     }
 
     @Override public boolean getIsActive() { return active; }
+
+    @Override public int booleanPropertyIndex(boolean activeState) { return activeState ? 1 : 0; }
 
     public ReverberatoryMode getMode() { return mode; }
 
@@ -250,7 +253,6 @@ public class TileEntityReverberatoryFurnaceMaster extends TileEntityReverberator
 
     public void sync() {
         markContainingBlockForUpdate(null);
-        requestClientSync();
         world.getChunk(getPos()).markDirty();
     }
 

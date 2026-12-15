@@ -129,10 +129,9 @@ public final class IFabModels {
     @SubscribeEvent(priority = EventPriority.HIGH) public static void bakeTarStill(ModelBakeEvent event) { bakeStone(event, "block/multiblock/stone/tar_still/tar_still.obj", "stone_multiblock_tar_still", variant -> ImmutableSet.of(ICObjParts.BODY)); }
 
     @SubscribeEvent(priority = EventPriority.HIGH) public static void bakeReverberatoryFurnace(ModelBakeEvent event) {
-        IModel model = bakeStone(event, "block/multiblock/stone/reverberatory_furnace/reverberatory_furnace.obj", "stone_multiblock_reverberatory_furnace", variant -> ImmutableSet.of(ICObjParts.BODY));
+        IModel model = bakeStone(event, "block/multiblock/stone/reverberatory_furnace/reverberatory_furnace.obj", "stone_multiblock_reverberatory_furnace", variant -> "true".equals(SplitModelHandler.variantValue(variant, "boolean1")) ? ImmutableSet.of(ICObjParts.BODY, REVERBERATORY_ACTIVE) : ImmutableSet.of(ICObjParts.BODY));
         event.getModelRegistry().putObject(reverberatoryDoor(false), bakeParts(model, ImmutableSet.of(REVERBERATORY_DOOR), part -> Optional.empty()));
         event.getModelRegistry().putObject(reverberatoryDoor(true), bakeParts(model, ImmutableSet.of(REVERBERATORY_DOOR_ACTIVE), part -> Optional.empty()));
-        event.getModelRegistry().putObject(reverberatoryGlow(), bakeParts(model, ImmutableSet.of(REVERBERATORY_ACTIVE), part -> Optional.empty()));
     }
 
     private static IBakedModel bakeParts(IModel model, Set<String> parts, IModelState rest) { return model.bake(ICObjParts.only(parts, rest), DefaultVertexFormats.ITEM, ModelLoader.defaultTextureGetter()); }
@@ -159,11 +158,7 @@ public final class IFabModels {
 
     private static ModelResourceLocation reverberatoryDoor(boolean active) { return new ModelResourceLocation(Objects.requireNonNull(IFabBlocks.stoneMultiblock.getRegistryName()), "inventory,type=reverberatory_furnace_door" + (active ? "_active" : "")); }
 
-    private static ModelResourceLocation reverberatoryGlow() { return new ModelResourceLocation(Objects.requireNonNull(IFabBlocks.stoneMultiblock.getRegistryName()), "inventory,type=reverberatory_furnace_active"); }
-
     public static List<BakedQuad> reverberatoryDoorQuads(boolean active) { return Minecraft.getMinecraft().getRenderItem().getItemModelMesher().getModelManager().getModel(reverberatoryDoor(active)).getQuads(null, null, 0L); }
-
-    public static List<BakedQuad> reverberatoryGlowQuads() { return Minecraft.getMinecraft().getRenderItem().getItemModelMesher().getModelManager().getModel(reverberatoryGlow()).getQuads(null, null, 0L); }
 
     public static List<BakedQuad> cokeOvenDoorQuads() { return Minecraft.getMinecraft().getRenderItem().getItemModelMesher().getModelManager().getModel(cokeOvenDoor()).getQuads(null, null, 0L); }
 

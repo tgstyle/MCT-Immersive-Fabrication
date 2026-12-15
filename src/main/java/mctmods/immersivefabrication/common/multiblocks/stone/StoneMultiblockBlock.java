@@ -25,7 +25,7 @@ import javax.annotation.Nonnull;
 
 public class StoneMultiblockBlock extends ICBlockMultiblock<StoneMultiblockType> {
     public StoneMultiblockBlock() {
-        super(IFabContext.CONTEXT, "stone_multiblock", Material.ROCK, PropertyEnum.create("type", StoneMultiblockType.class), ICItemBlockBase.class, ICProperties.DYNAMICRENDER, ICProperties.BOOLEANS[0], Properties.AnimationProperty, ICProperties.OBJ_TEXTURE_REMAP);
+        super(IFabContext.CONTEXT, "stone_multiblock", Material.ROCK, PropertyEnum.create("type", StoneMultiblockType.class), ICItemBlockBase.class, ICProperties.DYNAMICRENDER, ICProperties.BOOLEANS[0], ICProperties.BOOLEANS[1], Properties.AnimationProperty, ICProperties.OBJ_TEXTURE_REMAP);
         setHardness(2.0F);
         setResistance(20.0F);
         setAllNotNormalBlock();

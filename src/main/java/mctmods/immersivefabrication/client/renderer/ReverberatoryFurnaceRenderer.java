@@ -1,6 +1,7 @@
 package mctmods.immersivefabrication.client.renderer;
 
 import mctmods.immersivefabrication.client.models.IFabModels;
+import mctmods.immersivefabrication.client.util.ChamberItems;
 import mctmods.immersivefabrication.common.multiblocks.stone.StoneMultiblocks;
 import mctmods.immersivefabrication.common.multiblocks.stone.logic.TileEntityReverberatoryFurnaceMaster;
 import mctmods.immersivefabrication.common.multiblocks.stone.logic.TileEntityReverberatoryFurnaceSlave;
@@ -49,6 +50,9 @@ public class ReverberatoryFurnaceRenderer extends TileEntitySpecialRenderer<Tile
     private static final float SCROLL_SPEED = 0.04F;
     private static final float TEXTURE_SPAN = 0.25F;
     private static final int PENDING_FULL = 9;
+    private static final double CHAMBER_Z = -1.0D;
+    private static final float SINGLE_SCALE = 0.6F;
+    private static final float PAIR_SCALE = 0.4F;
     private float lastX;
     private float lastY;
 
@@ -59,7 +63,7 @@ public class ReverberatoryFurnaceRenderer extends TileEntitySpecialRenderer<Tile
         GlStateManager.rotate(StoneMultiblocks.yRotation(furnace.getFacing()), 0.0F, 1.0F, 0.0F);
         GlStateManager.translate(-0.5D, -0.5D, -0.5D);
         drawDoor(furnace, partialTicks);
-        if (furnace.getIsActive()) { drawGlow(IFabModels.reverberatoryGlowQuads()); }
+        drawChamber(furnace);
         if (furnace.isStreaming()) { drawStreams(furnace, partialTicks); }
         drawProduct(furnace);
         drawSlag(furnace);
@@ -86,6 +90,21 @@ public class ReverberatoryFurnaceRenderer extends TileEntitySpecialRenderer<Tile
         tessellator.draw();
         RenderHelper.enableStandardItemLighting();
         if (furnace.getIsActive()) { drawGlow(IFabModels.reverberatoryDoorQuads(true)); }
+        GlStateManager.popMatrix();
+    }
+
+    private void drawChamber(TileEntityReverberatoryFurnaceMaster furnace) {
+        ItemStack a = furnace.getInventory().get(TileEntityReverberatoryFurnaceMaster.INPUT_A);
+        ItemStack b = furnace.getInventory().get(TileEntityReverberatoryFurnaceMaster.INPUT_B);
+        boolean both = !a.isEmpty() && !b.isEmpty();
+        boolean glow = furnace.getIsActive();
+        GlStateManager.pushMatrix();
+        GlStateManager.translate(0.0D, 0.0D, CHAMBER_Z);
+        if (both) {
+            ChamberItems.draw(furnace.getWorld(), a, 0.3D, 0.5D, 0.5D, PAIR_SCALE, glow);
+            ChamberItems.draw(furnace.getWorld(), b, 0.7D, 0.5D, 0.5D, PAIR_SCALE, glow);
+        }
+        else { ChamberItems.draw(furnace.getWorld(), a.isEmpty() ? b : a, 0.5D, 0.5D, 0.5D, SINGLE_SCALE, glow); }
         GlStateManager.popMatrix();
     }
 

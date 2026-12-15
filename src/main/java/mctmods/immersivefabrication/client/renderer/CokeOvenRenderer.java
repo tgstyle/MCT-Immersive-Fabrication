@@ -1,6 +1,7 @@
 package mctmods.immersivefabrication.client.renderer;
 
 import mctmods.immersivefabrication.client.models.IFabModels;
+import mctmods.immersivefabrication.client.util.ChamberItems;
 import mctmods.immersivefabrication.common.multiblocks.stone.StoneMultiblocks;
 import mctmods.immersivefabrication.common.multiblocks.stone.logic.TileEntityCokeOvenMaster;
 
@@ -13,12 +14,10 @@ import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.RenderHelper;
 import net.minecraft.client.renderer.Tessellator;
-import net.minecraft.client.renderer.block.model.ItemCameraTransforms;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureMap;
 import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
-import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.MathHelper;
 import org.lwjgl.opengl.GL11;
 
@@ -71,24 +70,7 @@ public class CokeOvenRenderer extends TileEntitySpecialRenderer<TileEntityCokeOv
     }
 
     private void drawChamber(TileEntityCokeOvenMaster oven) {
-        ItemStack stack = oven.getChamber();
-        if (stack.isEmpty()) { return; }
-        boolean glow = oven.getIsActive();
-        float lastX = OpenGlHelper.lastBrightnessX;
-        float lastY = OpenGlHelper.lastBrightnessY;
-        if (glow) {
-            float pulse = 0.5F + 0.5F * MathHelper.sin((oven.getWorld().getTotalWorldTime() + Minecraft.getMinecraft().getRenderPartialTicks()) * 0.1F);
-            float light = 120.0F + 120.0F * pulse;
-            OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, light, light);
-        }
-        GlStateManager.pushMatrix();
-        GlStateManager.translate(0.5D, 0.5D, 0.5D);
-        GlStateManager.scale(ITEM_SCALE, ITEM_SCALE, ITEM_SCALE);
-        bindTexture(TextureMap.LOCATION_BLOCKS_TEXTURE);
-        RenderHelper.enableStandardItemLighting();
-        Minecraft.getMinecraft().getRenderItem().renderItem(stack, ItemCameraTransforms.TransformType.NONE);
-        GlStateManager.popMatrix();
-        if (glow) { OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, lastX, lastY); }
+        ChamberItems.draw(oven.getWorld(), oven.getChamber(), 0.5D, 0.5D, 0.5D, ITEM_SCALE, oven.getIsActive());
     }
 
     private void drawFire() {
