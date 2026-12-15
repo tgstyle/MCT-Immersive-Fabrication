@@ -1,1 +1,0 @@
-{"parent": "minecraft:block/block", "loader": "neoforge:obj", "model": "immersivefabrication:models/block/metal_device/industrial_pump_top.obj", "flip_v": true, "automatic_culling": false, "visibility": {"cube": false, "cube_motor": false}, "textures": {"particle": "immersivefabrication:block/industrial_pump_active", "pump": "immersivefabrication:block/industrial_pump_active"}}

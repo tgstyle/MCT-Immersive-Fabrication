@@ -67,7 +67,6 @@ public final class IFabClientEvents {
         event.register(ResourceLocation.fromNamespaceAndPath(ImmersiveFabrication.MODID, "fluid_pipe"), new FluidPipeGeometryLoader());
         event.register(ResourceLocation.fromNamespaceAndPath(ImmersiveFabrication.MODID, "industrial_pump_base"), new IndustrialPumpGeometryLoader());
         IndustrialPumpModels.SHAFT = new StandaloneModel(ResourceLocation.fromNamespaceAndPath(ImmersiveFabrication.MODID, "dynamic/industrial_pump_shaft"));
-        IndustrialPumpModels.SHAFT_ACTIVE = new StandaloneModel(ResourceLocation.fromNamespaceAndPath(ImmersiveFabrication.MODID, "dynamic/industrial_pump_shaft_active"));
         CokeOvenModels.DOOR = new StandaloneModel(ResourceLocation.fromNamespaceAndPath(ImmersiveFabrication.MODID, "dynamic/coke_oven_door"));
         CokeOvenModels.DOOR_ACTIVE = new StandaloneModel(ResourceLocation.fromNamespaceAndPath(ImmersiveFabrication.MODID, "dynamic/coke_oven_door_active"));
         ReverberatoryModels.DOOR = new StandaloneModel(ResourceLocation.fromNamespaceAndPath(ImmersiveFabrication.MODID, "dynamic/reverberatory_furnace_door"));
