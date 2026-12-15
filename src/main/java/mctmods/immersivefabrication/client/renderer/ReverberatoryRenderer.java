@@ -40,15 +40,19 @@ public class ReverberatoryRenderer implements BlockEntityRenderer<MultiblockBloc
     private static final float PAIR_SCALE = 0.4F;
     private static final float FLOOR_Y = -0.75F;
     private static final float RIM_Y = 0.0F;
-    private static final float SPOUT_Y = 0.1875F;
+    private static final float SPOUT_Y = 0.25F;
+    private static final float LAVA_Y = SPOUT_Y + 0.01F;
+    private static final float CHANNEL_HALF = 0.1875F;
+    private static final float SLAG_START_X = 1.875F;
+    private static final float PRODUCT_START_Z = -2.875F;
     private static final double SLAG_CENTER_X = 2.5D;
     private static final double SLAG_CENTER_Z = -1.5D;
-    private static final float SLAG_STREAM_X = 2.25F;
+    private static final float SLAG_STREAM_X = 2.3125F;
     private static final float SLAG_STREAM_Z = -1.5F;
     private static final double PRODUCT_CENTER_X = 0.5D;
     private static final double PRODUCT_CENTER_Z = -3.5D;
     private static final float PRODUCT_STREAM_X = 0.5F;
-    private static final float PRODUCT_STREAM_Z = -3.25F;
+    private static final float PRODUCT_STREAM_Z = -3.3125F;
     private static final float INTERIOR_HALF = 0.375F;
     private static final float STREAM_HALF = 0.06F;
     private static final double INGOT_LIFT = 0.03D;
@@ -93,16 +97,32 @@ public class ReverberatoryRenderer implements BlockEntityRenderer<MultiblockBloc
         float scroll = ((level.getGameTime() + partialTicks) * SCROLL_SPEED) % 1.0F;
         TextureAtlasSprite sprite = lava();
         float span = sprite.getV1() - sprite.getV0();
-        float v0 = sprite.getV0() + span * scroll * (1.0F - TEXTURE_SPAN);
+        float v0 = sprite.getV0() + span * (1.0F - scroll) * (1.0F - TEXTURE_SPAN);
         float v1 = v0 + span * TEXTURE_SPAN;
         float u1 = sprite.getU0() + (sprite.getU1() - sprite.getU0()) * TEXTURE_SPAN;
-        stream(consumer, poseStack.last(), SLAG_STREAM_X, SLAG_STREAM_Z, sprite.getU0(), u1, v0, v1);
-        stream(consumer, poseStack.last(), PRODUCT_STREAM_X, PRODUCT_STREAM_Z, sprite.getU0(), u1, v0, v1);
+        stream(consumer, poseStack.last(), SLAG_START_X, SLAG_STREAM_Z, SLAG_STREAM_X, SLAG_STREAM_Z, sprite.getU0(), u1, v0, v1);
+        stream(consumer, poseStack.last(), PRODUCT_STREAM_X, PRODUCT_START_Z, PRODUCT_STREAM_X, PRODUCT_STREAM_Z, sprite.getU0(), u1, v0, v1);
     }
 
-    private static void stream(VertexConsumer consumer, PoseStack.Pose pose, float x, float z, float u0, float u1, float v0, float v1) {
-        StoneRender.quad(consumer, pose, new float[][] {{x - STREAM_HALF, FLOOR_Y, z, u0, v1}, {x + STREAM_HALF, FLOOR_Y, z, u1, v1}, {x + STREAM_HALF, SPOUT_Y, z, u1, v0}, {x - STREAM_HALF, SPOUT_Y, z, u0, v0}});
-        StoneRender.quad(consumer, pose, new float[][] {{x, FLOOR_Y, z - STREAM_HALF, u0, v1}, {x, FLOOR_Y, z + STREAM_HALF, u1, v1}, {x, SPOUT_Y, z + STREAM_HALF, u1, v0}, {x, SPOUT_Y, z - STREAM_HALF, u0, v0}});
+    private static void stream(VertexConsumer consumer, PoseStack.Pose pose, float startX, float startZ, float x, float z, float u0, float u1, float v0, float v1) {
+        float length = (float) Math.hypot(x - startX, z - startZ);
+        float px = -(z - startZ) / length * CHANNEL_HALF;
+        float pz = (x - startX) / length * CHANNEL_HALF;
+        float rx = pz / CHANNEL_HALF * STREAM_HALF;
+        float rz = -px / CHANNEL_HALF * STREAM_HALF;
+        float cx = x + rx;
+        float cz = z + rz;
+        float ex = cx + rx;
+        float ez = cz + rz;
+        StoneRender.quad(consumer, pose, new float[][] {{startX - px, LAVA_Y, startZ - pz, u0, v0}, {startX + px, LAVA_Y, startZ + pz, u1, v0}, {ex + px, LAVA_Y, ez + pz, u1, v1}, {ex - px, LAVA_Y, ez - pz, u0, v1}});
+        fall(consumer, pose, cx - px - rx, cz - pz - rz, cx + px - rx, cz + pz - rz, u0, u1, v0, v1);
+        fall(consumer, pose, cx + px - rx, cz + pz - rz, cx + px + rx, cz + pz + rz, u0, u1, v0, v1);
+        fall(consumer, pose, cx + px + rx, cz + pz + rz, cx - px + rx, cz - pz + rz, u0, u1, v0, v1);
+        fall(consumer, pose, cx - px + rx, cz - pz + rz, cx - px - rx, cz - pz - rz, u0, u1, v0, v1);
+    }
+
+    private static void fall(VertexConsumer consumer, PoseStack.Pose pose, float ax, float az, float bx, float bz, float u0, float u1, float v0, float v1) {
+        StoneRender.quad(consumer, pose, new float[][] {{ax, FLOOR_Y, az, u0, v1}, {bx, FLOOR_Y, bz, u1, v1}, {bx, LAVA_Y, bz, u1, v0}, {ax, LAVA_Y, az, u0, v0}});
     }
 
     private static void drawProduct(ReverberatoryLogic.State state, Level level, BlockPos pos, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {

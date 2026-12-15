@@ -95,7 +95,6 @@ public class ReverberatoryLogic implements IMultiblockLogic<ReverberatoryLogic.S
         boolean wasActive = state.active;
         boolean wasStreaming = state.streaming;
         ReverberatoryRecipes.Match match = ReverberatoryRecipes.find(level, state.mode, state.inventory.get(INPUT_A), state.inventory.get(INPUT_B));
-        state.streaming = match != null;
         boolean changed = false;
         boolean outputs = false;
         boolean blocked = false;
@@ -122,6 +121,7 @@ public class ReverberatoryLogic implements IMultiblockLogic<ReverberatoryLogic.S
                 }
             }
         }
+        state.streaming = state.active;
         StoneActivePartBlock.show(ctx, DOOR_CELL, state.active);
         if (state.active != wasActive || state.streaming != wasStreaming || outputs || state.inputsChanged()) { ctx.requestMasterBESync(); }
         if (changed || outputs || state.active) { ctx.markMasterDirty(); }
