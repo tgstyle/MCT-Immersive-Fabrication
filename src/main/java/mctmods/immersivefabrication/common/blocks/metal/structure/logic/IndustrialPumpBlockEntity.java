@@ -64,6 +64,7 @@ public final class IndustrialPumpBlockEntity extends BaseBlockEntity implements 
     private int[] sideConfig = PumpFaces.defaults();
     private boolean dummy;
     private boolean active;
+    private Direction facing = Direction.NORTH;
     private long lastMoved = -ACTIVE_HOLD - 1;
     private float angle;
     private double spinStamp = Double.NaN;
@@ -89,6 +90,22 @@ public final class IndustrialPumpBlockEntity extends BaseBlockEntity implements 
 
     public boolean isDummy() { return dummy; }
 
+    public boolean isActive() { return active; }
+
+    public void placed(Direction placerFacing) {
+        facing = placerFacing;
+        setChanged();
+        markContainingBlockForUpdate(null);
+    }
+
+    private void syncUpperState(Level world) {
+        BlockPos above = worldPosition.above();
+        BlockState upper = world.getBlockState(above);
+        if (!(upper.getBlock() instanceof IndustrialPumpBlock)) { return; }
+        BlockState synced = upper.setValue(IndustrialPumpBlock.ACTIVE, active).setValue(IndustrialPumpBlock.FACING, facing);
+        if (synced != upper) { world.setBlock(above, synced, Block.UPDATE_CLIENTS); }
+    }
+
     public float spinAngle(double time) {
         if (!Double.isNaN(spinStamp) && active) { angle = (float)((angle + Math.max(0.0D, time - spinStamp) * DEGREES_PER_TICK) % 360.0D); }
         spinStamp = time;
@@ -106,18 +123,21 @@ public final class IndustrialPumpBlockEntity extends BaseBlockEntity implements 
             tank.drain(sent, FluidAction.EXECUTE);
             moved = sent > 0;
         }
-        if (world.getBestNeighborSignal(worldPosition) > 0 || world.getBestNeighborSignal(worldPosition.above()) > 0) {
+        boolean powered = world.getBestNeighborSignal(worldPosition) > 0 || world.getBestNeighborSignal(worldPosition.above()) > 0;
+        if (powered) {
             for (Direction side : DirectionUtils.VALUES) { if (config(side) == PumpFaces.INPUT && pull(side)) { moved = true; } }
             if (pumpArea(world)) { moved = true; }
         }
         scan.step(world, PumpSources::pumps);
         long time = world.getGameTime();
-        if (moved) { lastMoved = time; }
-        boolean running = time - lastMoved <= ACTIVE_HOLD;
-        if (running == active) { return; }
-        active = running;
-        BlockState state = getBlockState();
-        world.sendBlockUpdated(worldPosition, state, state, Block.UPDATE_CLIENTS);
+        if (moved && powered) { lastMoved = time; }
+        boolean running = powered && time - lastMoved <= ACTIVE_HOLD;
+        if (running != active) {
+            active = running;
+            BlockState state = getBlockState();
+            world.sendBlockUpdated(worldPosition, state, state, Block.UPDATE_CLIENTS);
+        }
+        syncUpperState(world);
     }
 
     private boolean pull(Direction side) {
@@ -228,6 +248,7 @@ public final class IndustrialPumpBlockEntity extends BaseBlockEntity implements 
         invalidateCapabilities();
         if (nbt.contains("dummy", Tag.TAG_BYTE)) { dummy = nbt.getBoolean("dummy"); }
         active = nbt.getBoolean("active");
+        facing = nbt.contains("facing", Tag.TAG_INT) ? Direction.from2DDataValue(nbt.getInt("facing")) : Direction.NORTH;
         energy.setStoredEnergy(nbt.getInt("ifluxEnergy"));
         if (descPacket && level != null) {
             requestModelDataUpdate();
@@ -239,6 +260,7 @@ public final class IndustrialPumpBlockEntity extends BaseBlockEntity implements 
     @Override public void writeCustomNBT(CompoundTag nbt, boolean descPacket) {
         nbt.putIntArray("sideConfig", sideConfig);
         nbt.putBoolean("dummy", dummy);
+        nbt.putInt("facing", facing.get2DDataValue());
         if (descPacket) { nbt.putBoolean("active", active); }
         nbt.putInt("ifluxEnergy", energy.getEnergyStored());
     }

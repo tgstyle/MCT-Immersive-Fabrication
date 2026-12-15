@@ -6,4 +6,4 @@ map_Kd immersivefabrication:block/industrial_pump_bottom_none
 newmtl m_71a0f05c-f5d3-bc32-de17-ef40e2c1d3b2
 map_Kd immersivefabrication:block/industrial_pump_bottom_in
 newmtl m_7e51020c-9a97-4a51-abff-0faea8c7708c
-map_Kd immersivefabrication:block/industrial_pump
+map_Kd #pump

@@ -31,7 +31,7 @@ public class IndustrialPumpRenderer implements BlockEntityRenderer<IndustrialPum
         Level level = pump.getLevel();
         if (level == null || pump.isDummy()) { return; }
         BlockPos above = pump.getBlockPos().above();
-        List<BakedQuad> quads = IndustrialPumpModels.SHAFT.get().getQuads(null, null, RANDOM, ModelData.EMPTY, null);
+        List<BakedQuad> quads = (pump.isActive() ? IndustrialPumpModels.SHAFT_ACTIVE : IndustrialPumpModels.SHAFT).get().getQuads(null, null, RANDOM, ModelData.EMPTY, null);
         poseStack.pushPose();
         poseStack.translate(0.5D, PIVOT_Y, 0.5D);
         poseStack.mulPose(Axis.YP.rotationDegrees(pump.spinAngle(level.getGameTime() + (double) partialTicks)));
