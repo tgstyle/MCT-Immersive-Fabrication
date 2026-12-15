@@ -15,6 +15,11 @@
 			"aluminum_standard": {"textures": {"bottom": "immersivefabrication:blocks/metal/scaffolding_aluminum_bottom", "top": "immersivefabrication:blocks/metal/scaffolding_aluminum_top", "side": "immersivefabrication:blocks/metal/scaffolding_aluminum", "particle": "immersivefabrication:blocks/metal/scaffolding_aluminum"}},
 			"aluminum_grate_top": {"textures": {"bottom": "immersivefabrication:blocks/metal/scaffolding_aluminum_grate_bottom", "top": "immersivefabrication:blocks/metal/scaffolding_aluminum_grate_top", "side": "immersivefabrication:blocks/metal/scaffolding_aluminum", "particle": "immersivefabrication:blocks/metal/scaffolding_aluminum"}},
 			"aluminum_wooden_top": {"textures": {"bottom": "immersivefabrication:blocks/metal/scaffolding_aluminum_wooden_bottom", "top": "immersivefabrication:blocks/metal/scaffolding_aluminum_wooden_top", "side": "immersivefabrication:blocks/metal/scaffolding_aluminum", "particle": "immersivefabrication:blocks/metal/scaffolding_aluminum"}}
+		},
+		"slabtype": {
+			"0": {},
+			"1": {"model": "immersivefabrication:scaffolding_slab_top"},
+			"2": {"model": "immersivefabrication:scaffolding"}
 		}
 	}
 }

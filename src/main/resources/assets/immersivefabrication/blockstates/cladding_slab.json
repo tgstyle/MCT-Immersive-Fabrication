@@ -23,6 +23,11 @@
 			"steel": {"textures": {"bottom": "immersivefabrication:blocks/metal/cladding_steel", "top": "immersivefabrication:blocks/metal/cladding_steel", "side": "immersivefabrication:blocks/metal/cladding_steel"}},
 			"iron": {"textures": {"bottom": "immersivefabrication:blocks/metal/cladding_iron", "top": "immersivefabrication:blocks/metal/cladding_iron", "side": "immersivefabrication:blocks/metal/cladding_iron"}},
 			"gold": {"textures": {"bottom": "immersivefabrication:blocks/metal/cladding_gold", "top": "immersivefabrication:blocks/metal/cladding_gold", "side": "immersivefabrication:blocks/metal/cladding_gold"}}
+		},
+		"slabtype": {
+			"0": {},
+			"1": {"x": 180, "uvlock": true},
+			"2": {"model": "cube_bottom_top"}
 		}
 	}
 }

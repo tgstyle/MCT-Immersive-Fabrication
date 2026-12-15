@@ -7,6 +7,11 @@
 		"type": {
 			"concrete": {"textures": {"bottom": "immersivefabrication:blocks/stone/concrete", "top": "immersivefabrication:blocks/stone/concrete", "side": "immersivefabrication:blocks/stone/concrete"}},
 			"flaxcrete": {"textures": {"bottom": "immersivefabrication:blocks/stone/flaxcrete", "top": "immersivefabrication:blocks/stone/flaxcrete", "side": "immersivefabrication:blocks/stone/flaxcrete"}}
+		},
+		"slabtype": {
+			"0": {},
+			"1": {"x": 180, "uvlock": true},
+			"2": {"model": "cube_bottom_top"}
 		}
 	}
 }

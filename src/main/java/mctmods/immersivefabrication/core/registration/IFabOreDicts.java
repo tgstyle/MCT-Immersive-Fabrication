@@ -31,8 +31,8 @@ public final class IFabOreDicts {
         ICOreDict.registerEnum(IFabBlocks.ore, "ore");
         ICOreDict.registerEnum(IFabBlocks.cladding, "blockCladding");
         ICOreDict.registerEnum(IFabBlocks.cladding, "blockSheetmetal");
-        ICOreDict.registerEnum(IFabBlocks.claddingSlab.bottom, "slabCladding");
-        ICOreDict.registerEnum(IFabBlocks.claddingSlab.bottom, "slabSheetmetal");
+        ICOreDict.registerEnum(IFabBlocks.claddingSlab.slab, "slabCladding");
+        ICOreDict.registerEnum(IFabBlocks.claddingSlab.slab, "slabSheetmetal");
         registerDecoration();
         OreDictionary.registerOre("seedFlax", new ItemStack(IFabItems.seed));
         for (int meta = 0; meta < IFabItemNames.MATERIALS.length; meta++) {
@@ -52,7 +52,7 @@ public final class IFabOreDicts {
 
     private static void registerDecoration() {
         OreDictionary.registerOre("plankTreatedWood", new ItemStack(IFabBlocks.treatedWood, 1, OreDictionary.WILDCARD_VALUE));
-        OreDictionary.registerOre("slabTreatedWood", new ItemStack(IFabBlocks.treatedWoodSlab.bottom, 1, OreDictionary.WILDCARD_VALUE));
+        OreDictionary.registerOre("slabTreatedWood", new ItemStack(IFabBlocks.treatedWoodSlab.slab, 1, OreDictionary.WILDCARD_VALUE));
         OreDictionary.registerOre("fenceTreatedWood", new ItemStack(IFabBlocks.treatedWoodFence, 1, TreatedFenceType.TREATED_WOOD.getMeta()));
         OreDictionary.registerOre("fenceSteel", new ItemStack(IFabBlocks.metalFence, 1, MetalFenceType.STEEL.getMeta()));
         OreDictionary.registerOre("fenceAluminum", new ItemStack(IFabBlocks.metalFence, 1, MetalFenceType.ALUMINUM.getMeta()));

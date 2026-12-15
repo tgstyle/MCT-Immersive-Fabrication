@@ -112,7 +112,7 @@ public final class IFabBlocks {
         for (StorageType type : StorageType.values()) { storage.setHarvestLevel("pickaxe", type.harvestLevel, storage.getStateFromMeta(type.getMeta())); }
         cladding = new ICBlockBase<>(IFabContext.CONTEXT, "cladding", Material.IRON, PropertyEnum.create("type", CladdingType.class), ICItemBlockBase.class);
         claddingSlab = new ICSlabFamily<>(cladding, "cladding_slab");
-        for (Block block : new Block[] {cladding, claddingSlab.bottom, claddingSlab.top, claddingSlab.doubleSlab}) { strength(block, 3.0F, 10.0F); }
+        for (Block block : new Block[] {cladding, claddingSlab.slab}) { strength(block, 3.0F, 10.0F); }
         ore = new ICBlockBase<>(IFabContext.CONTEXT, "ore", Material.ROCK, PropertyEnum.create("type", OreType.class), ICItemBlockBase.class);
         ore.setHardness(3.0F);
         ore.setResistance(5.0F);
@@ -168,9 +168,7 @@ public final class IFabBlocks {
         strength(scaffolding, 3.0F, 15.0F);
         cutout(scaffolding);
         scaffoldingSlab = slabs(scaffolding, "scaffolding_slab", 3.0F, 15.0F);
-        cutout(scaffoldingSlab.bottom);
-        cutout(scaffoldingSlab.top);
-        cutout(scaffoldingSlab.doubleSlab);
+        cutout(scaffoldingSlab.slab);
         stairs(scaffoldingStairs, scaffolding, "scaffolding_stairs", BlockRenderLayer.CUTOUT_MIPPED, 3.0F, 15.0F);
     }
 
@@ -201,9 +199,7 @@ public final class IFabBlocks {
     private static <E extends Enum<E> & IBlockEnum> ICSlabFamily<E> slabs(ICBlockBase<E> full, String name, float hardness, float resistance) { return slabs(new ICSlabFamily<>(full, name), hardness, resistance); }
 
     private static <E extends Enum<E> & IBlockEnum> ICSlabFamily<E> slabs(ICSlabFamily<E> family, float hardness, float resistance) {
-        strength(family.bottom, hardness, resistance);
-        strength(family.top, hardness, resistance);
-        strength(family.doubleSlab, hardness, resistance);
+        strength(family.slab, hardness, resistance);
         return family;
     }
 

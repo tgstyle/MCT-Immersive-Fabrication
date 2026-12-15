@@ -11,6 +11,11 @@
 			"blast_brick": {"textures": {"bottom": "immersivefabrication:blocks/stone/blastbrick", "top": "immersivefabrication:blocks/stone/blastbrick", "side": "immersivefabrication:blocks/stone/blastbrick"}},
 			"blast_brick_reinforced": {"textures": {"bottom": "immersivefabrication:blocks/stone/blastbrick_reinforced", "top": "immersivefabrication:blocks/stone/blastbrick_reinforced", "side": "immersivefabrication:blocks/stone/blastbrick_reinforced"}},
 			"alloy_brick": {"textures": {"bottom": "immersivefabrication:blocks/stone/alloybrick", "top": "immersivefabrication:blocks/stone/alloybrick", "side": "immersivefabrication:blocks/stone/alloybrick"}}
+		},
+		"slabtype": {
+			"0": {},
+			"1": {"x": 180, "uvlock": true},
+			"2": {"model": "cube_bottom_top"}
 		}
 	}
 }
