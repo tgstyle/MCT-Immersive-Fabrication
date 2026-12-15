@@ -21,6 +21,7 @@ import com.immersiveconvergence.api.util.ICFluxStorage;
 import com.immersiveconvergence.api.util.ICUtils;
 
 import net.minecraft.block.state.IBlockState;
+import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
@@ -55,6 +56,7 @@ public class TileEntityIndustrialPump extends ICTileEntityBase implements ITicka
     private int[] sideConfig = PumpFaces.defaults();
     private boolean dummy;
     private boolean active;
+    private EnumFacing facing = EnumFacing.NORTH;
     private long lastMoved = -ACTIVE_HOLD - 1;
     private float angle;
     private double spinStamp = Double.NaN;
@@ -66,6 +68,16 @@ public class TileEntityIndustrialPump extends ICTileEntityBase implements ITicka
     }
 
     public ICSideConfig config(EnumFacing side) { return ICSideConfig.values()[sideConfig[side.getIndex()] + 1]; }
+
+    public EnumFacing getFacing() { return facing; }
+
+    public boolean isActive() { return active; }
+
+    public void placed(EntityLivingBase placer) {
+        facing = placer.getHorizontalFacing();
+        markDirty();
+        markContainingBlockForUpdate(null);
+    }
 
     public int faceCode() { return PumpFaces.encode(sideConfig); }
 
@@ -111,14 +123,15 @@ public class TileEntityIndustrialPump extends ICTileEntityBase implements ITicka
             tank.drain(sent, true);
             moved = sent > 0;
         }
-        if (world.getRedstonePowerFromNeighbors(pos) > 0 || world.getRedstonePowerFromNeighbors(pos.up()) > 0) {
+        boolean powered = world.getRedstonePowerFromNeighbors(pos) > 0 || world.getRedstonePowerFromNeighbors(pos.up()) > 0;
+        if (powered) {
             for (EnumFacing side : EnumFacing.VALUES) { if (config(side) == ICSideConfig.INPUT && pull(side)) { moved = true; } }
             if (pumpArea()) { moved = true; }
         }
         scanArea();
         long time = world.getTotalWorldTime();
-        if (moved) { lastMoved = time; }
-        boolean running = time - lastMoved <= ACTIVE_HOLD;
+        if (moved && powered) { lastMoved = time; }
+        boolean running = powered && time - lastMoved <= ACTIVE_HOLD;
         if (running == active) { return; }
         active = running;
         syncToTrackingClients();
@@ -239,14 +252,16 @@ public class TileEntityIndustrialPump extends ICTileEntityBase implements ITicka
         sideConfig = saved.length == 6 ? saved : PumpFaces.defaults();
         dummy = nbt.getBoolean("dummy");
         active = nbt.getBoolean("active");
+        facing = nbt.hasKey("facing") ? EnumFacing.byHorizontalIndex(nbt.getInteger("facing")) : EnumFacing.NORTH;
         tank.readFromNBT(nbt.getCompoundTag("tank"));
         energy.readFromNBT(nbt);
-        if (descPacket && world != null) { world.markBlockRangeForRenderUpdate(pos, pos); }
+        if (descPacket && world != null) { world.markBlockRangeForRenderUpdate(pos, pos.up()); }
     }
 
     @Override public void writeCustomNBT(NBTTagCompound nbt, boolean descPacket) {
         nbt.setIntArray("sideConfig", sideConfig);
         nbt.setBoolean("dummy", dummy);
+        nbt.setInteger("facing", facing.getHorizontalIndex());
         if (descPacket) { nbt.setBoolean("active", active); }
         nbt.setTag("tank", tank.writeToNBT(new NBTTagCompound()));
         energy.writeToNBT(nbt);

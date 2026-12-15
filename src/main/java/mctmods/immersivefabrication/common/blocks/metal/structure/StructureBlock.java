@@ -42,7 +42,7 @@ public class StructureBlock extends ICBlockTileProvider<StructureType> {
     public static final IUnlistedProperty<Integer> SHAPE = Properties.toUnlisted(PropertyInteger.create("shape", 0, 255));
     public static final IUnlistedProperty<Integer> COLOR = Properties.toUnlisted(PropertyInteger.create("color", 0, 15));
     private static final AxisAlignedBB PIPE_BOX = new AxisAlignedBB(0.25D, 0.0D, 0.25D, 0.75D, 1.0D, 0.75D);
-    private static final AxisAlignedBB PUMP_TOP_BOX = new AxisAlignedBB(0.125D, 0.0D, 0.125D, 0.875D, 1.0D, 0.9375D);
+    private static final AxisAlignedBB[] PUMP_TOP_BOXES = pumpTopBoxes();
     private static final double ARM_LOW = 0.25D;
     private static final double ARM_HIGH = 0.75D;
     private static final double ARM_EDGE = 0.01D;
@@ -58,6 +58,29 @@ public class StructureBlock extends ICBlockTileProvider<StructureType> {
         AxisAlignedBB[] boxes = new AxisAlignedBB[256];
         for (int key = 0; key < 256; key++) { boxes[key] = pipeBox(key); }
         return boxes;
+    }
+
+    private static AxisAlignedBB[] pumpTopBoxes() {
+        AxisAlignedBB[] boxes = new AxisAlignedBB[4];
+        for (int i = 0; i < 4; i++) {
+            double minX = 0.125D;
+            double maxX = 0.875D;
+            double minZ = 0.125D;
+            double maxZ = 0.875D;
+            switch (EnumFacing.byHorizontalIndex(i).getOpposite()) {
+                case SOUTH: maxZ = 0.9375D; break;
+                case NORTH: minZ = 0.0625D; break;
+                case EAST: maxX = 0.9375D; break;
+                default: minX = 0.0625D;
+            }
+            boxes[i] = new AxisAlignedBB(minX, 0.0D, minZ, maxX, 1.0D, maxZ);
+        }
+        return boxes;
+    }
+
+    @Nullable private static TileEntityIndustrialPump pumpBase(IBlockAccess world, BlockPos pos) {
+        TileEntity te = ICUtils.getExistingTileEntity(world, pos.down());
+        return te instanceof TileEntityIndustrialPump ? (TileEntityIndustrialPump)te : null;
     }
 
     private static AxisAlignedBB pipeBox(int key) {
@@ -113,6 +136,10 @@ public class StructureBlock extends ICBlockTileProvider<StructureType> {
     }
 
     @Override @Nonnull public IBlockState getActualState(@Nonnull IBlockState state, @Nonnull IBlockAccess world, @Nonnull BlockPos pos) {
+        if (isType(state, StructureType.INDUSTRIAL_PUMP_TOP)) {
+            TileEntityIndustrialPump base = pumpBase(world, pos);
+            return base == null ? state.withProperty(ICProperties.FACING_ALL, EnumFacing.NORTH) : state.withProperty(ICProperties.FACING_ALL, base.getFacing()).withProperty(ICProperties.BOOLEANS[0], base.isActive());
+        }
         TileEntity te = isType(state, StructureType.HEATING_ELEMENT) ? ICUtils.getExistingTileEntity(world, pos) : null;
         if (!(te instanceof TileEntityHeatingElement)) { return state.withProperty(ICProperties.FACING_ALL, EnumFacing.NORTH); }
         TileEntityHeatingElement heater = (TileEntityHeatingElement)te;
@@ -139,7 +166,10 @@ public class StructureBlock extends ICBlockTileProvider<StructureType> {
             TileEntityFluidPipe pipe = pipe(world, pos);
             return pipe == null ? PIPE_BOX : PIPE_BOXES[pipe.getShape() & 255];
         }
-        if (isType(state, StructureType.INDUSTRIAL_PUMP_TOP)) { return PUMP_TOP_BOX; }
+        if (isType(state, StructureType.INDUSTRIAL_PUMP_TOP)) {
+            TileEntityIndustrialPump base = pumpBase(world, pos);
+            return PUMP_TOP_BOXES[base == null ? 0 : base.getFacing().getHorizontalIndex()];
+        }
         return FULL_BLOCK_AABB;
     }
 
@@ -180,6 +210,8 @@ public class StructureBlock extends ICBlockTileProvider<StructureType> {
         super.onITBlockPlacedBy(world, pos, state, side, hitX, hitY, hitZ, placer, stack);
         TileEntity heater = isType(state, StructureType.HEATING_ELEMENT) ? world.getTileEntity(pos) : null;
         if (heater instanceof TileEntityHeatingElement) { ((TileEntityHeatingElement)heater).placed(placer, side, hitX, hitY, hitZ); }
+        TileEntity pump = isType(state, StructureType.INDUSTRIAL_PUMP) ? world.getTileEntity(pos) : null;
+        if (pump instanceof TileEntityIndustrialPump) { ((TileEntityIndustrialPump)pump).placed(placer); }
         if (world.isRemote || !isType(state, StructureType.FLUID_PIPE)) { return; }
         TileEntity te = world.getTileEntity(pos);
         if (te instanceof TileEntityFluidPipe) { ((TileEntityFluidPipe)te).placed(stack); }

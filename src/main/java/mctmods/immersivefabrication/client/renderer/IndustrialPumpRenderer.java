@@ -31,7 +31,7 @@ public class IndustrialPumpRenderer extends TileEntitySpecialRenderer<TileEntity
         ICClientUtils.bindAtlas();
         buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.BLOCK);
         buffer.setTranslation(-0.5D, 1.0D - PIVOT_Y, -0.5D);
-        RenderUtils.renderModelTESRFancy(IFabModels.pumpShaftQuads(), buffer, pump.getWorld(), pump.getPos().up(), false);
+        RenderUtils.renderModelTESRFancy(IFabModels.pumpShaftQuads(pump.isActive()), buffer, pump.getWorld(), pump.getPos().up(), false);
         buffer.setTranslation(0.0D, 0.0D, 0.0D);
         tessellator.draw();
         RenderHelper.enableStandardItemLighting();
