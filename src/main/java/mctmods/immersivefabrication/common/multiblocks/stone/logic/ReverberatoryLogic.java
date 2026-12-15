@@ -13,6 +13,7 @@ import mctmods.immersivefabrication.common.util.StoneState;
 import mctmods.immersivefabrication.core.registration.IFabMenuTypes;
 import mctmods.immersivefabrication.core.registration.IFabMultiblocks;
 
+import com.immersiveconvergence.ImmersiveConvergence;
 import com.immersiveconvergence.api.multiblock.IDataReloadAware;
 import com.immersiveconvergence.api.multiblock.MultiblockPOIHelper;
 import com.immersiveconvergence.api.multiblock.PoIJSONSchema;
@@ -27,7 +28,6 @@ import com.immersiveconvergence.api.multiblock.blocks.util.MultiblockFace;
 import com.immersiveconvergence.api.multiblock.blocks.util.RelativeBlockFace;
 import com.immersiveconvergence.api.multiblock.blocks.util.ShapeType;
 import com.immersiveconvergence.api.multiblock.blocks.util.StoredCapability;
-import com.immersiveconvergence.api.particles.ColoredSmoke;
 import com.immersiveconvergence.api.util.ICUtils;
 import com.immersiveconvergence.api.util.MultiBlockInventoryUtils;
 import net.minecraft.core.BlockPos;
@@ -45,7 +45,6 @@ import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemHandlerHelper;
-import org.joml.Vector3f;
 import javax.annotation.Nonnull;
 import java.util.List;
 import java.util.function.Consumer;
@@ -60,7 +59,6 @@ public class ReverberatoryLogic implements IMultiblockLogic<ReverberatoryLogic.S
     public static final int SLAG_SLOT = 3;
     public static final int PRODUCT_SLOT = 4;
     private static final int BLOCK_INGOTS = 9;
-    private static final int SMOKE_RANGE = 64;
     private static final BlockPos CHIMNEY = new BlockPos(1, 3, 1);
     private static final MultiblockGui<State> GUI = new MultiblockGui<>(IFabMenuTypes.REVERBERATORY);
     public static BlockPos DOOR_CELL;
@@ -77,8 +75,7 @@ public class ReverberatoryLogic implements IMultiblockLogic<ReverberatoryLogic.S
         double x = top.getX() + 0.5;
         double y = top.getY() + 1.0;
         double z = top.getZ() + 0.5;
-        if (level.getNearestPlayer(x, y, z, SMOKE_RANGE, false) == null) { return; }
-        level.addParticle(new ColoredSmoke(new Vector3f(0.2F, 0.2F, 0.2F), false, false), x, y, z, 0, 0.125, 0);
+        ImmersiveConvergence.proxy.coloredSmoke(level, x, y, z, 0, 0.125, 0, 0.2F, 0.2F, 0.2F);
     }
 
     @Override public void tickServer(IMultiblockContext<State> ctx) {
