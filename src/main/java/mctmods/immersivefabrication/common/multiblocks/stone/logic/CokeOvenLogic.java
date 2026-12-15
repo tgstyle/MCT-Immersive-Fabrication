@@ -5,6 +5,7 @@ import mctmods.immersivefabrication.common.multiblocks.MultiblockGui;
 import mctmods.immersivefabrication.common.multiblocks.stone.StoneItemInput;
 import mctmods.immersivefabrication.common.multiblocks.stone.StoneMultiblocks;
 import mctmods.immersivefabrication.common.util.StoneDoor;
+import mctmods.immersivefabrication.common.util.StoneDoorShape;
 import mctmods.immersivefabrication.common.util.StonePorts;
 import mctmods.immersivefabrication.common.util.StoneState;
 import mctmods.immersivefabrication.core.registration.IFabBlocks;
@@ -19,9 +20,7 @@ import com.immersiveconvergence.api.multiblock.ShapeData;
 import com.immersiveconvergence.api.multiblock.blocks.component.IClientTickableComponent;
 import com.immersiveconvergence.api.multiblock.blocks.component.IServerTickableComponent;
 import com.immersiveconvergence.api.multiblock.blocks.env.IInitialMultiblockContext;
-import com.immersiveconvergence.api.multiblock.blocks.env.IMultiblockBEHelper;
 import com.immersiveconvergence.api.multiblock.blocks.env.IMultiblockContext;
-import com.immersiveconvergence.api.multiblock.blocks.logic.IMultiblockBE;
 import com.immersiveconvergence.api.multiblock.blocks.logic.IMultiblockLogic;
 import com.immersiveconvergence.api.multiblock.blocks.util.CapabilityPosition;
 import com.immersiveconvergence.api.multiblock.blocks.util.MultiblockFace;
@@ -54,7 +53,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -174,24 +172,9 @@ public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, ISe
         ITEM_OUTPUT_PORT = StonePorts.port(pois, "item_output0");
     }
 
-    public static VoxelShape selection(@Nullable BlockEntity be, VoxelShape closed) {
-        if (!(be instanceof IMultiblockBE<?> multiblockBE)) { return closed; }
-        IMultiblockBEHelper<?> helper = multiblockBE.getHelper();
-        if (!DOOR_CELL.equals(helper.getPositionInMB())) { return closed; }
-        IMultiblockContext<?> ctx = helper.getContext();
-        if (ctx == null || !(ctx.getState() instanceof State state) || !state.isDoorOpen()) { return closed; }
-        return ctx.getLevel().getOrientation().transformRelativeShape(swingOpen(shape().getter.apply(DOOR_CELL)));
-    }
+    public static VoxelShape selection(@Nullable BlockEntity be, VoxelShape closed) { return StoneDoorShape.selection(be, closed, DOOR_CELL, State.class, State::isDoorOpen, CokeOvenLogic::swungDoor); }
 
-    private static AABB swingOpen(AABB box) { return new AABB(1.0D - box.maxZ, box.minY, 1.0D + box.minX, 1.0D - box.minZ, box.maxY, 1.0D + box.maxX); }
-
-    private static VoxelShape swingOpen(VoxelShape local) {
-        VoxelShape swung = Shapes.block();
-        for (AABB box : local.toAabbs()) {
-            if (box.minZ >= 1.0D) { swung = Shapes.or(swung, Shapes.create(swingOpen(box))); }
-        }
-        return swung;
-    }
+    private static VoxelShape swungDoor() { return StoneDoorShape.swung(Shapes.block(), shape().getter.apply(DOOR_CELL).toAabbs().stream().filter(box -> box.minZ >= 1.0D).toList(), 0.0D, 1.0D); }
 
     private static InteractionResult use(IMultiblockContext<State> ctx, BlockPos cell, Player player, InteractionHand hand, Direction side, boolean isClient) {
         State state = ctx.getState();

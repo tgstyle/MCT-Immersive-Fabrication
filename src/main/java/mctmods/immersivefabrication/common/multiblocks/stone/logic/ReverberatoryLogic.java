@@ -8,6 +8,7 @@ import mctmods.immersivefabrication.common.multiblocks.stone.StoneItemInput;
 import mctmods.immersivefabrication.common.multiblocks.stone.StoneMultiblocks;
 import mctmods.immersivefabrication.common.recipes.ReverberatoryRecipes;
 import mctmods.immersivefabrication.common.util.StoneDoor;
+import mctmods.immersivefabrication.common.util.StoneDoorShape;
 import mctmods.immersivefabrication.common.util.StonePorts;
 import mctmods.immersivefabrication.common.util.StoneState;
 import mctmods.immersivefabrication.core.registration.IFabMenuTypes;
@@ -38,7 +39,11 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.BooleanOp;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
@@ -46,6 +51,7 @@ import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemHandlerHelper;
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -61,6 +67,9 @@ public class ReverberatoryLogic implements IMultiblockLogic<ReverberatoryLogic.S
     private static final int BLOCK_INGOTS = 9;
     private static final BlockPos CHIMNEY = new BlockPos(1, 3, 1);
     private static final MultiblockGui<State> GUI = new MultiblockGui<>(IFabMenuTypes.REVERBERATORY);
+    private static final AABB DOOR_BOX = new AABB(0.25D, 0.0D, 0.75D, 0.75D, 0.75D, 1.0D);
+    private static final double DOOR_PIVOT_X = 0.25D;
+    private static final double DOOR_PIVOT_Z = 0.8125D;
     public static BlockPos DOOR_CELL;
     public static MultiblockFace INPUT_PORT;
     public static BlockPos SLAG_CELL;
@@ -165,6 +174,10 @@ public class ReverberatoryLogic implements IMultiblockLogic<ReverberatoryLogic.S
     @Override public State createInitialState(IInitialMultiblockContext<State> ctx) { return new State(ctx); }
 
     @Override public Function<BlockPos, VoxelShape> shapeGetter(ShapeType shapeType) { return shape().getter; }
+
+    public static VoxelShape selection(@Nullable BlockEntity be, VoxelShape closed) { return StoneDoorShape.selection(be, closed, DOOR_CELL, State.class, state -> state.getDoor().isOpen(), ReverberatoryLogic::swungDoor); }
+
+    private static VoxelShape swungDoor() { return StoneDoorShape.swung(Shapes.join(shape().getter.apply(DOOR_CELL), Shapes.create(DOOR_BOX), BooleanOp.ONLY_FIRST), List.of(DOOR_BOX), DOOR_PIVOT_X, DOOR_PIVOT_Z); }
 
     private static ShapeData shape() { return ShapeData.get(ImmersiveFabrication.class, ImmersiveFabrication.MODID, "reverberatory_furnace"); }
 
@@ -328,12 +341,14 @@ public class ReverberatoryLogic implements IMultiblockLogic<ReverberatoryLogic.S
             Level level = state.level();
             if (stack.isEmpty() || level == null) { return stack; }
             boolean fuel = ReverberatoryRecipes.isFuel(stack);
-            if (!fuel && !ReverberatoryRecipes.isInput(level, stack)) { return stack; }
+            if (!fuel && !accepts(level, stack)) { return stack; }
             ItemStack remaining = fuel ? insertStacked(state.inventory.subList(FUEL_SLOT, INPUT_A), 0, stack, simulate) : stack;
-            if (!remaining.isEmpty() && ReverberatoryRecipes.isInput(level, remaining)) { remaining = insertInput(remaining, simulate); }
+            if (!remaining.isEmpty() && accepts(level, remaining)) { remaining = insertInput(remaining, simulate); }
             if (!simulate && remaining.getCount() < stack.getCount()) { sync(); }
             return remaining;
         }
+
+        private boolean accepts(Level level, ItemStack stack) { return ReverberatoryRecipes.accepts(level, state.mode, stack, state.inventory.get(INPUT_A), state.inventory.get(INPUT_B)); }
 
         private ItemStack insertInput(ItemStack stack, boolean simulate) {
             ItemStack remaining = insertStacked(state.inventory.subList(INPUT_A, INPUT_B), 0, stack, simulate);

@@ -4,6 +4,7 @@ import mctmods.immersivefabrication.ImmersiveFabrication;
 import mctmods.immersivefabrication.common.multiblocks.stone.CokeOvenMultiblock;
 import mctmods.immersivefabrication.common.multiblocks.stone.CokeOvenPartBlock;
 import mctmods.immersivefabrication.common.multiblocks.stone.ReverberatoryMultiblock;
+import mctmods.immersivefabrication.common.multiblocks.stone.ReverberatoryPartBlock;
 import mctmods.immersivefabrication.common.multiblocks.stone.TarStillMultiblock;
 import mctmods.immersivefabrication.common.multiblocks.stone.logic.CokeOvenLogic;
 import mctmods.immersivefabrication.common.multiblocks.stone.logic.ReverberatoryLogic;
@@ -39,7 +40,7 @@ public final class IFabMultiblocks {
     public static final ResourceLocation REVERBERATORY_ID = ResourceLocation.fromNamespaceAndPath(ImmersiveFabrication.MODID, "reverberatory_furnace");
     public static final MultiblockRegistration<ReverberatoryLogic.State> REVERBERATORY = new MultiblockBuilder<>(new ReverberatoryLogic(), REVERBERATORY_ID)
             .notMirrored()
-            .customBlock(IFabBlocks.REGISTER, IFabItems.REGISTER, r -> new MultiblockPartBlockNonMirror<>(stoneProperties(), r), ModBlockItem::new)
+            .customBlock(IFabBlocks.REGISTER, IFabItems.REGISTER, r -> new ReverberatoryPartBlock(stoneProperties(), r), ModBlockItem::new)
             .customBEs(IFabBlockEntities.REGISTER)
             .structure(() -> ReverberatoryMultiblock.INSTANCE)
             .build();

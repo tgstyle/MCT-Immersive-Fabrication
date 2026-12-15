@@ -14,6 +14,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.fml.ModList;
+import net.minecraftforge.items.ItemHandlerHelper;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.tags.ITagManager;
 import java.util.ArrayList;
@@ -64,6 +65,18 @@ public final class ReverberatoryRecipes {
         }
         return false;
     }
+
+    public static boolean accepts(Level level, ReverberatoryMode mode, ItemStack stack, ItemStack a, ItemStack b) {
+        for (ReverberatoryRecipe recipe : rows(level)) {
+            if (!recipe.matchesInput(stack)) { continue; }
+            if (recipe.isAlloy() ? mode != ReverberatoryMode.FURNACE && pairs(recipe, stack, a, b) : mode != ReverberatoryMode.ALLOY) { return true; }
+        }
+        return false;
+    }
+
+    private static boolean pairs(ReverberatoryRecipe recipe, ItemStack stack, ItemStack a, ItemStack b) { return a.isEmpty() && b.isEmpty() || fits(recipe, stack, a) || fits(recipe, stack, b); }
+
+    private static boolean fits(ReverberatoryRecipe recipe, ItemStack stack, ItemStack held) { return !held.isEmpty() && (ItemHandlerHelper.canItemStacksStack(stack, held) || recipe.matchesA(stack) && recipe.matchesB(held) || recipe.matchesB(stack) && recipe.matchesA(held)); }
 
     public static List<ReverberatoryRecipe> all(Level level) { return Collections.unmodifiableList(rows(level)); }
 
