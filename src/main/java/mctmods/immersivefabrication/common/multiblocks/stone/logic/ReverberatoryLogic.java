@@ -15,6 +15,7 @@ import mctmods.immersivefabrication.core.registration.IFabMenuTypes;
 import mctmods.immersivefabrication.core.registration.IFabMultiblocks;
 
 import com.immersiveconvergence.ImmersiveConvergence;
+import com.immersiveconvergence.api.block.ModProperties;
 import com.immersiveconvergence.api.multiblock.IDataReloadAware;
 import com.immersiveconvergence.api.multiblock.MultiblockPOIHelper;
 import com.immersiveconvergence.api.multiblock.PoIJSONSchema;
@@ -40,6 +41,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.BooleanOp;
@@ -120,8 +122,15 @@ public class ReverberatoryLogic implements IMultiblockLogic<ReverberatoryLogic.S
                 }
             }
         }
-        if (state.active != wasActive || state.streaming != wasStreaming || outputs) { ctx.requestMasterBESync(); }
+        showActive(ctx, level, state.active);
+        if (state.active != wasActive || state.streaming != wasStreaming || outputs || state.inputsChanged()) { ctx.requestMasterBESync(); }
         if (changed || outputs || state.active) { ctx.markMasterDirty(); }
+    }
+
+    private static void showActive(IMultiblockContext<State> ctx, Level level, boolean active) {
+        BlockPos master = ctx.getLevel().toAbsolute(DOOR_CELL);
+        BlockState shown = level.getBlockState(master);
+        if (shown.hasProperty(ModProperties.ACTIVE) && shown.getValue(ModProperties.ACTIVE) != active) { level.setBlock(master, shown.setValue(ModProperties.ACTIVE, active), 3); }
     }
 
     @Override public <T> LazyOptional<T> getCapability(IMultiblockContext<State> ctx, CapabilityPosition position, Capability<T> cap) {
@@ -197,6 +206,8 @@ public class ReverberatoryLogic implements IMultiblockLogic<ReverberatoryLogic.S
         private final StoredCapability<IItemHandler> productCap;
         private ReverberatoryMode mode = ReverberatoryMode.AUTOMATIC;
         private ItemStack pendingOut = ItemStack.EMPTY;
+        private ItemStack shownA = ItemStack.EMPTY;
+        private ItemStack shownB = ItemStack.EMPTY;
         private boolean blockMode;
         private final StoneDoor door = new StoneDoor();
         private boolean streaming;
@@ -214,6 +225,15 @@ public class ReverberatoryLogic implements IMultiblockLogic<ReverberatoryLogic.S
         }
 
         @Override public void onDataReload(IInitialMultiblockContext<?> context) {}
+
+        private boolean inputsChanged() {
+            ItemStack a = inventory.get(INPUT_A);
+            ItemStack b = inventory.get(INPUT_B);
+            boolean same = ItemStack.isSameItemSameTags(a, shownA) && ItemStack.isSameItemSameTags(b, shownB);
+            shownA = a.copy();
+            shownB = b.copy();
+            return !same;
+        }
 
         private boolean flushPending() {
             int moved = Math.min(pending, room(inventory.get(PRODUCT_SLOT), pendingOut));

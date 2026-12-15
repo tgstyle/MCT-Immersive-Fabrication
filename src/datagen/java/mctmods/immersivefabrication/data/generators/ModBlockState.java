@@ -218,10 +218,12 @@ public class ModBlockState extends BlockStateProvider {
 
     private void multiblock(Block block, String name) {
         ModelFile body = existing(name);
+        ModelFile active = block.defaultBlockState().hasProperty(ModProperties.ACTIVE) ? existing(name + "_active") : body;
         ModelFile empty = models().getBuilder(name + "_empty").texture("particle", modLoc("multiblock/stone/" + name));
         getVariantBuilder(block).forAllStates(state -> {
             if (state.getValue(ModProperties.MULTIBLOCKSLAVE)) { return ConfiguredModel.builder().modelFile(empty).build(); }
-            return ConfiguredModel.builder().modelFile(body).rotationY((int) ((state.getValue(BlockStateProperties.HORIZONTAL_FACING).toYRot() + 180) % 360)).build();
+            ModelFile shown = state.hasProperty(ModProperties.ACTIVE) && state.getValue(ModProperties.ACTIVE) ? active : body;
+            return ConfiguredModel.builder().modelFile(shown).rotationY((int) ((state.getValue(BlockStateProperties.HORIZONTAL_FACING).toYRot() + 180) % 360)).build();
         });
     }
 
