@@ -1,6 +1,7 @@
 package mctmods.immersivefabrication.data.generators;
 
 import mctmods.immersivefabrication.ImmersiveFabrication;
+import mctmods.immersivefabrication.common.recipes.ReverberatoryRecipes;
 import mctmods.immersivefabrication.core.registration.IFabItems;
 
 import net.minecraft.core.HolderLookup.Provider;
@@ -13,6 +14,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -107,6 +109,7 @@ public class ModItemTags extends ItemTagsProvider {
             tag(key("c", "wires/" + wire)).add(ResourceKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(ImmersiveFabrication.MODID, wire + "_wire")));
             tag(key("c", "wires")).addTag(key("c", "wires/" + wire));
         }
+        tag(ReverberatoryRecipes.FUEL).add(Items.COAL, Items.CHARCOAL).addTag(key("c", "coal_coke")).addTag(key("c", "storage_blocks/coal")).addTag(key("c", "storage_blocks/coal_coke"));
     }
 
     private void addTools() {

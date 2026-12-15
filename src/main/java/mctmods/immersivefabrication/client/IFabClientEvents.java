@@ -2,6 +2,7 @@ package mctmods.immersivefabrication.client;
 
 import mctmods.immersivefabrication.ImmersiveFabrication;
 import mctmods.immersivefabrication.client.gui.CokeOvenScreen;
+import mctmods.immersivefabrication.client.gui.ReverberatoryScreen;
 import mctmods.immersivefabrication.client.gui.TarStillScreen;
 import mctmods.immersivefabrication.client.manual.IFabManual;
 import mctmods.immersivefabrication.client.models.CokeOvenModels;
@@ -9,8 +10,10 @@ import mctmods.immersivefabrication.client.models.FluidPipeGeometryLoader;
 import mctmods.immersivefabrication.client.models.FluidPipeTint;
 import mctmods.immersivefabrication.client.models.IndustrialPumpGeometryLoader;
 import mctmods.immersivefabrication.client.models.IndustrialPumpModels;
+import mctmods.immersivefabrication.client.models.ReverberatoryModels;
 import mctmods.immersivefabrication.client.renderer.CokeOvenRenderer;
 import mctmods.immersivefabrication.client.renderer.IndustrialPumpRenderer;
+import mctmods.immersivefabrication.client.renderer.ReverberatoryRenderer;
 import mctmods.immersivefabrication.client.util.ItGuiPackInstaller;
 import mctmods.immersivefabrication.common.blocks.metal.structure.StructureType;
 import mctmods.immersivefabrication.core.IFabCommonConfig;
@@ -45,6 +48,7 @@ public final class IFabClientEvents {
 
     @SubscribeEvent public static void onRegisterMenuScreens(RegisterMenuScreensEvent event) {
         event.register(IFabMenuTypes.COKE_OVEN.getType(), CokeOvenScreen::new);
+        event.register(IFabMenuTypes.REVERBERATORY.getType(), ReverberatoryScreen::new);
         event.register(IFabMenuTypes.TAR_STILL.getType(), TarStillScreen::new);
     }
 
@@ -64,11 +68,15 @@ public final class IFabClientEvents {
         event.register(ResourceLocation.fromNamespaceAndPath(ImmersiveFabrication.MODID, "industrial_pump_base"), new IndustrialPumpGeometryLoader());
         IndustrialPumpModels.SHAFT = new StandaloneModel(ResourceLocation.fromNamespaceAndPath(ImmersiveFabrication.MODID, "dynamic/industrial_pump_shaft"));
         CokeOvenModels.DOOR = new StandaloneModel(ResourceLocation.fromNamespaceAndPath(ImmersiveFabrication.MODID, "dynamic/coke_oven_door"));
+        ReverberatoryModels.DOOR = new StandaloneModel(ResourceLocation.fromNamespaceAndPath(ImmersiveFabrication.MODID, "dynamic/reverberatory_furnace_door"));
+        ReverberatoryModels.DOOR_ACTIVE = new StandaloneModel(ResourceLocation.fromNamespaceAndPath(ImmersiveFabrication.MODID, "dynamic/reverberatory_furnace_door_active"));
+        ReverberatoryModels.GLOW = new StandaloneModel(ResourceLocation.fromNamespaceAndPath(ImmersiveFabrication.MODID, "dynamic/reverberatory_furnace_glow"));
     }
 
     @SubscribeEvent public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(IFabBlockEntities.INDUSTRIAL_PUMP.get(), context -> new IndustrialPumpRenderer());
         event.registerBlockEntityRenderer(IFabMultiblocks.COKE_OVEN.masterBE().get(), context -> new CokeOvenRenderer());
+        event.registerBlockEntityRenderer(IFabMultiblocks.REVERBERATORY.masterBE().get(), context -> new ReverberatoryRenderer());
     }
 
     @SubscribeEvent public static void onRegisterBlockColors(RegisterColorHandlersEvent.Block event) { event.register(FluidPipeTint::block, IFabBlocks.STRUCTURE.get(StructureType.FLUID_PIPE).get()); }

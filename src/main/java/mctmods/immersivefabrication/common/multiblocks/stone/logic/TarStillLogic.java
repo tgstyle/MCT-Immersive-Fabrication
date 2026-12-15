@@ -4,6 +4,7 @@ import mctmods.immersivefabrication.ImmersiveFabrication;
 import mctmods.immersivefabrication.common.multiblocks.MultiblockGui;
 import mctmods.immersivefabrication.common.multiblocks.stone.StoneMultiblocks;
 import mctmods.immersivefabrication.common.util.FluidTanks;
+import mctmods.immersivefabrication.common.util.StoneState;
 import mctmods.immersivefabrication.core.registration.IFabFluids;
 import mctmods.immersivefabrication.core.registration.IFabMenuTypes;
 import mctmods.immersivefabrication.core.registration.IFabMultiblocks;
@@ -19,7 +20,6 @@ import com.immersiveconvergence.api.multiblock.blocks.env.IInitialMultiblockCont
 import com.immersiveconvergence.api.multiblock.blocks.env.IMultiblockContext;
 import com.immersiveconvergence.api.multiblock.blocks.env.IMultiblockLevel;
 import com.immersiveconvergence.api.multiblock.blocks.logic.IMultiblockLogic;
-import com.immersiveconvergence.api.multiblock.blocks.logic.IMultiblockState;
 import com.immersiveconvergence.api.multiblock.blocks.util.CapabilityPosition;
 import com.immersiveconvergence.api.multiblock.blocks.util.ShapeType;
 import com.immersiveconvergence.api.util.ICFluidUtils;
@@ -36,7 +36,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup.Provider;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -121,7 +120,7 @@ public class TarStillLogic implements IMultiblockLogic<TarStillLogic.State>, ISe
         ClearTankRegistry.register(IFabMultiblocks.TAR_STILL_ID, List.of(FLUID_INPUT0_POI.posInMultiblock()), state -> ((State) state).clearGas());
     }
 
-    public static class State implements IMultiblockState {
+    public static class State extends StoneState {
         private final NonNullList<ItemStack> inventory = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
         private final StoneMultiblocks.Slots slots;
         private final MarkableFluidTank gas;
@@ -136,11 +135,11 @@ public class TarStillLogic implements IMultiblockLogic<TarStillLogic.State>, ISe
         private boolean paused;
 
         public State(IInitialMultiblockContext<State> ctx) {
-            Runnable changed = ctx.getMarkDirtyRunnable();
-            this.slots = new StoneMultiblocks.Slots(inventory, changed, TarStillLogic::validSlot);
-            this.gas = new MarkableFluidTank(TANK, v -> changed.run());
+            super(ctx);
+            this.slots = new StoneMultiblocks.Slots(inventory, this::changed, TarStillLogic::validSlot);
+            this.gas = new MarkableFluidTank(TANK, v -> changed());
             this.gas.setValidator(stack -> stack.getFluid() == CokeOvenLogic.rawGas());
-            this.creosote = new MarkableFluidTank(TANK, v -> changed.run());
+            this.creosote = new MarkableFluidTank(TANK, v -> changed());
             this.gasCap = new MultiTankFluidHandler(gas, false, true, null);
             this.creosoteCap = new MultiTankFluidHandler(creosote, true, false, null);
             this.input = new SlotRangeItemHandler(slots, true, false, List.of(new SlotRangeItemHandler.IntRange(FUEL_SLOT, FUEL_SLOT + 1)));
@@ -197,16 +196,8 @@ public class TarStillLogic implements IMultiblockLogic<TarStillLogic.State>, ISe
 
         public MarkableFluidTank getCreosote() { return creosote; }
 
-        @Override public void writeSaveNBT(CompoundTag nbt, Provider provider) { write(nbt, provider); }
-
-        @Override public void readSaveNBT(CompoundTag nbt, Provider provider) { read(nbt, provider); }
-
-        @Override public void writeSyncNBT(CompoundTag nbt, Provider provider) { write(nbt, provider); }
-
-        @Override public void readSyncNBT(CompoundTag nbt, Provider provider) { read(nbt, provider); }
-
-        private void write(CompoundTag nbt, Provider provider) {
-            nbt.put("inventory", StoneMultiblocks.writeInventory(inventory, provider));
+        @Override public void writeSaveNBT(CompoundTag nbt, Provider provider) {
+            StoneMultiblocks.writeInventory(nbt, inventory, provider);
             nbt.putInt("processTimeRemaining", progress == 0 ? 0 : CYCLE_TICKS - progress);
             nbt.putInt("creosoteRemainder", creosoteRemainder);
             nbt.putInt("burnRemaining", burn);
@@ -216,8 +207,8 @@ public class TarStillLogic implements IMultiblockLogic<TarStillLogic.State>, ISe
             nbt.put("tank1", creosote.getFluid().saveOptional(provider));
         }
 
-        private void read(CompoundTag nbt, Provider provider) {
-            StoneMultiblocks.readInventory(nbt.getList("inventory", Tag.TAG_COMPOUND), inventory, provider);
+        @Override public void readSaveNBT(CompoundTag nbt, Provider provider) {
+            StoneMultiblocks.readInventory(nbt, inventory, provider);
             int remaining = nbt.getInt("processTimeRemaining");
             progress = remaining <= 0 ? 0 : CYCLE_TICKS - Math.min(remaining, CYCLE_TICKS);
             creosoteRemainder = nbt.getInt("creosoteRemainder");

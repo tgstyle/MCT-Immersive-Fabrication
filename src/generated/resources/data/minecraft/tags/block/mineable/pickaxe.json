@@ -72,6 +72,7 @@
     "immersivefabrication:blast_brick",
     "immersivefabrication:blast_brick_reinforced",
     "immersivefabrication:alloy_brick",
+    "immersivefabrication:alloy_brick_reinforced",
     "immersivefabrication:coal_coke_block",
     "immersivefabrication:coke_brick_slab",
     "immersivefabrication:blast_brick_slab",
@@ -90,6 +91,7 @@
     "immersivefabrication:steel_ladder",
     "immersivefabrication:coke_oven",
     "immersivefabrication:tar_still",
+    "immersivefabrication:reverberatory_furnace",
     {
       "id": "immersivefabrication:terminal_lv",
       "required": false

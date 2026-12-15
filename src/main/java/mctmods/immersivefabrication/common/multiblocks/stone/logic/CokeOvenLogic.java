@@ -6,6 +6,8 @@ import mctmods.immersivefabrication.common.multiblocks.MultiblockGui;
 import mctmods.immersivefabrication.common.multiblocks.stone.StoneItemInput;
 import mctmods.immersivefabrication.common.multiblocks.stone.StoneMultiblocks;
 import mctmods.immersivefabrication.common.util.FluidTanks;
+import mctmods.immersivefabrication.common.util.StoneDoor;
+import mctmods.immersivefabrication.common.util.StoneState;
 import mctmods.immersivefabrication.core.registration.IFabBlocks;
 import mctmods.immersivefabrication.core.registration.IFabFluids;
 import mctmods.immersivefabrication.core.registration.IFabMenuTypes;
@@ -23,7 +25,6 @@ import com.immersiveconvergence.api.multiblock.blocks.env.IMultiblockContext;
 import com.immersiveconvergence.api.multiblock.blocks.env.IMultiblockLevel;
 import com.immersiveconvergence.api.multiblock.blocks.logic.IMultiblockBE;
 import com.immersiveconvergence.api.multiblock.blocks.logic.IMultiblockLogic;
-import com.immersiveconvergence.api.multiblock.blocks.logic.IMultiblockState;
 import com.immersiveconvergence.api.multiblock.blocks.util.CapabilityPosition;
 import com.immersiveconvergence.api.multiblock.blocks.util.ShapeType;
 import com.immersiveconvergence.api.util.ICItemUtils;
@@ -45,7 +46,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
@@ -75,8 +75,6 @@ import net.neoforged.neoforge.items.ItemStackHandler;
 
 public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, IServerTickableComponent<CokeOvenLogic.State>, IClientTickableComponent<CokeOvenLogic.State>, IFluidOutputPump<CokeOvenLogic.State> {
     public static final int TANK = 8000;
-    public static final int DOOR_TICKS = 10;
-    public static final float DOOR_ANGLE = -90f;
     private static final int COOK_UNITS = 19200;
     private static final int GAS_PER_BLOCK = 2000;
     private static final int FLUE_BURN_TICKS_PER_MB = 4;
@@ -120,7 +118,7 @@ public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, ISe
         Level level = mbLevel.getRawLevel();
         boolean wasActive = state.isActive();
         boolean wasPaused = state.paused;
-        boolean wanted = isCoalBlock(state.getChamber()) && !state.doorOpen;
+        boolean wanted = isCoalBlock(state.getChamber()) && !state.isDoorOpen();
         int[] burnTimes = new int[2];
         for (int i = 0; i < 2; i++) { burnTimes[i] = StoneMultiblocks.burnTime(state.inventory.get(i + 1)); }
         Fluid flueFluid = flueGas();
@@ -206,7 +204,7 @@ public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, ISe
                 state.loseCooking();
                 state.setFire(FIRE_TICKS);
             }
-            state.setDoor(true, now);
+            state.getDoor().set(true, now);
         }
         else if (isCokeBlock(chamber)) {
             ItemHandlerHelper.giveItemToPlayer(player, chamber, hand == InteractionHand.MAIN_HAND ? player.getInventory().selected : -1);
@@ -217,7 +215,7 @@ public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, ISe
                 state.setChamber(held.copyWithCount(1));
                 if (!player.getAbilities().instabuild) { held.shrink(1); }
             }
-            state.setDoor(false, now);
+            state.getDoor().set(false, now);
         }
         ctx.markDirtyAndSync();
         return true;
@@ -280,7 +278,7 @@ public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, ISe
         private final State state;
 
         private Input(State state) {
-            super(state::markChanged);
+            super(state::changed);
             this.state = state;
         }
 
@@ -318,7 +316,7 @@ public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, ISe
         }
     }
 
-    public static class State implements IMultiblockState {
+    public static class State extends StoneState {
         private final NonNullList<ItemStack> inventory = NonNullList.withSize(3, ItemStack.EMPTY);
         private final MarkableFluidTank rcog;
         private final MarkableFluidTank flue;
@@ -326,9 +324,7 @@ public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, ISe
         private final IFluidHandler flueCap;
         private final Input input;
         private final ItemStackHandler slots;
-        private final Runnable onChanged;
-        private boolean doorOpen;
-        private long doorTime;
+        private final StoneDoor door = new StoneDoor();
         private int fire;
         private int fuelNext;
         private int progress;
@@ -339,10 +335,9 @@ public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, ISe
         private boolean stepped;
 
         public State(IInitialMultiblockContext<State> ctx) {
-            Runnable changed = ctx.getMarkDirtyRunnable();
-            this.onChanged = changed;
-            this.rcog = new MarkableFluidTank(TANK, v -> changed.run());
-            this.flue = new MarkableFluidTank(TANK, v -> changed.run());
+            super(ctx);
+            this.rcog = new MarkableFluidTank(TANK, v -> changed());
+            this.flue = new MarkableFluidTank(TANK, v -> changed());
             this.rcogCap = new MultiTankFluidHandler(rcog, true, false, null);
             this.flueCap = new MultiTankFluidHandler(flue, true, false, null);
             this.input = new Input(this);
@@ -361,14 +356,9 @@ public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, ISe
 
         public void setFuelNext(int slot) { fuelNext = slot; }
 
-        public boolean isDoorOpen() { return doorOpen; }
+        public StoneDoor getDoor() { return door; }
 
-        public void setDoor(boolean open, long time) {
-            doorOpen = open;
-            doorTime = time;
-        }
-
-        public long getDoorTime() { return doorTime; }
+        public boolean isDoorOpen() { return door.isOpen(); }
 
         public int getFire() { return fire; }
 
@@ -434,33 +424,22 @@ public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, ISe
 
         public MarkableFluidTank getFlue() { return flue; }
 
-        public void markChanged() { onChanged.run(); }
-
-        @Override public void writeSaveNBT(CompoundTag nbt, Provider provider) { write(nbt, provider); }
-
-        @Override public void readSaveNBT(CompoundTag nbt, Provider provider) { read(nbt, provider); }
-
-        @Override public void writeSyncNBT(CompoundTag nbt, Provider provider) { write(nbt, provider); }
-
-        @Override public void readSyncNBT(CompoundTag nbt, Provider provider) { read(nbt, provider); }
-
-        private void write(CompoundTag nbt, Provider provider) {
-            nbt.put("inventory", StoneMultiblocks.writeInventory(inventory, provider));
+        @Override public void writeSaveNBT(CompoundTag nbt, Provider provider) {
+            StoneMultiblocks.writeInventory(nbt, inventory, provider);
             nbt.putInt("processTimeRemaining", progress == 0 ? 0 : COOK_UNITS - progress);
             nbt.putInt("flueRemainder", flueRemainder);
             nbt.putIntArray("burnRemaining", burn.clone());
             nbt.putIntArray("totalBurnTime", burnMax.clone());
             nbt.putBoolean("paused", paused);
             nbt.putInt("fuelNext", fuelNext);
-            nbt.putBoolean("doorOpen", doorOpen);
-            nbt.putLong("doorTime", doorTime);
+            door.write(nbt);
             nbt.putInt("fire", fire);
             nbt.put("tank0", rcog.getFluid().saveOptional(provider));
             nbt.put("tank1", flue.getFluid().saveOptional(provider));
         }
 
-        private void read(CompoundTag nbt, Provider provider) {
-            StoneMultiblocks.readInventory(nbt.getList("inventory", Tag.TAG_COMPOUND), inventory, provider);
+        @Override public void readSaveNBT(CompoundTag nbt, Provider provider) {
+            StoneMultiblocks.readInventory(nbt, inventory, provider);
             int remaining = nbt.getInt("processTimeRemaining");
             progress = remaining <= 0 ? 0 : COOK_UNITS - Math.min(remaining, COOK_UNITS);
             flueRemainder = nbt.getInt("flueRemainder");
@@ -469,8 +448,7 @@ public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, ISe
             paused = nbt.getBoolean("paused");
             stepped = false;
             fuelNext = nbt.getInt("fuelNext");
-            doorOpen = nbt.getBoolean("doorOpen");
-            doorTime = nbt.getLong("doorTime");
+            door.read(nbt);
             fire = nbt.getInt("fire");
             FluidTanks.read(rcog, provider, nbt.getCompound("tank0"));
             FluidTanks.read(flue, provider, nbt.getCompound("tank1"));

@@ -195,6 +195,7 @@ public class ModBlockState extends BlockStateProvider {
         brick("blast_brick", "stone/blastbrick");
         brick("blast_brick_reinforced", "stone/blastbrick_reinforced");
         brick("alloy_brick", "stone/alloybrick");
+        cube("alloy_brick_reinforced", "stone/alloybrick_reinforced");
         cube("coal_coke_block", "coke");
     }
 
@@ -243,6 +244,7 @@ public class ModBlockState extends BlockStateProvider {
         flax();
         multiblock(IFabMultiblocks.COKE_OVEN, "coke_oven");
         multiblock(IFabMultiblocks.TAR_STILL, "tar_still");
+        multiblock(IFabMultiblocks.REVERBERATORY, "reverberatory_furnace");
         fluids();
     }
 }

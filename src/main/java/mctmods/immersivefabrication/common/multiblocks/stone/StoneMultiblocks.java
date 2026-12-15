@@ -11,6 +11,7 @@ import net.minecraft.core.HolderLookup.Provider;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -41,7 +42,7 @@ public final class StoneMultiblocks {
 
     public static boolean isFuel(ItemStack stack) { return !stack.isEmpty() && burnTime(stack) > 0; }
 
-    public static ListTag writeInventory(NonNullList<ItemStack> slots, Provider provider) {
+    public static void writeInventory(CompoundTag nbt, NonNullList<ItemStack> slots, Provider provider) {
         ListTag list = new ListTag();
         for (int i = 0; i < slots.size(); i++) {
             ItemStack stack = slots.get(i);
@@ -50,10 +51,11 @@ public final class StoneMultiblocks {
             itemTag.putByte("Slot", (byte) i);
             list.add(stack.save(provider, itemTag));
         }
-        return list;
+        nbt.put("inventory", list);
     }
 
-    public static void readInventory(ListTag list, NonNullList<ItemStack> slots, Provider provider) {
+    public static void readInventory(CompoundTag nbt, NonNullList<ItemStack> slots, Provider provider) {
+        ListTag list = nbt.getList("inventory", Tag.TAG_COMPOUND);
         slots.clear();
         for (int i = 0; i < list.size(); i++) {
             CompoundTag itemTag = list.getCompound(i);

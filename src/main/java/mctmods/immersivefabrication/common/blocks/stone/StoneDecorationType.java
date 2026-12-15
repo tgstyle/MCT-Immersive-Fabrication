@@ -7,5 +7,6 @@ public enum StoneDecorationType implements IFabBlockType {
     BLAST_BRICK,
     BLAST_BRICK_REINFORCED,
     ALLOY_BRICK,
+    ALLOY_BRICK_REINFORCED,
     COAL_COKE_BLOCK
 }

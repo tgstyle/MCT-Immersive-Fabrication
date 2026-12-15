@@ -141,7 +141,7 @@ public final class IFabBlocks {
     private static void registerStone() {
         for (StoneDecorationType type : StoneDecorationType.values()) {
             STONE_DECORATION.put(type, block(type.id(), Block::new, IFabBlockProps.stone(2.0F, 10.0F)));
-            if (type != StoneDecorationType.COAL_COKE_BLOCK) { BRICK_SLABS.put(type, block(type.id() + "_slab", SlabBlock::new, IFabBlockProps.stone(2.0F, 10.0F))); }
+            if (type != StoneDecorationType.COAL_COKE_BLOCK && type != StoneDecorationType.ALLOY_BRICK_REINFORCED) { BRICK_SLABS.put(type, block(type.id() + "_slab", SlabBlock::new, IFabBlockProps.stone(2.0F, 10.0F))); }
         }
         for (ConcreteType type : ConcreteType.values()) {
             DeferredBlock<Block> full = block(type.id(), Block::new, IFabBlockProps.stone(2.0F, 10.0F));

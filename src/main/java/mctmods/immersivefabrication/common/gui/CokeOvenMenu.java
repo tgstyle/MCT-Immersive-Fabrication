@@ -25,7 +25,7 @@ public class CokeOvenMenu extends BaseContainerMenu {
 
     public static CokeOvenMenu makeServer(MenuType<CokeOvenMenu> type, int id, Inventory invPlayer, BaseContainerMenu.MultiblockMenuContext<CokeOvenLogic.State> ctx) {
         CokeOvenLogic.State state = ctx.mbContext().getState();
-        return new CokeOvenMenu(BaseContainerMenu.multiblockCtx(type, id, ctx), invPlayer, new StoneMultiblocks.Slots(state.getInventory(), state::markChanged, CokeOvenMenu::validSlot), state.getRcog(), state.getFlue(), state);
+        return new CokeOvenMenu(BaseContainerMenu.multiblockCtx(type, id, ctx), invPlayer, new StoneMultiblocks.Slots(state.getInventory(), state::changed, CokeOvenMenu::validSlot), state.getRcog(), state.getFlue(), state);
     }
 
     public static CokeOvenMenu makeClient(MenuType<CokeOvenMenu> type, int id, Inventory invPlayer) {

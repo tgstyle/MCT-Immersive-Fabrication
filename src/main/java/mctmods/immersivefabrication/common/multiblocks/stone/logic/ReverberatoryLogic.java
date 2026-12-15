@@ -1,0 +1,335 @@
+package mctmods.immersivefabrication.common.multiblocks.stone.logic;
+
+import mctmods.immersivefabrication.ImmersiveFabrication;
+import mctmods.immersivefabrication.common.multiblocks.MultiblockGui;
+import mctmods.immersivefabrication.common.multiblocks.stone.ReverberatoryBasin;
+import mctmods.immersivefabrication.common.multiblocks.stone.ReverberatoryMode;
+import mctmods.immersivefabrication.common.multiblocks.stone.StoneItemInput;
+import mctmods.immersivefabrication.common.multiblocks.stone.StoneMultiblocks;
+import mctmods.immersivefabrication.common.recipes.ReverberatoryRecipes;
+import mctmods.immersivefabrication.common.util.StoneDoor;
+import mctmods.immersivefabrication.common.util.StoneState;
+import mctmods.immersivefabrication.core.registration.IFabMenuTypes;
+
+import com.immersiveconvergence.api.multiblock.MultiblockPOIHelper;
+import com.immersiveconvergence.api.multiblock.PoIJSONSchema;
+import com.immersiveconvergence.api.multiblock.ShapeData;
+import com.immersiveconvergence.api.multiblock.blocks.component.IClientTickableComponent;
+import com.immersiveconvergence.api.multiblock.blocks.component.IMultiblockComponent;
+import com.immersiveconvergence.api.multiblock.blocks.component.IServerTickableComponent;
+import com.immersiveconvergence.api.multiblock.blocks.env.IInitialMultiblockContext;
+import com.immersiveconvergence.api.multiblock.blocks.env.IMultiblockContext;
+import com.immersiveconvergence.api.multiblock.blocks.logic.IMultiblockLogic;
+import com.immersiveconvergence.api.multiblock.blocks.util.CapabilityPosition;
+import com.immersiveconvergence.api.multiblock.blocks.util.RelativeBlockFace;
+import com.immersiveconvergence.api.multiblock.blocks.util.ShapeType;
+import com.immersiveconvergence.api.particles.ColoredSmoke;
+import com.immersiveconvergence.api.util.ICUtils;
+import com.immersiveconvergence.api.util.MultiBlockInventoryUtils;
+import java.util.List;
+import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.function.Supplier;
+import javax.annotation.Nonnull;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup.Provider;
+import net.minecraft.core.NonNullList;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.items.IItemHandler;
+
+public class ReverberatoryLogic implements IMultiblockLogic<ReverberatoryLogic.State>, IServerTickableComponent<ReverberatoryLogic.State>, IClientTickableComponent<ReverberatoryLogic.State> {
+    public static final int CYCLE_TICKS = 80;
+    public static final int SLOTS = 5;
+    public static final int FUEL_SLOT = 0;
+    public static final int INPUT_A = 1;
+    public static final int INPUT_B = 2;
+    public static final int SLAG_SLOT = 3;
+    public static final int PRODUCT_SLOT = 4;
+    private static final int BLOCK_INGOTS = 9;
+    private static final int SMOKE_RANGE = 64;
+    private static final BlockPos CHIMNEY = new BlockPos(1, 3, 1);
+    private static final MultiblockGui<State> GUI = new MultiblockGui<>(IFabMenuTypes.REVERBERATORY);
+    public static BlockPos DOOR_CELL;
+    private static CapabilityPosition ITEM_INPUT0_POI;
+    private static BlockPos SLAG_CELL;
+    private static BlockPos PRODUCT_CELL;
+
+    static { ShapeData.readPois(ImmersiveFabrication.class, ImmersiveFabrication.MODID, "reverberatory_furnace", ReverberatoryLogic::loadPois); }
+
+    @Override public void tickClient(IMultiblockContext<State> ctx) {
+        Level level = ctx.getLevel().getRawLevel();
+        if (!ctx.getState().active || level.getGameTime() % 4 != 0) { return; }
+        BlockPos top = ctx.getLevel().toAbsolute(CHIMNEY);
+        double x = top.getX() + 0.5;
+        double y = top.getY() + 1.0;
+        double z = top.getZ() + 0.5;
+        if (level.getNearestPlayer(x, y, z, SMOKE_RANGE, false) == null) { return; }
+        level.addParticle(new ColoredSmoke(0.2F, 0.2F, 0.2F), x, y, z, 0, 0.125, 0);
+    }
+
+    @Override public void tickServer(IMultiblockContext<State> ctx) {
+        State state = ctx.getState();
+        Level level = ctx.getLevel().getRawLevel();
+        boolean wasActive = state.active;
+        boolean wasStreaming = state.streaming;
+        ReverberatoryRecipes.Match match = ReverberatoryRecipes.find(level, state.mode, state.inventory.get(INPUT_A), state.inventory.get(INPUT_B));
+        state.streaming = match != null;
+        boolean changed = false;
+        boolean outputs = false;
+        boolean blocked = false;
+        if (!state.blockMode && state.pending > 0) {
+            outputs = state.flushPending();
+            blocked = state.pending > 0;
+        }
+        state.active = false;
+        if (match == null) { state.progress = 0; }
+        else if (!blocked && state.canOutput(match)) {
+            if (state.burn == 0 && ReverberatoryRecipes.isFuel(state.inventory.get(FUEL_SLOT))) {
+                state.burn = StoneMultiblocks.burnTime(state.inventory.get(FUEL_SLOT));
+                state.burnMax = state.burn;
+                ICUtils.consumeOne(state.inventory, FUEL_SLOT);
+                changed = true;
+            }
+            if (state.burn > 0) {
+                state.active = true;
+                state.burn--;
+                state.progress++;
+                if (state.progress >= CYCLE_TICKS) {
+                    state.complete(match);
+                    outputs = true;
+                }
+            }
+        }
+        if (state.active != wasActive || state.streaming != wasStreaming || outputs) { ctx.requestMasterBESync(); }
+        if (changed || outputs || state.active) { ctx.markMasterDirty(); }
+    }
+
+    @Override public void registerCapabilities(IMultiblockComponent.CapabilityRegistrar<State> register) {
+        register.register(Capabilities.ItemHandler.BLOCK, (state, position) -> {
+            if (ITEM_INPUT0_POI.equals(position)) { return state.input; }
+            if (!exposed(position)) { return null; }
+            if (SLAG_CELL.equals(position.posInMultiblock())) { return state.slagCap; }
+            return PRODUCT_CELL.equals(position.posInMultiblock()) ? state.productCap : null;
+        });
+    }
+
+    private static boolean exposed(CapabilityPosition position) {
+        RelativeBlockFace side = position.side();
+        return side != null && side != RelativeBlockFace.UP;
+    }
+
+    @Override public ItemInteractionResult click(IMultiblockContext<State> ctx, BlockPos posInMultiblock, Player player, InteractionHand hand, BlockHitResult absoluteHit, boolean isClient) {
+        if (!DOOR_CELL.equals(posInMultiblock)) { return GUI.open(ctx, posInMultiblock, player, hand, isClient); }
+        if (isClient) { return ItemInteractionResult.SUCCESS; }
+        State state = ctx.getState();
+        long now = ctx.getLevel().getRawLevel().getGameTime();
+        ItemStack held = player.getItemInHand(hand);
+        if (!state.door.isOpen()) { state.door.set(true, now); }
+        else if (held.isEmpty() || !insertHeld(state, player, held)) { state.door.set(false, now); }
+        ctx.markDirtyAndSync();
+        return ItemInteractionResult.SUCCESS;
+    }
+
+    private static boolean insertHeld(State state, Player player, ItemStack held) {
+        ItemStack remaining = state.input.insertItem(0, held, false);
+        int accepted = held.getCount() - remaining.getCount();
+        if (accepted > 0 && !player.getAbilities().instabuild) { held.shrink(accepted); }
+        return accepted > 0;
+    }
+
+    @Override public void dropExtraItems(State state, Consumer<ItemStack> drop) {
+        MultiBlockInventoryUtils.dropItems(state.slots, drop);
+        if (state.pending > 0) {
+            drop.accept(state.pendingOut.copyWithCount(state.pending));
+            state.pending = 0;
+            state.pendingOut = ItemStack.EMPTY;
+        }
+    }
+
+    @Override public State createInitialState(IInitialMultiblockContext<State> ctx) { return new State(ctx); }
+
+    @Override public Function<BlockPos, VoxelShape> shapeGetter(ShapeType shapeType) { return ShapeData.get(ImmersiveFabrication.class, ImmersiveFabrication.MODID, "reverberatory_furnace").getter; }
+
+    private static void loadPois(List<PoIJSONSchema> pois) {
+        DOOR_CELL = MultiblockPOIHelper.getPosList(pois, "master").getFirst();
+        ITEM_INPUT0_POI = MultiblockPOIHelper.getCapabilityPosition(pois, "item_input0");
+        SLAG_CELL = MultiblockPOIHelper.getPosList(pois, "item_output0").getFirst();
+        PRODUCT_CELL = MultiblockPOIHelper.getPosList(pois, "item_output1").getFirst();
+    }
+
+    public static class State extends StoneState {
+        private final NonNullList<ItemStack> inventory = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
+        private final StoneMultiblocks.Slots slots = new StoneMultiblocks.Slots(inventory, () -> {}, (slot, stack) -> true);
+        private final Supplier<Level> levelSupplier;
+        private final Input input = new Input(this);
+        private final IItemHandler slagCap;
+        private final IItemHandler productCap;
+        private ReverberatoryMode mode = ReverberatoryMode.AUTOMATIC;
+        private ItemStack pendingOut = ItemStack.EMPTY;
+        private boolean blockMode;
+        private final StoneDoor door = new StoneDoor();
+        private boolean streaming;
+        private boolean active;
+        private int burn;
+        private int burnMax;
+        private int progress;
+        private int pending;
+
+        public State(IInitialMultiblockContext<State> ctx) {
+            super(ctx);
+            this.levelSupplier = ctx.levelSupplier();
+            this.slagCap = new ReverberatoryBasin(this::changed, this, SLAG_SLOT);
+            this.productCap = new ReverberatoryBasin(this::changed, this, PRODUCT_SLOT);
+        }
+
+        private Level level() { return levelSupplier.get(); }
+
+        private boolean flushPending() {
+            int moved = Math.min(pending, room(inventory.get(PRODUCT_SLOT), pendingOut));
+            if (moved <= 0) { return false; }
+            add(PRODUCT_SLOT, pendingOut.copyWithCount(moved));
+            pending -= moved;
+            if (pending == 0) { pendingOut = ItemStack.EMPTY; }
+            return true;
+        }
+
+        private boolean canOutput(ReverberatoryRecipes.Match match) {
+            ItemStack slag = match.recipe.getSlag();
+            if (!slag.isEmpty() && room(inventory.get(SLAG_SLOT), slag) < slag.getCount()) { return false; }
+            ItemStack ingot = match.recipe.getIngot();
+            ItemStack block = blockMode ? match.recipe.getBlock() : ItemStack.EMPTY;
+            if (block.isEmpty()) { return room(inventory.get(PRODUCT_SLOT), ingot) >= ingot.getCount(); }
+            if (pending > 0 && !stacks(pendingOut, ingot)) { return false; }
+            return pending + ingot.getCount() < BLOCK_INGOTS || room(inventory.get(PRODUCT_SLOT), block) >= block.getCount();
+        }
+
+        private void complete(ReverberatoryRecipes.Match match) {
+            ICUtils.consumeOne(inventory, INPUT_A + match.first);
+            if (match.second >= 0) { ICUtils.consumeOne(inventory, INPUT_A + match.second); }
+            ItemStack slag = match.recipe.getSlag();
+            if (!slag.isEmpty()) { add(SLAG_SLOT, slag); }
+            ItemStack ingot = match.recipe.getIngot();
+            ItemStack block = blockMode ? match.recipe.getBlock() : ItemStack.EMPTY;
+            if (block.isEmpty()) { add(PRODUCT_SLOT, ingot); }
+            else {
+                pending += ingot.getCount();
+                pendingOut = ingot.copyWithCount(1);
+                while (pending >= BLOCK_INGOTS) {
+                    add(PRODUCT_SLOT, block);
+                    pending -= BLOCK_INGOTS;
+                }
+                if (pending == 0) { pendingOut = ItemStack.EMPTY; }
+            }
+            progress = 0;
+        }
+
+        private void add(int slot, ItemStack stack) {
+            ItemStack current = inventory.get(slot);
+            if (current.isEmpty()) { inventory.set(slot, stack.copy()); }
+            else { current.grow(stack.getCount()); }
+        }
+
+        private static boolean stacks(ItemStack a, ItemStack b) { return !a.isEmpty() && !b.isEmpty() && ItemStack.isSameItemSameComponents(a, b); }
+
+        private static int room(ItemStack slot, ItemStack add) {
+            if (add.isEmpty()) { return 0; }
+            if (slot.isEmpty()) { return add.getMaxStackSize(); }
+            return stacks(slot, add) ? slot.getMaxStackSize() - slot.getCount() : 0;
+        }
+
+        @Override public void writeSaveNBT(CompoundTag nbt, Provider provider) {
+            StoneMultiblocks.writeInventory(nbt, inventory, provider);
+            nbt.putInt("burnRemaining", burn);
+            nbt.putInt("totalBurnTime", burnMax);
+            nbt.putInt("progress", progress);
+            nbt.putInt("mode", mode.ordinal());
+            nbt.putBoolean("blockMode", blockMode);
+            nbt.putInt("pending", pending);
+            if (pending > 0) { nbt.put("pendingOut", pendingOut.save(provider)); }
+            door.write(nbt);
+            nbt.putBoolean("streaming", streaming);
+            nbt.putBoolean("active", active);
+        }
+
+        @Override public void readSaveNBT(CompoundTag nbt, Provider provider) {
+            StoneMultiblocks.readInventory(nbt, inventory, provider);
+            burn = nbt.getInt("burnRemaining");
+            burnMax = nbt.getInt("totalBurnTime");
+            progress = nbt.getInt("progress");
+            mode = nbt.contains("mode") ? ReverberatoryMode.fromOrdinal(nbt.getInt("mode")) : ReverberatoryMode.AUTOMATIC;
+            blockMode = nbt.getBoolean("blockMode");
+            pending = Math.clamp(nbt.getInt("pending"), 0, BLOCK_INGOTS - 1);
+            pendingOut = pending > 0 ? ItemStack.parseOptional(provider, nbt.getCompound("pendingOut")) : ItemStack.EMPTY;
+            door.read(nbt);
+            streaming = nbt.getBoolean("streaming");
+            active = nbt.getBoolean("active");
+        }
+
+        public NonNullList<ItemStack> getInventory() { return inventory; }
+
+        public boolean isActive() { return active; }
+
+        public ReverberatoryMode getMode() { return mode; }
+
+        public void nextMode() {
+            mode = mode.next();
+            changed();
+        }
+
+        public boolean isBlockMode() { return blockMode; }
+
+        public void toggleBlockMode() {
+            blockMode = !blockMode;
+            changed();
+        }
+
+        public int getProgress() { return progress; }
+
+        public int getBurn() { return burn; }
+
+        public int getBurnMax() { return burnMax; }
+
+        public boolean isStreaming() { return streaming; }
+
+        public StoneDoor getDoor() { return door; }
+
+        public int getPending() { return pending; }
+    }
+
+    private static final class Input extends StoneItemInput {
+        private final State state;
+
+        private Input(State state) {
+            super(state::changed);
+            this.state = state;
+        }
+
+        @Override public int getSlots() { return 3; }
+
+        @Override @Nonnull public ItemStack getStackInSlot(int slot) { return slot >= 0 && slot < 3 ? state.inventory.get(slot) : ItemStack.EMPTY; }
+
+        @Override @Nonnull public ItemStack insertItem(int slot, @Nonnull ItemStack stack, boolean simulate) {
+            Level level = state.level();
+            if (stack.isEmpty() || level == null) { return stack; }
+            boolean fuel = ReverberatoryRecipes.isFuel(stack);
+            if (!fuel && !ReverberatoryRecipes.isInput(level, stack)) { return stack; }
+            ItemStack remaining = fuel ? insertStacked(state.inventory.subList(FUEL_SLOT, INPUT_A), 0, stack, simulate) : stack;
+            if (!remaining.isEmpty() && ReverberatoryRecipes.isInput(level, remaining)) { remaining = insertInput(remaining, simulate); }
+            if (!simulate && remaining.getCount() < stack.getCount()) { sync(); }
+            return remaining;
+        }
+
+        private ItemStack insertInput(ItemStack stack, boolean simulate) {
+            ItemStack remaining = insertStacked(state.inventory.subList(INPUT_A, INPUT_B), 0, stack, simulate);
+            return remaining.getCount() == stack.getCount() ? insertStacked(state.inventory.subList(INPUT_B, INPUT_B + 1), 0, stack, simulate) : remaining;
+        }
+    }
+}

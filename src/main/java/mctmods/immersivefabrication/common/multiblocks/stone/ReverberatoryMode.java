@@ -1,0 +1,11 @@
+package mctmods.immersivefabrication.common.multiblocks.stone;
+
+public enum ReverberatoryMode {
+    FURNACE, ALLOY, AUTOMATIC;
+
+    private static final ReverberatoryMode[] VALUES = values();
+
+    public ReverberatoryMode next() { return VALUES[(ordinal() + 1) % VALUES.length]; }
+
+    public static ReverberatoryMode fromOrdinal(int ordinal) { return VALUES[Math.clamp(ordinal, 0, VALUES.length - 1)]; }
+}
