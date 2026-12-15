@@ -11,9 +11,11 @@ import mctmods.immersivefabrication.client.models.FluidPipeTint;
 import mctmods.immersivefabrication.client.models.IndustrialPumpGeometryLoader;
 import mctmods.immersivefabrication.client.models.IndustrialPumpModels;
 import mctmods.immersivefabrication.client.models.ReverberatoryModels;
+import mctmods.immersivefabrication.client.models.TarStillModels;
 import mctmods.immersivefabrication.client.renderer.CokeOvenRenderer;
 import mctmods.immersivefabrication.client.renderer.IndustrialPumpRenderer;
 import mctmods.immersivefabrication.client.renderer.ReverberatoryRenderer;
+import mctmods.immersivefabrication.client.renderer.TarStillRenderer;
 import mctmods.immersivefabrication.client.util.ItGuiPackInstaller;
 import mctmods.immersivefabrication.common.blocks.metal.structure.StructureType;
 import mctmods.immersivefabrication.core.IFabCommonConfig;
@@ -69,6 +71,7 @@ public final class IFabClientEvents {
         IndustrialPumpModels.SHAFT = new StandaloneModel(ResourceLocation.fromNamespaceAndPath(ImmersiveFabrication.MODID, "dynamic/industrial_pump_shaft"));
         CokeOvenModels.DOOR = new StandaloneModel(ResourceLocation.fromNamespaceAndPath(ImmersiveFabrication.MODID, "dynamic/coke_oven_door"));
         CokeOvenModels.DOOR_ACTIVE = new StandaloneModel(ResourceLocation.fromNamespaceAndPath(ImmersiveFabrication.MODID, "dynamic/coke_oven_door_active"));
+        TarStillModels.DOOR = new StandaloneModel(ResourceLocation.fromNamespaceAndPath(ImmersiveFabrication.MODID, "dynamic/tar_still_door"));
         ReverberatoryModels.DOOR = new StandaloneModel(ResourceLocation.fromNamespaceAndPath(ImmersiveFabrication.MODID, "dynamic/reverberatory_furnace_door"));
         ReverberatoryModels.DOOR_ACTIVE = new StandaloneModel(ResourceLocation.fromNamespaceAndPath(ImmersiveFabrication.MODID, "dynamic/reverberatory_furnace_door_active"));
     }
@@ -77,6 +80,7 @@ public final class IFabClientEvents {
         event.registerBlockEntityRenderer(IFabBlockEntities.INDUSTRIAL_PUMP.get(), context -> new IndustrialPumpRenderer());
         event.registerBlockEntityRenderer(IFabMultiblocks.COKE_OVEN.masterBE().get(), context -> new CokeOvenRenderer());
         event.registerBlockEntityRenderer(IFabMultiblocks.REVERBERATORY.masterBE().get(), context -> new ReverberatoryRenderer());
+        event.registerBlockEntityRenderer(IFabMultiblocks.TAR_STILL.masterBE().get(), context -> new TarStillRenderer());
     }
 
     @SubscribeEvent public static void onRegisterBlockColors(RegisterColorHandlersEvent.Block event) { event.register(FluidPipeTint::block, IFabBlocks.STRUCTURE.get(StructureType.FLUID_PIPE).get()); }

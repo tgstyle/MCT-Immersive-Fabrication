@@ -1,30 +1,57 @@
 {
   "variants": {
-    "facing=east,multiblockslave=false": {
+    "active=false,facing=east,multiblockslave=false": {
       "model": "immersivefabrication:block/tar_still",
       "y": 90
     },
-    "facing=east,multiblockslave=true": {
+    "active=false,facing=east,multiblockslave=true": {
       "model": "immersivefabrication:block/tar_still_empty"
     },
-    "facing=north,multiblockslave=false": {
+    "active=false,facing=north,multiblockslave=false": {
       "model": "immersivefabrication:block/tar_still"
     },
-    "facing=north,multiblockslave=true": {
+    "active=false,facing=north,multiblockslave=true": {
       "model": "immersivefabrication:block/tar_still_empty"
     },
-    "facing=south,multiblockslave=false": {
+    "active=false,facing=south,multiblockslave=false": {
       "model": "immersivefabrication:block/tar_still",
       "y": 180
     },
-    "facing=south,multiblockslave=true": {
+    "active=false,facing=south,multiblockslave=true": {
       "model": "immersivefabrication:block/tar_still_empty"
     },
-    "facing=west,multiblockslave=false": {
+    "active=false,facing=west,multiblockslave=false": {
       "model": "immersivefabrication:block/tar_still",
       "y": 270
     },
-    "facing=west,multiblockslave=true": {
+    "active=false,facing=west,multiblockslave=true": {
+      "model": "immersivefabrication:block/tar_still_empty"
+    },
+    "active=true,facing=east,multiblockslave=false": {
+      "model": "immersivefabrication:block/tar_still_active",
+      "y": 90
+    },
+    "active=true,facing=east,multiblockslave=true": {
+      "model": "immersivefabrication:block/tar_still_empty"
+    },
+    "active=true,facing=north,multiblockslave=false": {
+      "model": "immersivefabrication:block/tar_still_active"
+    },
+    "active=true,facing=north,multiblockslave=true": {
+      "model": "immersivefabrication:block/tar_still_empty"
+    },
+    "active=true,facing=south,multiblockslave=false": {
+      "model": "immersivefabrication:block/tar_still_active",
+      "y": 180
+    },
+    "active=true,facing=south,multiblockslave=true": {
+      "model": "immersivefabrication:block/tar_still_empty"
+    },
+    "active=true,facing=west,multiblockslave=false": {
+      "model": "immersivefabrication:block/tar_still_active",
+      "y": 270
+    },
+    "active=true,facing=west,multiblockslave=true": {
       "model": "immersivefabrication:block/tar_still_empty"
     }
   }
