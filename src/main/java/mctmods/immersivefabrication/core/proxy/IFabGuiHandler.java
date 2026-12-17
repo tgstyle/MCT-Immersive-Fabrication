@@ -5,10 +5,10 @@ import mctmods.immersivefabrication.common.gui.ContainerCokeOven;
 import mctmods.immersivefabrication.common.gui.ContainerReverberatoryFurnace;
 import mctmods.immersivefabrication.common.gui.ContainerTarStill;
 import mctmods.immersivefabrication.common.gui.IFabGuiIds;
-import mctmods.immersivefabrication.common.multiblocks.stone.logic.TileEntityCokeOvenMaster;
-import mctmods.immersivefabrication.common.multiblocks.stone.logic.TileEntityReverberatoryFurnaceMaster;
+import mctmods.immersivefabrication.common.tileentities.TileEntityCokeOvenMaster;
+import mctmods.immersivefabrication.common.tileentities.TileEntityReverberatoryFurnaceMaster;
 
-import mctmods.immersivefabrication.common.multiblocks.stone.logic.TileEntityTarStillMaster;
+import mctmods.immersivefabrication.common.tileentities.TileEntityTarStillMaster;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.tileentity.TileEntity;

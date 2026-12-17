@@ -1,6 +1,6 @@
 package mctmods.immersivefabrication.common.blocks.fittings.transformerhv;
 
-import mctmods.immersivefabrication.common.blocks.fittings.transformerhv.logic.TileEntityTransformerHv;
+import mctmods.immersivefabrication.common.tileentities.TileEntityTransformerHv;
 import mctmods.immersivefabrication.core.util.IFabContext;
 
 import com.immersiveconvergence.api.wires.fittings.ICBlockTransformer;

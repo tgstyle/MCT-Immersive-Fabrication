@@ -1,7 +1,7 @@
 package mctmods.immersivefabrication.client.models;
 
 import mctmods.immersivefabrication.common.blocks.metal.structure.StructureBlock;
-import mctmods.immersivefabrication.common.blocks.metal.structure.logic.TileEntityFluidPipe;
+import mctmods.immersivefabrication.common.tileentities.TileEntityFluidPipe;
 
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.renderer.block.model.BakedQuad;
@@ -13,10 +13,10 @@ import net.minecraftforge.common.property.IExtendedBlockState;
 
 import org.apache.commons.lang3.tuple.Pair;
 
+import java.util.List;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import javax.vecmath.Matrix4f;
-import java.util.List;
 
 final class FluidPipeBakedModel extends BakedModelWrapper<IBakedModel> {
     private final List<List<BakedQuad>> quads;

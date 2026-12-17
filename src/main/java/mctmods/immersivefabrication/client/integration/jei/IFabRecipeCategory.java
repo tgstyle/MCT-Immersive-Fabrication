@@ -4,7 +4,7 @@ import mctmods.immersivefabrication.ImmersiveFabrication;
 import mctmods.immersivefabrication.client.util.IFabGuiPainter;
 
 import com.immersiveconvergence.client.integration.jei.ICFluidTooltipCallback;
-import com.immersiveconvergence.client.integration.jei.ICRecipeCategory;
+import com.immersiveconvergence.api.jei.ICRecipeCategory;
 import mezz.jei.api.IGuiHelper;
 import mezz.jei.api.gui.IDrawable;
 import mezz.jei.api.gui.IGuiFluidStackGroup;
@@ -21,7 +21,7 @@ public abstract class IFabRecipeCategory<T, W extends IRecipeWrapper> extends IC
     protected static final int BACKGROUND_H = 74;
     protected static final int TANK_Y = 16;
 
-    protected IFabRecipeCategory(String uniqueName, String localKey, IDrawable background, Class<T> recipeClass, ItemStack... catalysts) { super(PREFIX, ImmersiveFabrication.NAME, uniqueName, localKey, background, recipeClass, catalysts); }
+    protected IFabRecipeCategory(String uniqueName, String localKey, IDrawable background, Class<T> recipeClass, ItemStack... catalysts) { super(PREFIX, ImmersiveFabrication.NAME, uniqueName, localKey, background, recipeClass, (Object[]) catalysts); }
 
     protected static ResourceLocation texture(String name) { return new ResourceLocation(ImmersiveFabrication.MODID, "textures/gui/" + name + ".png"); }
 

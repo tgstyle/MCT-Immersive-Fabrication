@@ -1,9 +1,9 @@
 package mctmods.immersivefabrication.client.integration.jei.reverberatory;
 
 import mctmods.immersivefabrication.client.integration.jei.IFabRecipeCategory;
-import mctmods.immersivefabrication.common.multiblocks.stone.StoneMultiblockType;
-import mctmods.immersivefabrication.common.multiblocks.stone.logic.TileEntityReverberatoryFurnaceMaster;
+import mctmods.immersivefabrication.common.blocks.stone.types.StoneMultiblockType;
 import mctmods.immersivefabrication.common.recipes.ReverberatoryRecipe;
+import mctmods.immersivefabrication.common.tileentities.TileEntityReverberatoryFurnaceMaster;
 import mctmods.immersivefabrication.core.registration.IFabBlocks;
 
 import mezz.jei.api.IGuiHelper;
@@ -17,8 +17,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 
-import javax.annotation.Nonnull;
 import java.util.List;
+import javax.annotation.Nonnull;
 
 public class ReverberatoryCategory extends IFabRecipeCategory<ReverberatoryRecipe, ReverberatoryWrapper> {
     public static final String NAME = "reverberatoryFurnace";

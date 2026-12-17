@@ -3,7 +3,7 @@ package mctmods.immersivefabrication.client.gui;
 import mctmods.immersivefabrication.ImmersiveFabrication;
 import mctmods.immersivefabrication.client.util.IFabGuiPainter;
 import mctmods.immersivefabrication.common.gui.ContainerTarStill;
-import mctmods.immersivefabrication.common.multiblocks.stone.logic.TileEntityTarStillMaster;
+import mctmods.immersivefabrication.common.tileentities.TileEntityTarStillMaster;
 
 import com.immersiveconvergence.api.client.ICClientUtils;
 import com.immersiveconvergence.api.client.gui.GuiICContainerBase;

@@ -1,12 +1,13 @@
 package mctmods.immersivefabrication.common.recipes;
 
-import mctmods.immersivefabrication.common.multiblocks.stone.ReverberatoryMode;
-import mctmods.immersivefabrication.common.util.IFabItemNames;
-import mctmods.immersivefabrication.common.util.OreStacks;
 import mctmods.immersivefabrication.ImmersiveFabrication;
-import mctmods.immersivefabrication.core.integration.immersiveengineering.ReverberatoryIERecipes;
+import mctmods.immersivefabrication.common.tileentities.ReverberatoryMode;
+import mctmods.immersivefabrication.common.util.IFabItemNames;
 import mctmods.immersivefabrication.core.registration.IFabItems;
 
+import com.immersiveconvergence.api.ICIntegration;
+import com.immersiveconvergence.api.ICMods;
+import com.immersiveconvergence.api.util.ICOreDict;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.LoaderState;
@@ -17,18 +18,15 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
-import java.util.function.Function;
 import java.util.function.Predicate;
 
 public final class ReverberatoryRecipes {
-    public static final String IE_MOD_ID = "immersiveengineering";
     private static final String ORE = "ore";
     private static final String DUST = "dust";
     private static final String INGOT = "ingot";
     private static final String BLOCK = "block";
     private static final int ALLOY_OUTPUT = 2;
     private static List<ReverberatoryRecipe> rows;
-    private static Function<String, ItemStack> preferred = ReverberatoryRecipes::ownPreferred;
 
     private ReverberatoryRecipes() {}
 
@@ -75,7 +73,7 @@ public final class ReverberatoryRecipes {
         rows();
         for (int id : OreDictionary.getOreIDs(ingot)) {
             String name = OreDictionary.getOreName(id);
-            if (name.startsWith(INGOT)) { return preferred.apply(BLOCK + name.substring(INGOT.length())); }
+            if (name.startsWith(INGOT)) { return preferred(BLOCK + name.substring(INGOT.length())); }
         }
         return ItemStack.EMPTY;
     }
@@ -102,19 +100,16 @@ public final class ReverberatoryRecipes {
 
     private static synchronized List<ReverberatoryRecipe> rows() {
         if (rows != null) { return rows; }
-        List<ReverberatoryRecipe> list;
-        if (Loader.isModLoaded(IE_MOD_ID)) {
-            preferred = ReverberatoryIERecipes::preferred;
-            list = ReverberatoryIERecipes.build();
-        } else {
-            list = buildOwn();
-        }
+        List<ReverberatoryRecipe> list = ICMods.immersiveEngineering() ? ReverberatoryIERecipes.build() : buildOwn();
         list.addAll(ReverberatorySmelting.build(list));
         if (Loader.instance().hasReachedState(LoaderState.AVAILABLE)) { rows = list; }
         return list;
     }
 
-    static ItemStack preferredOre(String oreName) { return preferred.apply(oreName); }
+    private static ItemStack preferred(String oreName) {
+        ItemStack stack = ICIntegration.preferredOre(oreName);
+        return stack.isEmpty() ? ownPreferred(oreName) : stack;
+    }
 
     private static List<ReverberatoryRecipe> buildOwn() {
         List<ReverberatoryRecipe> list = new ArrayList<>();
@@ -132,19 +127,19 @@ public final class ReverberatoryRecipes {
     private static void addSingle(List<ReverberatoryRecipe> list, String name, String form, ItemStack slag) {
         if (!isForm(name, form)) { return; }
         ItemStack ingot = ownPreferred(INGOT + name.substring(form.length()));
-        if (!ingot.isEmpty()) { list.add(ReverberatoryRecipe.single(oreMatcher(name), OreStacks.of(name), ingot, slag)); }
+        if (!ingot.isEmpty()) { list.add(ReverberatoryRecipe.single(oreMatcher(name), ICOreDict.oreStacks(name), ingot, slag)); }
     }
 
     private static void addAlloy(List<ReverberatoryRecipe> list, String result, String metalA, String metalB) {
         ItemStack ingot = ownPreferred(INGOT + result);
         if (ingot.isEmpty()) { return; }
         ingot.setCount(ALLOY_OUTPUT);
-        list.add(ReverberatoryRecipe.alloy(metalMatcher(metalA), OreStacks.of(INGOT + metalA, DUST + metalA), metalMatcher(metalB), OreStacks.of(INGOT + metalB, DUST + metalB), ingot));
+        list.add(ReverberatoryRecipe.alloy(metalMatcher(metalA), ICOreDict.oreStacks(INGOT + metalA, DUST + metalA), metalMatcher(metalB), ICOreDict.oreStacks(INGOT + metalB, DUST + metalB), ingot));
     }
 
     private static void addSteel(List<ReverberatoryRecipe> list) {
         ItemStack ingot = ownPreferred(INGOT + "Steel");
-        if (!ingot.isEmpty()) { list.add(ReverberatoryRecipe.alloy(metalMatcher("Iron"), OreStacks.of(INGOT + "Iron", DUST + "Iron"), oreMatcher(DUST + "Coke"), OreStacks.of(DUST + "Coke"), ingot)); }
+        if (!ingot.isEmpty()) { list.add(ReverberatoryRecipe.alloy(metalMatcher("Iron"), ICOreDict.oreStacks(INGOT + "Iron", DUST + "Iron"), oreMatcher(DUST + "Coke"), ICOreDict.oreStacks(DUST + "Coke"), ingot)); }
     }
 
     private static boolean isForm(String name, String prefix) { return name.length() > prefix.length() && name.startsWith(prefix) && Character.isUpperCase(name.charAt(prefix.length())); }

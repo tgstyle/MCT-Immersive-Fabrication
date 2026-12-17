@@ -4,6 +4,7 @@ import com.immersiveconvergence.api.block.BlockContext;
 import com.immersiveconvergence.api.gui.ICGuiUtils;
 
 import mctmods.immersivefabrication.ImmersiveFabrication;
+import mctmods.immersivefabrication.core.registration.IFabCreativeTab;
 
 import net.minecraft.block.Block;
 import net.minecraft.item.Item;

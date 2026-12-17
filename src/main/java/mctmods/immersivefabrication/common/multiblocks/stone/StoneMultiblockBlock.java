@@ -1,11 +1,12 @@
 package mctmods.immersivefabrication.common.multiblocks.stone;
 
-import mctmods.immersivefabrication.common.multiblocks.stone.logic.TileEntityCokeOvenMaster;
-import mctmods.immersivefabrication.common.multiblocks.stone.logic.TileEntityCokeOvenSlave;
-import mctmods.immersivefabrication.common.multiblocks.stone.logic.TileEntityReverberatoryFurnaceMaster;
-import mctmods.immersivefabrication.common.multiblocks.stone.logic.TileEntityReverberatoryFurnaceSlave;
-import mctmods.immersivefabrication.common.multiblocks.stone.logic.TileEntityTarStillMaster;
-import mctmods.immersivefabrication.common.multiblocks.stone.logic.TileEntityTarStillSlave;
+import mctmods.immersivefabrication.common.blocks.stone.types.StoneMultiblockType;
+import mctmods.immersivefabrication.common.tileentities.TileEntityCokeOvenMaster;
+import mctmods.immersivefabrication.common.tileentities.TileEntityCokeOvenSlave;
+import mctmods.immersivefabrication.common.tileentities.TileEntityReverberatoryFurnaceMaster;
+import mctmods.immersivefabrication.common.tileentities.TileEntityReverberatoryFurnaceSlave;
+import mctmods.immersivefabrication.common.tileentities.TileEntityTarStillMaster;
+import mctmods.immersivefabrication.common.tileentities.TileEntityTarStillSlave;
 import mctmods.immersivefabrication.core.util.IFabContext;
 
 import com.immersiveconvergence.api.block.ICBlockMultiblock;

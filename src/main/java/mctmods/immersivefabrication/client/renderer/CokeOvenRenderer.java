@@ -3,8 +3,8 @@ package mctmods.immersivefabrication.client.renderer;
 import mctmods.immersivefabrication.client.models.IFabModels;
 import mctmods.immersivefabrication.client.util.ChamberItems;
 import mctmods.immersivefabrication.client.util.StoneDoorDraw;
-import mctmods.immersivefabrication.common.multiblocks.stone.StoneMultiblocks;
-import mctmods.immersivefabrication.common.multiblocks.stone.logic.TileEntityCokeOvenMaster;
+import mctmods.immersivefabrication.common.tileentities.TileEntityCokeOvenMaster;
+import mctmods.immersivefabrication.common.util.StoneMultiblocks;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BufferBuilder;

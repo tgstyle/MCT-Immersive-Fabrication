@@ -1,6 +1,6 @@
 package mctmods.immersivefabrication.core.registration;
 
-import mctmods.immersivefabrication.common.blocks.metal.ore.OreType;
+import mctmods.immersivefabrication.common.blocks.metal.types.OreType;
 import mctmods.immersivefabrication.common.util.IFabItemNames;
 
 import net.minecraft.init.Items;

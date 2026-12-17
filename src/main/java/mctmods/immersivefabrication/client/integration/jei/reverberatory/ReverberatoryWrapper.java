@@ -1,7 +1,7 @@
 package mctmods.immersivefabrication.client.integration.jei.reverberatory;
 
-import mctmods.immersivefabrication.common.multiblocks.stone.logic.TileEntityReverberatoryFurnaceMaster;
 import mctmods.immersivefabrication.common.recipes.ReverberatoryRecipe;
+import mctmods.immersivefabrication.common.tileentities.TileEntityReverberatoryFurnaceMaster;
 
 import com.immersiveconvergence.client.integration.jei.ICTimeText;
 import mezz.jei.api.ingredients.IIngredients;
@@ -10,9 +10,9 @@ import mezz.jei.api.recipe.IRecipeWrapper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.item.ItemStack;
 
-import javax.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.List;
+import javax.annotation.Nonnull;
 
 public class ReverberatoryWrapper implements IRecipeWrapper {
     private static final int TIME_X = 80;

@@ -1,6 +1,6 @@
 package mctmods.immersivefabrication.common.blocks.fittings.insulatormv;
 
-import mctmods.immersivefabrication.common.blocks.fittings.insulatormv.logic.TileEntityInsulatorMv;
+import mctmods.immersivefabrication.common.tileentities.TileEntityInsulatorMv;
 import mctmods.immersivefabrication.core.util.IFabContext;
 
 import com.immersiveconvergence.api.wires.fittings.ICBlockPlatedFitting;

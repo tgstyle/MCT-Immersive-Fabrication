@@ -1,8 +1,9 @@
 package mctmods.immersivefabrication.common.blocks.metal.structure;
 
-import mctmods.immersivefabrication.common.blocks.metal.structure.logic.TileEntityFluidPipe;
-import mctmods.immersivefabrication.common.blocks.metal.structure.logic.TileEntityHeatingElement;
-import mctmods.immersivefabrication.common.blocks.metal.structure.logic.TileEntityIndustrialPump;
+import mctmods.immersivefabrication.common.blocks.metal.types.StructureType;
+import mctmods.immersivefabrication.common.tileentities.TileEntityFluidPipe;
+import mctmods.immersivefabrication.common.tileentities.TileEntityHeatingElement;
+import mctmods.immersivefabrication.common.tileentities.TileEntityIndustrialPump;
 import mctmods.immersivefabrication.common.util.PumpFaces;
 import mctmods.immersivefabrication.core.util.IFabContext;
 

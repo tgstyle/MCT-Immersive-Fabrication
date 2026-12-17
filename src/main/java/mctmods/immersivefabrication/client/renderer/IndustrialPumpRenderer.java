@@ -1,7 +1,7 @@
 package mctmods.immersivefabrication.client.renderer;
 
 import mctmods.immersivefabrication.client.models.IFabModels;
-import mctmods.immersivefabrication.common.blocks.metal.structure.logic.TileEntityIndustrialPump;
+import mctmods.immersivefabrication.common.tileentities.TileEntityIndustrialPump;
 
 import com.immersiveconvergence.api.client.ICClientUtils;
 import com.immersiveconvergence.api.client.RenderUtils;

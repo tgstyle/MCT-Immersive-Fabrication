@@ -1,6 +1,7 @@
 package mctmods.immersivefabrication.common.multiblocks.stone;
 
 import mctmods.immersivefabrication.ImmersiveFabrication;
+import mctmods.immersivefabrication.common.blocks.stone.types.StoneMultiblockType;
 import mctmods.immersivefabrication.core.registration.IFabBlocks;
 
 import com.immersiveconvergence.api.multiblock.ICTileEntityMultiblockPart;

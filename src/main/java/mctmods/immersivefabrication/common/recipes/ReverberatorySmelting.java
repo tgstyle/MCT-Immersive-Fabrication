@@ -2,17 +2,17 @@ package mctmods.immersivefabrication.common.recipes;
 
 import mctmods.immersivefabrication.ImmersiveFabrication;
 import mctmods.immersivefabrication.common.util.IFabItemNames;
-import mctmods.immersivefabrication.common.util.OreStacks;
-import mctmods.immersivefabrication.core.IFabCommonConfig;
+import mctmods.immersivefabrication.core.config.IFabCommonConfig;
 import mctmods.immersivefabrication.core.registration.IFabItems;
 
+import com.immersiveconvergence.api.ICIntegration;
+import com.immersiveconvergence.api.util.ICOreDict;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.FurnaceRecipes;
 import net.minecraft.util.NonNullList;
 import net.minecraft.util.ResourceLocation;
-import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.oredict.OreDictionary;
 
 import java.util.ArrayList;
@@ -43,7 +43,7 @@ public final class ReverberatorySmelting {
             List<ItemStack> examples = examples(key);
             if (!passes(examples, output, allow, deny) || covered(existing, examples)) { continue; }
             boolean ingot = hasOreName(output, INGOT) && isOreInput(examples);
-            rows.add(ReverberatoryRecipe.smelting(stack -> OreDictionary.itemMatches(key, stack, false), OreStacks.ofAll(examples), output, ingot ? slag : ItemStack.EMPTY));
+            rows.add(ReverberatoryRecipe.smelting(stack -> OreDictionary.itemMatches(key, stack, false), ICOreDict.singleStacks(examples), output, ingot ? slag : ItemStack.EMPTY));
         }
         return rows;
     }
@@ -112,10 +112,8 @@ public final class ReverberatorySmelting {
     }
 
     private static ItemStack slag() {
-        if (Loader.isModLoaded(ReverberatoryRecipes.IE_MOD_ID)) {
-            ItemStack preferred = ReverberatoryRecipes.preferredOre(SLAG);
-            if (!preferred.isEmpty()) { return preferred; }
-        }
+        ItemStack preferred = ICIntegration.preferredOre(SLAG);
+        if (!preferred.isEmpty()) { return preferred; }
         return new ItemStack(IFabItems.material, 1, Arrays.asList(IFabItemNames.MATERIALS).indexOf(SLAG));
     }
 

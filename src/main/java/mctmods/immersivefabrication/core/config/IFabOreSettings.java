@@ -1,7 +1,5 @@
 package mctmods.immersivefabrication.core.config;
 
-import mctmods.immersivefabrication.core.IFabCommonConfig;
-
 import com.immersiveconvergence.api.worldgen.ICOreSettings;
 
 public final class IFabOreSettings implements ICOreSettings {

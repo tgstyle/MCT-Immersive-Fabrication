@@ -1,7 +1,5 @@
 package mctmods.immersivefabrication.core.config;
 
-import mctmods.immersivefabrication.core.IFabCommonConfig;
-
 import com.immersiveconvergence.core.config.ICCommonConfig;
 
 public class IFabManualConfig {

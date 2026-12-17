@@ -1,5 +1,7 @@
 package mctmods.immersivefabrication.common.blocks.metal.decoration;
 
+import mctmods.immersivefabrication.common.blocks.metal.types.ScaffoldingType;
+
 import com.immersiveconvergence.api.block.BlockContext;
 import com.immersiveconvergence.api.block.ICBlockBase;
 import com.immersiveconvergence.api.block.ICItemBlockBase;

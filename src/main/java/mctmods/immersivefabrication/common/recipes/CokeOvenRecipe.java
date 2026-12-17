@@ -1,17 +1,17 @@
 package mctmods.immersivefabrication.common.recipes;
 
-import mctmods.immersivefabrication.common.multiblocks.stone.logic.TileEntityCokeOvenMaster;
-import mctmods.immersivefabrication.common.util.OreStacks;
+import mctmods.immersivefabrication.common.tileentities.TileEntityCokeOvenMaster;
 import mctmods.immersivefabrication.core.registration.IFabFluids;
 
+import com.immersiveconvergence.api.util.ICOreDict;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 
-import javax.annotation.Nullable;
 import java.util.Collections;
 import java.util.List;
+import javax.annotation.Nullable;
 
 public final class CokeOvenRecipe {
     private final List<ItemStack> inputs;
@@ -31,7 +31,7 @@ public final class CokeOvenRecipe {
     public static List<CokeOvenRecipe> all() {
         Fluid flueFluid = FluidRegistry.isFluidRegistered(TileEntityCokeOvenMaster.FLUE_GAS) ? FluidRegistry.getFluid(TileEntityCokeOvenMaster.FLUE_GAS) : null;
         FluidStack flue = flueFluid == null ? null : new FluidStack(flueFluid, TileEntityCokeOvenMaster.COOK_UNITS / TileEntityCokeOvenMaster.FLUE_BURN_TICKS_PER_MB);
-        return Collections.singletonList(new CokeOvenRecipe(OreStacks.of(TileEntityCokeOvenMaster.COAL_BLOCK_ORE), TileEntityCokeOvenMaster.cokeBlock(), new FluidStack(IFabFluids.coalGas, TileEntityCokeOvenMaster.GAS_PER_BLOCK), flue, TileEntityCokeOvenMaster.COOK_UNITS));
+        return Collections.singletonList(new CokeOvenRecipe(ICOreDict.oreStacks(TileEntityCokeOvenMaster.COAL_BLOCK_ORE), TileEntityCokeOvenMaster.cokeBlock(), new FluidStack(IFabFluids.coalGas, TileEntityCokeOvenMaster.GAS_PER_BLOCK), flue, TileEntityCokeOvenMaster.COOK_UNITS));
     }
 
     public List<ItemStack> getInputs() { return inputs; }

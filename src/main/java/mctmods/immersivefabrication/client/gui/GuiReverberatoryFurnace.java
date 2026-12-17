@@ -2,7 +2,7 @@ package mctmods.immersivefabrication.client.gui;
 
 import mctmods.immersivefabrication.ImmersiveFabrication;
 import mctmods.immersivefabrication.common.gui.ContainerReverberatoryFurnace;
-import mctmods.immersivefabrication.common.multiblocks.stone.logic.TileEntityReverberatoryFurnaceMaster;
+import mctmods.immersivefabrication.common.tileentities.TileEntityReverberatoryFurnaceMaster;
 
 import com.immersiveconvergence.ImmersiveConvergence;
 import com.immersiveconvergence.api.client.ICClientUtils;
@@ -16,8 +16,8 @@ import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ResourceLocation;
 
-import javax.annotation.Nonnull;
 import java.util.Collections;
+import javax.annotation.Nonnull;
 
 public class GuiReverberatoryFurnace extends GuiICContainerBase {
     private static final String TEXTURE_PATH = ImmersiveFabrication.MODID + ":textures/gui/reverberatory_furnace.png";

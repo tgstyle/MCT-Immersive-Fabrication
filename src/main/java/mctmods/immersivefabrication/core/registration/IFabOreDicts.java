@@ -2,11 +2,11 @@ package mctmods.immersivefabrication.core.registration;
 
 import com.immersiveconvergence.api.util.ICOreDict;
 
-import mctmods.immersivefabrication.common.blocks.metal.decoration.MetalFenceType;
-import mctmods.immersivefabrication.common.blocks.metal.decoration.ScaffoldingType;
-import mctmods.immersivefabrication.common.blocks.stone.ConcreteType;
-import mctmods.immersivefabrication.common.blocks.stone.StoneDecorationType;
-import mctmods.immersivefabrication.common.blocks.wooden.TreatedFenceType;
+import mctmods.immersivefabrication.common.blocks.metal.types.MetalFenceType;
+import mctmods.immersivefabrication.common.blocks.metal.types.ScaffoldingType;
+import mctmods.immersivefabrication.common.blocks.stone.types.ConcreteType;
+import mctmods.immersivefabrication.common.blocks.stone.types.StoneDecorationType;
+import mctmods.immersivefabrication.common.blocks.wooden.types.TreatedFenceType;
 import mctmods.immersivefabrication.common.util.IFabItemNames;
 
 import net.minecraft.item.Item;

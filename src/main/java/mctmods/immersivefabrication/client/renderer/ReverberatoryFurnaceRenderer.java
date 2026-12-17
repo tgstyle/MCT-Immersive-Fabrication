@@ -3,9 +3,9 @@ package mctmods.immersivefabrication.client.renderer;
 import mctmods.immersivefabrication.client.models.IFabModels;
 import mctmods.immersivefabrication.client.util.ChamberItems;
 import mctmods.immersivefabrication.client.util.StoneDoorDraw;
-import mctmods.immersivefabrication.common.multiblocks.stone.StoneMultiblocks;
-import mctmods.immersivefabrication.common.multiblocks.stone.logic.TileEntityReverberatoryFurnaceMaster;
-import mctmods.immersivefabrication.common.multiblocks.stone.logic.TileEntityReverberatoryFurnaceSlave;
+import mctmods.immersivefabrication.common.tileentities.TileEntityReverberatoryFurnaceMaster;
+import mctmods.immersivefabrication.common.tileentities.TileEntityReverberatoryFurnaceSlave;
+import mctmods.immersivefabrication.common.util.StoneMultiblocks;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BufferBuilder;

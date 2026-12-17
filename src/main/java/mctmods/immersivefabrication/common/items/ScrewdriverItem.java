@@ -1,8 +1,8 @@
 package mctmods.immersivefabrication.common.items;
 
-import mctmods.immersivefabrication.common.blocks.metal.structure.logic.TileEntityHeatingElement;
-import mctmods.immersivefabrication.common.blocks.metal.structure.logic.TileEntityIndustrialPump;
-import mctmods.immersivefabrication.common.multiblocks.stone.StoneMultiblocks;
+import mctmods.immersivefabrication.common.tileentities.TileEntityHeatingElement;
+import mctmods.immersivefabrication.common.tileentities.TileEntityIndustrialPump;
+import mctmods.immersivefabrication.common.util.StoneMultiblocks;
 
 import com.immersiveconvergence.api.block.BlockContext;
 import com.immersiveconvergence.api.block.ICItemBase;

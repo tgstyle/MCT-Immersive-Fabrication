@@ -1,6 +1,6 @@
 package mctmods.immersivefabrication.common.blocks.fittings.terminallv;
 
-import mctmods.immersivefabrication.common.blocks.fittings.terminallv.logic.TileEntityTerminalLv;
+import mctmods.immersivefabrication.common.tileentities.TileEntityTerminalLv;
 import mctmods.immersivefabrication.core.util.IFabContext;
 
 import com.immersiveconvergence.api.wires.fittings.ICBlockPlatedFitting;

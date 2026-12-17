@@ -16,8 +16,8 @@ import com.immersiveconvergence.client.ICModelSupport;
 
 import mctmods.immersivefabrication.ImmersiveFabrication;
 import mctmods.immersivefabrication.common.blocks.metal.structure.StructureBlock;
-import mctmods.immersivefabrication.common.blocks.metal.structure.logic.TileEntityFluidPipe;
-import mctmods.immersivefabrication.common.multiblocks.stone.StoneMultiblocks;
+import mctmods.immersivefabrication.common.tileentities.TileEntityFluidPipe;
+import mctmods.immersivefabrication.common.util.StoneMultiblocks;
 import mctmods.immersivefabrication.core.registration.IFabBlocks;
 import mctmods.immersivefabrication.core.registration.IFabFluids;
 import mctmods.immersivefabrication.core.util.IFabContext;
@@ -53,8 +53,6 @@ import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.Side;
 
-import javax.annotation.Nullable;
-import javax.vecmath.Vector3f;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -65,6 +63,8 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
+import javax.annotation.Nullable;
+import javax.vecmath.Vector3f;
 
 @EventBusSubscriber(modid = ImmersiveFabrication.MODID, value = Side.CLIENT)
 public final class IFabModels {

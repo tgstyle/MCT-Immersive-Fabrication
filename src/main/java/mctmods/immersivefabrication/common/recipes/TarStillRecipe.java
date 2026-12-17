@@ -1,6 +1,6 @@
 package mctmods.immersivefabrication.common.recipes;
 
-import mctmods.immersivefabrication.common.multiblocks.stone.logic.TileEntityTarStillMaster;
+import mctmods.immersivefabrication.common.tileentities.TileEntityTarStillMaster;
 import mctmods.immersivefabrication.core.registration.IFabFluids;
 
 import net.minecraftforge.fluids.FluidStack;

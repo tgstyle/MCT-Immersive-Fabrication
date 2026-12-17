@@ -1,7 +1,7 @@
 package mctmods.immersivefabrication.client.integration.jei.cokeoven;
 
 import mctmods.immersivefabrication.client.integration.jei.IFabRecipeCategory;
-import mctmods.immersivefabrication.common.multiblocks.stone.StoneMultiblockType;
+import mctmods.immersivefabrication.common.blocks.stone.types.StoneMultiblockType;
 import mctmods.immersivefabrication.common.recipes.CokeOvenRecipe;
 import mctmods.immersivefabrication.core.registration.IFabBlocks;
 
@@ -19,8 +19,8 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fluids.FluidStack;
 
-import javax.annotation.Nonnull;
 import java.util.List;
+import javax.annotation.Nonnull;
 
 public class CokeOvenCategory extends IFabRecipeCategory<CokeOvenRecipe, CokeOvenWrapper> {
     public static final String NAME = "cokeOven";

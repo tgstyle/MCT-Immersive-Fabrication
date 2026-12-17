@@ -4,12 +4,12 @@ import com.immersiveconvergence.api.block.ICItemBase;
 import com.immersiveconvergence.api.wires.fittings.ICItemWireCoil;
 
 import mctmods.immersivefabrication.ImmersiveFabrication;
-import mctmods.immersivefabrication.common.items.FlaxSeedItem;
 import mctmods.immersivefabrication.common.items.CuttersItem;
+import mctmods.immersivefabrication.common.items.FlaxSeedItem;
 import mctmods.immersivefabrication.common.items.HammerItem;
 import mctmods.immersivefabrication.common.items.ScrewdriverItem;
 import mctmods.immersivefabrication.common.util.IFabItemNames;
-import mctmods.immersivefabrication.core.IFabCommonConfig;
+import mctmods.immersivefabrication.core.config.IFabCommonConfig;
 import mctmods.immersivefabrication.core.util.IFabContext;
 
 import net.minecraft.item.Item;

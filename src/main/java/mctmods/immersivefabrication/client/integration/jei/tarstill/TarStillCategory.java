@@ -1,7 +1,7 @@
 package mctmods.immersivefabrication.client.integration.jei.tarstill;
 
 import mctmods.immersivefabrication.client.integration.jei.IFabRecipeCategory;
-import mctmods.immersivefabrication.common.multiblocks.stone.StoneMultiblockType;
+import mctmods.immersivefabrication.common.blocks.stone.types.StoneMultiblockType;
 import mctmods.immersivefabrication.common.recipes.TarStillRecipe;
 import mctmods.immersivefabrication.core.registration.IFabBlocks;
 

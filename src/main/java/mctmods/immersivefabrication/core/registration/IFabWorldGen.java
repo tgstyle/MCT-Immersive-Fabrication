@@ -1,7 +1,7 @@
 package mctmods.immersivefabrication.core.registration;
 
 import mctmods.immersivefabrication.ImmersiveFabrication;
-import mctmods.immersivefabrication.common.blocks.metal.ore.OreType;
+import mctmods.immersivefabrication.common.blocks.metal.types.OreType;
 import mctmods.immersivefabrication.core.config.IFabOreSettings;
 
 import com.immersiveconvergence.api.worldgen.ICOreVein;

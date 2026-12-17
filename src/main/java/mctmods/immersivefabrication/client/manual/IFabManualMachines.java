@@ -1,9 +1,9 @@
 package mctmods.immersivefabrication.client.manual;
 
-import mctmods.immersivefabrication.common.blocks.metal.structure.StructureType;
-import mctmods.immersivefabrication.common.multiblocks.stone.CokeOvenMultiblock;
-import mctmods.immersivefabrication.common.multiblocks.stone.ReverberatoryFurnaceMultiblock;
-import mctmods.immersivefabrication.common.multiblocks.stone.TarStillMultiblock;
+import mctmods.immersivefabrication.common.blocks.metal.types.StructureType;
+import mctmods.immersivefabrication.common.multiblocks.stone.CokeOven;
+import mctmods.immersivefabrication.common.multiblocks.stone.ReverberatoryFurnace;
+import mctmods.immersivefabrication.common.multiblocks.stone.TarStill;
 import mctmods.immersivefabrication.core.registration.IFabBlocks;
 
 import com.immersiveconvergence.api.manual.ICManual;
@@ -13,17 +13,17 @@ public class IFabManualMachines {
 
     public static void register() {
         ICManual.addEntry("ifabCokeOven", IFabManual.CAT_MACHINES,
-                ICManual.multiblock("ifabCokeOven0", CokeOvenMultiblock.instance),
+                ICManual.multiblock("ifabCokeOven0", CokeOven.instance),
                 ICManual.text("ifabCokeOven1"),
                 ICManual.text("ifabCokeOven2"),
                 ICManual.text("ifabCokeOven3"));
         ICManual.addEntry("ifabReverberatoryFurnace", IFabManual.CAT_MACHINES,
-                ICManual.multiblock("ifabReverberatoryFurnace0", ReverberatoryFurnaceMultiblock.instance),
+                ICManual.multiblock("ifabReverberatoryFurnace0", ReverberatoryFurnace.instance),
                 ICManual.text("ifabReverberatoryFurnace1"),
                 ICManual.text("ifabReverberatoryFurnace2"),
                 ICManual.text("ifabReverberatoryFurnace3"));
         ICManual.addEntry("ifabTarStill", IFabManual.CAT_MACHINES,
-                ICManual.multiblock("ifabTarStill0", TarStillMultiblock.instance),
+                ICManual.multiblock("ifabTarStill0", TarStill.instance),
                 ICManual.text("ifabTarStill1"),
                 ICManual.text("ifabTarStill2"));
         ICManual.addEntry("ifabIndustrialPump", IFabManual.CAT_MACHINES,

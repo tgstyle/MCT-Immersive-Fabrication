@@ -1,7 +1,7 @@
 package mctmods.immersivefabrication;
 
 import mctmods.immersivefabrication.client.util.ItGuiPackInstaller;
-import mctmods.immersivefabrication.core.IFabCommonConfig;
+import mctmods.immersivefabrication.core.config.IFabCommonConfig;
 import mctmods.immersivefabrication.core.proxy.CommonProxy;
 import mctmods.immersivefabrication.core.proxy.IFabGuiHandler;
 import mctmods.immersivefabrication.core.registration.IFabBlocks;
@@ -26,7 +26,7 @@ import net.minecraftforge.fml.common.network.NetworkRegistry;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-@Mod(modid = ImmersiveFabrication.MODID, name = ImmersiveFabrication.NAME, version = "1.0", acceptedMinecraftVersions = "[1.12.2,1.13)", dependencies = "required-after:immersiveconvergence@[1.0.186,);" + "required-after:forge@[14.23.3.2655,);") public class ImmersiveFabrication {
+@Mod(modid = ImmersiveFabrication.MODID, name = ImmersiveFabrication.NAME, version = "1.0", acceptedMinecraftVersions = "[1.12.2,1.13)", dependencies = "required-after:immersiveconvergence@[1.0.189,);" + "required-after:forge@[14.23.3.2655,);") public class ImmersiveFabrication {
 
     public static final String MODID = "immersivefabrication";
     public static final String NAME = "Immersive Fabrication";
