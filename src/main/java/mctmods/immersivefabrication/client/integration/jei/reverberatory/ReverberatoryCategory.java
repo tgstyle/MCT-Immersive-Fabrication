@@ -17,16 +17,16 @@ import net.minecraft.world.item.ItemStack;
 import javax.annotation.Nonnull;
 
 public class ReverberatoryCategory extends IFabRecipeCategory<ReverberatoryRecipe> {
-    private static final int A_X = 38;
-    private static final int B_X = 66;
+    private static final int A_X = 30;
+    private static final int B_X = 58;
     private static final int INPUT_Y = 17;
-    private static final int PRODUCT_X = 120;
-    private static final int PRODUCT_Y = 35;
-    private static final int SLAG_X = 120;
-    private static final int SLAG_Y = 57;
-    private static final int FLAME_X = 56;
+    private static final int PRODUCT_X = 100;
+    private static final int PRODUCT_Y = 17;
+    private static final int SLAG_X = 114;
+    private static final int SLAG_Y = 53;
+    private static final int FLAME_X = 48;
     private static final int FLAME_Y = 37;
-    private static final int ARROW_X = 84;
+    private static final int ARROW_X = 76;
     private static final int ARROW_Y = 35;
     private static final int TIME_X = 80;
     private static final int TIME_Y = 56;
