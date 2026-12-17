@@ -1,9 +1,9 @@
 package mctmods.immersivefabrication.client.models;
 
-import mctmods.immersivefabrication.client.util.QuadRetexture;
 import mctmods.immersivefabrication.common.blocks.metal.structure.logic.IndustrialPumpBlockEntity;
 import mctmods.immersivefabrication.common.util.PumpFaces;
 
+import com.immersiveconvergence.api.client.BakedQuadUtils;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -56,8 +56,8 @@ final class IndustrialPumpBakedModel extends BakedModelWrapper<BakedModel> {
             boolean bottom = face == Direction.DOWN;
             int state = PumpFaces.state(code, face);
             if (face == Direction.UP || state == (bottom ? IN : NONE)) { out.add(quad); }
-            else if (bottom && state == NONE) { out.add(QuadRetexture.apply(quad, DOWN_TILE, quad.getSprite(), UP_TILE)); }
-            else { out.add(QuadRetexture.apply(quad, bottom ? DOWN_TILE : SIDE_TILE, sprites[bottom ? BOTTOM : SIDE][state], ZERO)); }
+            else if (bottom && state == NONE) { out.add(BakedQuadUtils.retexture(quad, DOWN_TILE, quad.getSprite(), UP_TILE)); }
+            else { out.add(BakedQuadUtils.retexture(quad, bottom ? DOWN_TILE : SIDE_TILE, sprites[bottom ? BOTTOM : SIDE][state], ZERO)); }
         }
         return List.copyOf(out);
     }

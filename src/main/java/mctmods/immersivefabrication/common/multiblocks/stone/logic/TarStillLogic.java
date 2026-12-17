@@ -1,13 +1,11 @@
 package mctmods.immersivefabrication.common.multiblocks.stone.logic;
 
 import mctmods.immersivefabrication.ImmersiveFabrication;
-import mctmods.immersivefabrication.common.multiblocks.MultiblockGui;
 import mctmods.immersivefabrication.common.multiblocks.stone.StoneActivePartBlock;
-import mctmods.immersivefabrication.common.multiblocks.stone.StoneMultiblocks;
+import mctmods.immersivefabrication.common.util.GuiUse;
 import mctmods.immersivefabrication.common.util.StoneDoor;
 import mctmods.immersivefabrication.common.util.StoneDoorShape;
-import mctmods.immersivefabrication.common.util.StoneDoorUse;
-import mctmods.immersivefabrication.common.util.StonePorts;
+import mctmods.immersivefabrication.common.util.StoneMultiblocks;
 import mctmods.immersivefabrication.common.util.StoneState;
 import mctmods.immersivefabrication.core.registration.IFabFluids;
 import mctmods.immersivefabrication.core.registration.IFabMenuTypes;
@@ -19,6 +17,7 @@ import com.immersiveconvergence.api.multiblock.MultiblockPOIHelper;
 import com.immersiveconvergence.api.multiblock.PoIJSONSchema;
 import com.immersiveconvergence.api.multiblock.ShapeData;
 import com.immersiveconvergence.api.multiblock.blocks.component.IServerTickableComponent;
+import com.immersiveconvergence.api.multiblock.blocks.component.MultiblockGui;
 import com.immersiveconvergence.api.multiblock.blocks.env.IInitialMultiblockContext;
 import com.immersiveconvergence.api.multiblock.blocks.env.IMultiblockContext;
 import com.immersiveconvergence.api.multiblock.blocks.logic.IMultiblockLogic;
@@ -28,6 +27,7 @@ import com.immersiveconvergence.api.multiblock.blocks.util.RelativeBlockFace;
 import com.immersiveconvergence.api.multiblock.blocks.util.ShapeType;
 import com.immersiveconvergence.api.multiblock.blocks.util.StoredCapability;
 import com.immersiveconvergence.api.util.ICFluidUtils;
+import com.immersiveconvergence.api.util.ICItemUtils;
 import com.immersiveconvergence.api.util.ICUtils;
 import com.immersiveconvergence.api.util.MarkableFluidTank;
 import com.immersiveconvergence.api.util.MultiBlockInventoryUtils;
@@ -36,6 +36,7 @@ import com.immersiveconvergence.api.util.SlotRangeItemHandler;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
@@ -58,7 +59,6 @@ import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.fluids.capability.IFluidHandler.FluidAction;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemHandlerHelper;
-import javax.annotation.Nullable;
 
 public class TarStillLogic implements IMultiblockLogic<TarStillLogic.State>, IServerTickableComponent<TarStillLogic.State>, IFluidOutputPump<TarStillLogic.State> {
     public static final int TANK = 8000;
@@ -104,9 +104,9 @@ public class TarStillLogic implements IMultiblockLogic<TarStillLogic.State>, ISe
 
     @Override public <T> LazyOptional<T> getCapability(IMultiblockContext<State> ctx, CapabilityPosition position, Capability<T> cap) {
         State state = ctx.getState();
-        if (cap == ForgeCapabilities.ITEM_HANDLER && StonePorts.at(ITEM_INPUT_PORT, position)) { return state.inputCap.cast(ctx); }
-        if (cap == ForgeCapabilities.FLUID_HANDLER && StonePorts.at(GAS_PORT, position)) { return state.gasCap.cast(ctx); }
-        if (cap == ForgeCapabilities.FLUID_HANDLER && StonePorts.at(CREOSOTE_PORT, position)) { return state.creosoteCap.cast(ctx); }
+        if (cap == ForgeCapabilities.ITEM_HANDLER && ITEM_INPUT_PORT.at(position)) { return state.inputCap.cast(ctx); }
+        if (cap == ForgeCapabilities.FLUID_HANDLER && GAS_PORT.at(position)) { return state.gasCap.cast(ctx); }
+        if (cap == ForgeCapabilities.FLUID_HANDLER && CREOSOTE_PORT.at(position)) { return state.creosoteCap.cast(ctx); }
         return LazyOptional.empty();
     }
 
@@ -118,12 +118,12 @@ public class TarStillLogic implements IMultiblockLogic<TarStillLogic.State>, ISe
     @Override public InteractionResult click(IMultiblockContext<State> ctx, BlockPos posInMultiblock, Player player, InteractionHand hand, BlockHitResult absoluteHit, boolean isClient) {
         State state = ctx.getState();
         boolean panel = HINGE_CELL.equals(posInMultiblock) && state.isDoorOpen() && StoneDoorShape.onPanel(ctx, absoluteHit, hingePanel());
-        if (!DOOR_CELL.equals(posInMultiblock) && !panel) { return GUI.open(ctx, posInMultiblock, player, hand, isClient); }
+        if (!DOOR_CELL.equals(posInMultiblock) && !panel) { return GuiUse.open(GUI, ctx, posInMultiblock, player, hand, absoluteHit, isClient); }
         if (isClient) { return InteractionResult.SUCCESS; }
         long now = ctx.getLevel().getRawLevel().getGameTime();
         ItemStack held = player.getItemInHand(hand);
         if (!state.door.isOpen()) { state.door.set(true, now); }
-        else if (held.isEmpty() || StoneDoorUse.heldRefused(state.input, player, held)) { state.door.set(false, now); }
+        else if (held.isEmpty() || ICItemUtils.heldRefused(state.input, player, held)) { state.door.set(false, now); }
         ctx.markDirtyAndSync();
         return InteractionResult.SUCCESS;
     }
@@ -154,9 +154,9 @@ public class TarStillLogic implements IMultiblockLogic<TarStillLogic.State>, ISe
     private static void loadPois(List<PoIJSONSchema> pois) {
         DOOR_CELL = MultiblockPOIHelper.getPosList(pois, "master").get(0);
         HINGE_CELL = DOOR_CELL.west();
-        GAS_PORT = StonePorts.port(pois, "fluid_input0");
-        CREOSOTE_PORT = StonePorts.port(pois, "fluid_output0");
-        ITEM_INPUT_PORT = StonePorts.port(pois, "item_input0");
+        GAS_PORT = MultiblockFace.ofPoi(pois, "fluid_input0");
+        CREOSOTE_PORT = MultiblockFace.ofPoi(pois, "fluid_output0");
+        ITEM_INPUT_PORT = MultiblockFace.ofPoi(pois, "item_input0");
         ClearTankRegistry.register(IFabMultiblocks.TAR_STILL_ID, List.of(GAS_PORT.posInMultiblock()), state -> ((State) state).clearGas());
     }
 

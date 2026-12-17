@@ -1,9 +1,13 @@
 package mctmods.immersivefabrication.common.recipes;
 
 import mctmods.immersivefabrication.ImmersiveFabrication;
-import mctmods.immersivefabrication.core.IFabCommonConfig;
+import mctmods.immersivefabrication.core.config.IFabCommonConfig;
 import mctmods.immersivefabrication.core.registration.IFabItems;
 
+import com.immersiveconvergence.api.ICIntegration;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Predicate;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
@@ -13,19 +17,15 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.fml.ModList;
 import net.minecraftforge.registries.ForgeRegistries;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.function.Predicate;
 
-public final class ReverberatoryFurnaceRecipes {
+public final class ReverberatorySmelting {
     private static final String ORES = "ores/";
     private static final String RAW = "raw_materials/";
     private static final String SLAG = "slag";
     private static final String INGOTS = "ingots";
 
-    private ReverberatoryFurnaceRecipes() {}
+    private ReverberatorySmelting() {}
 
     public static List<ReverberatoryRecipe> build(Level level, List<ReverberatoryRecipe> existing) {
         List<String> unknown = new ArrayList<>();
@@ -87,11 +87,8 @@ public final class ReverberatoryFurnaceRecipes {
     }
 
     private static ItemStack slag(Level level) {
-        if (ModList.get().isLoaded(ReverberatoryRecipes.IE_MOD_ID)) {
-            ItemStack preferred = ReverberatoryRecipes.preferred(level, ReverberatoryRecipes.forge(SLAG));
-            if (!preferred.isEmpty()) { return preferred; }
-        }
-        return new ItemStack(IFabItems.ENTRIES.get(SLAG).get());
+        ItemStack preferred = ICIntegration.preferredOre(level, ReverberatoryRecipes.forge(SLAG));
+        return preferred.isEmpty() ? new ItemStack(IFabItems.ENTRIES.get(SLAG).get()) : preferred;
     }
 
     private static List<Predicate<ItemStack>> parse(List<? extends String> entries, List<String> unknown) {

@@ -1,7 +1,11 @@
-package mctmods.immersivefabrication.common.multiblocks.stone;
+package mctmods.immersivefabrication.common.util;
+
+import mctmods.immersivefabrication.common.multiblocks.stone.StoneMultiblock;
 
 import com.immersiveconvergence.api.multiblock.MultiblockHandler;
 import com.immersiveconvergence.api.multiblock.MultiblockRegistry;
+import java.util.function.BiPredicate;
+import javax.annotation.Nonnull;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
@@ -13,8 +17,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.common.ForgeHooks;
 import net.minecraftforge.items.ItemStackHandler;
-import java.util.function.BiPredicate;
-import javax.annotation.Nonnull;
 
 public final class StoneMultiblocks {
     private StoneMultiblocks() {}

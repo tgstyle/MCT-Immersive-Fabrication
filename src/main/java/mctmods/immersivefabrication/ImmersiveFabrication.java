@@ -2,8 +2,8 @@ package mctmods.immersivefabrication;
 
 import com.immersiveconvergence.api.fluid.FluidEntry;
 
-import mctmods.immersivefabrication.core.IFabCommonConfig;
-import mctmods.immersivefabrication.core.IFabWiresCondition;
+import mctmods.immersivefabrication.core.config.IFabCommonConfig;
+import mctmods.immersivefabrication.core.config.IFabWiresCondition;
 import mctmods.immersivefabrication.core.registration.IFabBlockEntities;
 import mctmods.immersivefabrication.core.registration.IFabBlocks;
 import mctmods.immersivefabrication.core.registration.IFabCreativeTabs;

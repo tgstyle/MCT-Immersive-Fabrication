@@ -1,4 +1,4 @@
-package mctmods.immersivefabrication.common.blocks.metal.structure;
+package mctmods.immersivefabrication.common.blocks.metal.ladder;
 
 import mctmods.immersivefabrication.common.blocks.metal.MetalProperties;
 

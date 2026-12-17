@@ -2,7 +2,7 @@ package mctmods.immersivefabrication.common.items;
 
 import mctmods.immersivefabrication.common.blocks.metal.structure.logic.HeatingElementBlockEntity;
 import mctmods.immersivefabrication.common.blocks.metal.structure.logic.IndustrialPumpBlockEntity;
-import mctmods.immersivefabrication.common.multiblocks.stone.StoneMultiblocks;
+import mctmods.immersivefabrication.common.util.StoneMultiblocks;
 
 import com.immersiveconvergence.api.wires.fittings.ICFittingBlockEntity;
 

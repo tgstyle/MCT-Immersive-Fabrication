@@ -1,12 +1,12 @@
-package mctmods.immersivefabrication.client.integration.jei.reverberatory;
+package mctmods.immersivefabrication.client.integration.jei.category;
 
 import mctmods.immersivefabrication.client.integration.jei.IFabJEIRecipeTypes;
-import mctmods.immersivefabrication.client.integration.jei.IFabRecipeCategory;
-import mctmods.immersivefabrication.common.multiblocks.stone.logic.ReverberatoryLogic;
+import mctmods.immersivefabrication.common.multiblocks.stone.logic.ReverberatoryFurnaceLogic;
 import mctmods.immersivefabrication.common.recipes.ReverberatoryRecipe;
 import mctmods.immersivefabrication.core.registration.IFabMultiblocks;
 
 import com.immersiveconvergence.api.integration.jei.JeiTimeText;
+import javax.annotation.Nonnull;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawableAnimated;
 import mezz.jei.api.helpers.IGuiHelper;
@@ -14,7 +14,6 @@ import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.item.ItemStack;
-import javax.annotation.Nonnull;
 
 public class ReverberatoryCategory extends IFabRecipeCategory<ReverberatoryRecipe> {
     private static final int A_X = 30;
@@ -36,7 +35,7 @@ public class ReverberatoryCategory extends IFabRecipeCategory<ReverberatoryRecip
     public ReverberatoryCategory(IGuiHelper helper) {
         super(helper, IFabJEIRecipeTypes.REVERBERATORY, "block.immersivefabrication.reverberatory_furnace", "reverberatory_furnace", IFabMultiblocks.REVERBERATORY);
         flame = flame();
-        arrow = arrow(ReverberatoryLogic.CYCLE_TICKS);
+        arrow = arrow(ReverberatoryFurnaceLogic.CYCLE_TICKS);
     }
 
     @Override public void setRecipe(@Nonnull IRecipeLayoutBuilder builder, @Nonnull ReverberatoryRecipe recipe, @Nonnull IFocusGroup focuses) {
@@ -50,6 +49,6 @@ public class ReverberatoryCategory extends IFabRecipeCategory<ReverberatoryRecip
     @Override protected void drawContent(ReverberatoryRecipe recipe, GuiGraphics graphics) {
         flame.draw(graphics, FLAME_X, FLAME_Y);
         arrow.draw(graphics, ARROW_X, ARROW_Y);
-        JeiTimeText.draw(graphics, font, ReverberatoryLogic.CYCLE_TICKS, TIME_X, TIME_Y);
+        JeiTimeText.draw(graphics, font, ReverberatoryFurnaceLogic.CYCLE_TICKS, TIME_X, TIME_Y);
     }
 }

@@ -1,7 +1,5 @@
 package mctmods.immersivefabrication.core.config;
 
-import mctmods.immersivefabrication.core.IFabCommonConfig;
-
 import com.immersiveconvergence.api.worldgen.ICOreSettings;
 import net.minecraft.resources.ResourceLocation;
 

@@ -14,16 +14,16 @@ import mctmods.immersivefabrication.common.blocks.fittings.terminalmv.TerminalMv
 import mctmods.immersivefabrication.common.blocks.fittings.transformer.TransformerBlock;
 import mctmods.immersivefabrication.common.blocks.fittings.transformerhv.TransformerHvBlock;
 import mctmods.immersivefabrication.common.blocks.metal.MetalProperties;
+import mctmods.immersivefabrication.common.blocks.metal.ladder.SteelLadderBlock;
 import mctmods.immersivefabrication.common.blocks.metal.structure.FluidPipeBlock;
 import mctmods.immersivefabrication.common.blocks.metal.structure.HeatingElementBlock;
 import mctmods.immersivefabrication.common.blocks.metal.structure.IndustrialPumpBlock;
-import mctmods.immersivefabrication.common.blocks.metal.structure.SteelLadderBlock;
 import mctmods.immersivefabrication.common.blocks.plant.flax.FlaxBlock;
 import mctmods.immersivefabrication.common.blocks.stone.StoneProperties;
 import mctmods.immersivefabrication.common.blocks.wooden.TreatedLogBlock;
 import mctmods.immersivefabrication.common.blocks.wooden.WoodenProperties;
 import mctmods.immersivefabrication.common.util.IFabBlockNames;
-import mctmods.immersivefabrication.core.IFabCommonConfig;
+import mctmods.immersivefabrication.core.config.IFabCommonConfig;
 
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.FenceBlock;

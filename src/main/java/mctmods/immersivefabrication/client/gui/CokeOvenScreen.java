@@ -6,6 +6,7 @@ import mctmods.immersivefabrication.common.gui.CokeOvenMenu;
 import mctmods.immersivefabrication.common.multiblocks.stone.logic.CokeOvenLogic;
 
 import com.immersiveconvergence.api.client.gui.BaseContainerScreen;
+import com.immersiveconvergence.api.client.gui.GuiFill;
 import com.immersiveconvergence.api.client.gui.GuiInfoArea;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.List;
@@ -72,7 +73,7 @@ public class CokeOvenScreen extends BaseContainerScreen<CokeOvenMenu> {
         else if (CokeOvenLogic.isCokeBlock(chamber)) { graphics.blit(TEXTURE, leftPos + CHAMBER_X, topPos + CHAMBER_Y, COKE_U, CHAMBER_V, CHAMBER_SIZE, CHAMBER_SIZE); }
     }
 
-    private void drawArrow(GuiGraphics graphics) { IFabGuiPainter.fillUp(graphics, this, TEXTURE, ARROW_X, ARROW_Y, ARROW_U, ARROW_V, ARROW_W, ARROW_H, menu.getProgress() / ARROW_MAX); }
+    private void drawArrow(GuiGraphics graphics) { GuiFill.fillUp(graphics, this, TEXTURE, ARROW_X, ARROW_Y, ARROW_U, ARROW_V, ARROW_W, ARROW_H, menu.getProgress() / ARROW_MAX); }
 
     @Override protected void renderLabels(@Nonnull GuiGraphics graphics, int mouseX, int mouseY) {}
 }

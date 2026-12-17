@@ -1,6 +1,6 @@
 package mctmods.immersivefabrication.client.renderer;
 
-import mctmods.immersivefabrication.client.models.TarStillModels;
+import mctmods.immersivefabrication.client.models.multiblock.TarStillModels;
 import mctmods.immersivefabrication.client.util.ChamberItems;
 import mctmods.immersivefabrication.client.util.StoneDoorDraw;
 import mctmods.immersivefabrication.client.util.StoneRender;

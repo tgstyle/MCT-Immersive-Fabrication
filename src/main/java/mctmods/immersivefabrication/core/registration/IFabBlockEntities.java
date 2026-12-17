@@ -13,7 +13,7 @@ import mctmods.immersivefabrication.common.blocks.fittings.transformerhv.logic.T
 import mctmods.immersivefabrication.common.blocks.metal.structure.logic.FluidPipeBlockEntity;
 import mctmods.immersivefabrication.common.blocks.metal.structure.logic.HeatingElementBlockEntity;
 import mctmods.immersivefabrication.common.blocks.metal.structure.logic.IndustrialPumpBlockEntity;
-import mctmods.immersivefabrication.core.IFabCommonConfig;
+import mctmods.immersivefabrication.core.config.IFabCommonConfig;
 
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraftforge.eventbus.api.IEventBus;

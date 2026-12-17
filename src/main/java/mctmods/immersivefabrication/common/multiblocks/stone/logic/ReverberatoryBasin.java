@@ -1,16 +1,15 @@
-package mctmods.immersivefabrication.common.multiblocks.stone;
+package mctmods.immersivefabrication.common.multiblocks.stone.logic;
 
-import mctmods.immersivefabrication.common.multiblocks.stone.logic.ReverberatoryLogic;
-
+import com.immersiveconvergence.api.util.ICStackingInput;
+import javax.annotation.Nonnull;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.items.ItemHandlerHelper;
-import javax.annotation.Nonnull;
 
-public final class ReverberatoryBasin extends StoneItemInput {
-    private final ReverberatoryLogic.State state;
+public final class ReverberatoryBasin extends ICStackingInput {
+    private final ReverberatoryFurnaceLogic.State state;
     private final int[] slots;
 
-    public ReverberatoryBasin(Runnable changed, ReverberatoryLogic.State state, int... slots) {
+    public ReverberatoryBasin(Runnable changed, ReverberatoryFurnaceLogic.State state, int... slots) {
         super(changed);
         this.state = state;
         this.slots = slots;

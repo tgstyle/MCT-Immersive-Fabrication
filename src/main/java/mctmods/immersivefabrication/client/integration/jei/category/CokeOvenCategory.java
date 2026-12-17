@@ -1,11 +1,11 @@
-package mctmods.immersivefabrication.client.integration.jei.cokeoven;
+package mctmods.immersivefabrication.client.integration.jei.category;
 
 import mctmods.immersivefabrication.client.integration.jei.IFabJEIRecipeTypes;
-import mctmods.immersivefabrication.client.integration.jei.IFabRecipeCategory;
 import mctmods.immersivefabrication.common.recipes.CokeOvenRecipe;
 import mctmods.immersivefabrication.core.registration.IFabMultiblocks;
 
 import com.immersiveconvergence.api.integration.jei.JeiTimeText;
+import javax.annotation.Nonnull;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawableAnimated;
 import mezz.jei.api.helpers.IGuiHelper;
@@ -13,7 +13,6 @@ import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraftforge.fluids.FluidStack;
-import javax.annotation.Nonnull;
 
 public class CokeOvenCategory extends IFabRecipeCategory<CokeOvenRecipe> {
     private static final int COKE_X = 80;
