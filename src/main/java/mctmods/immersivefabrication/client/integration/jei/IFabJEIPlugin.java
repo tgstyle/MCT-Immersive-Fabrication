@@ -53,6 +53,6 @@ import javax.annotation.Nonnull;
     @Override public void registerGuiHandlers(@Nonnull IGuiHandlerRegistration registration) {
         JeiGuiHandlers.register(registration, CokeOvenScreen.class, gui -> List.of(JeiGuiHandlers.clickableArea(new Rect2i(80, 42, 16, 22), IFabJEIRecipeTypes.COKE_OVEN)));
         JeiGuiHandlers.register(registration, TarStillScreen.class, gui -> List.of(JeiGuiHandlers.clickableArea(new Rect2i(80, 34, 21, 16), IFabJEIRecipeTypes.TAR_STILL)));
-        JeiGuiHandlers.register(registration, ReverberatoryScreen.class, gui -> List.of(JeiGuiHandlers.clickableArea(new Rect2i(84, 35, 21, 16), IFabJEIRecipeTypes.REVERBERATORY)));
+        JeiGuiHandlers.register(registration, ReverberatoryScreen.class, gui -> List.of(JeiGuiHandlers.clickableArea(new Rect2i(76, 35, 21, 16), IFabJEIRecipeTypes.REVERBERATORY)));
     }
 }
