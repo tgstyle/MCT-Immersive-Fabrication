@@ -29,7 +29,7 @@ public final class CokeOvenRecipe {
     public static List<CokeOvenRecipe> all() {
         Fluid flueFluid = CokeOvenLogic.flueGas();
         FluidStack flue = flueFluid == Fluids.EMPTY ? null : new FluidStack(flueFluid, CokeOvenLogic.COOK_UNITS / CokeOvenLogic.FLUE_BURN_TICKS_PER_MB);
-        return Collections.singletonList(new CokeOvenRecipe(Ingredient.of(CokeOvenLogic.COAL_BLOCK), CokeOvenLogic.cokeBlock(), new FluidStack(CokeOvenLogic.rawGas(), CokeOvenLogic.GAS_PER_BLOCK), flue, CokeOvenLogic.COOK_UNITS));
+        return Collections.singletonList(new CokeOvenRecipe(Ingredient.of(CokeOvenLogic.COAL_BLOCK), CokeOvenLogic.cokeBlock(), new FluidStack(CokeOvenLogic.coalGas(), CokeOvenLogic.GAS_PER_BLOCK), flue, CokeOvenLogic.COOK_UNITS));
     }
 
     public Ingredient getInput() { return input; }

@@ -63,7 +63,7 @@ public class ItemModel extends ItemModelProvider {
         for (String flat : FLAT) { generated(flat, flat); }
         bucket("creosote_bucket", IFabFluids.CREOSOTE.getStill(), false);
         bucket("biodiesel_bucket", IFabFluids.BIODIESEL.getStill(), false);
-        bucket("raw_coke_oven_gas_bucket", IFabFluids.RAW_COKE_OVEN_GAS.getStill(), true);
+        bucket("coal_gas_bucket", IFabFluids.COAL_GAS.getStill(), true);
         multiblockItem("coke_oven", -1.8F, 1.35F);
         multiblockItem("tar_still", -1.8F, -0.354F);
         multiblockItem("reverberatory_furnace", -2.7F, 1.148F);

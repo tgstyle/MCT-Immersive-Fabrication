@@ -181,7 +181,7 @@ public class TarStillLogic implements IMultiblockLogic<TarStillLogic.State>, ISe
             super(ctx);
             this.slots = new StoneMultiblocks.Slots(inventory, this::changed, TarStillLogic::validSlot);
             this.gas = new MarkableFluidTank(TANK, v -> changed());
-            this.gas.setValidator(stack -> stack.getFluid() == CokeOvenLogic.rawGas());
+            this.gas.setValidator(stack -> stack.getFluid() == CokeOvenLogic.coalGas());
             this.creosote = new MarkableFluidTank(TANK, v -> changed());
             this.input = new SlotRangeItemHandler(slots, true, false, List.of(new SlotRangeItemHandler.IntRange(FUEL_SLOT, FUEL_SLOT + 1)));
             this.inputCap = new StoredCapability<>(input);

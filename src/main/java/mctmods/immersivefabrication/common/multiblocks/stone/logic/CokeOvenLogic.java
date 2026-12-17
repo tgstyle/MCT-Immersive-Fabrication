@@ -121,7 +121,7 @@ public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, ISe
                 changed = true;
             }
         }
-        if (result.gas > 0) { state.rcog.fill(new FluidStack(rawGas(), result.gas), FluidAction.EXECUTE); }
+        if (result.gas > 0) { state.rcog.fill(new FluidStack(coalGas(), result.gas), FluidAction.EXECUTE); }
         if (result.flue > 0 && flueExists) { state.flue.fill(new FluidStack(flueFluid, result.flue), FluidAction.EXECUTE); }
         if (result.finished) { state.setChamber(cokeBlock()); }
         long time = ctx.getLevel().getRawLevel().getGameTime();
@@ -248,7 +248,7 @@ public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, ISe
         return fluid == null ? Fluids.EMPTY : fluid;
     }
 
-    public static Fluid rawGas() { return IFabFluids.RAW_COKE_OVEN_GAS.getStillGetter().get(); }
+    public static Fluid coalGas() { return IFabFluids.COAL_GAS.getStillGetter().get(); }
 
     public static class State extends StoneState implements IDataReloadAware {
         private final NonNullList<ItemStack> inventory = NonNullList.withSize(3, ItemStack.EMPTY);
