@@ -44,9 +44,11 @@ public final class IndustrialPumpGeometry implements IUnbakedGeometry<Industrial
 
     private static TextureAtlasSprite[][] sprites(Function<Material, TextureAtlasSprite> spriteGetter) {
         TextureAtlasSprite[][] sprites = new TextureAtlasSprite[KINDS.length][STATES.length];
-        for (int kind = 0; kind < KINDS.length; kind++) {
-            for (int state = 0; state < STATES.length; state++) { sprites[kind][state] = spriteGetter.apply(new Material(InventoryMenu.BLOCK_ATLAS, ResourceLocation.fromNamespaceAndPath(ImmersiveFabrication.MODID, "block/industrial_pump_" + KINDS[kind] + "_" + STATES[state]))); }
-        }
+        sprites[0][1] = sprite(spriteGetter, 0, 1);
+        sprites[0][2] = sprite(spriteGetter, 0, 2);
+        sprites[1][2] = sprite(spriteGetter, 1, 2);
         return sprites;
     }
+
+    private static TextureAtlasSprite sprite(Function<Material, TextureAtlasSprite> spriteGetter, int kind, int state) { return spriteGetter.apply(new Material(InventoryMenu.BLOCK_ATLAS, ResourceLocation.fromNamespaceAndPath(ImmersiveFabrication.MODID, "block/industrial_pump_" + KINDS[kind] + "_" + STATES[state]))); }
 }
