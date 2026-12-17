@@ -103,7 +103,7 @@ public class TileEntityCokeOvenMaster extends TileEntityCokeOvenSlave implements
                 changed = true;
             }
         }
-        if (result.gas > 0) { rcog.fill(new FluidStack(rawGas(), result.gas), true); }
+        if (result.gas > 0) { rcog.fill(new FluidStack(coalGas(), result.gas), true); }
         if (result.flue > 0 && flueFluid != null) { flue.fill(new FluidStack(flueFluid, result.flue), true); }
         if (result.finished) { setChamber(cokeBlock()); }
         boolean pushed = world.getTotalWorldTime() % 8 == 0 && pushCoke();
@@ -276,7 +276,7 @@ public class TileEntityCokeOvenMaster extends TileEntityCokeOvenSlave implements
 
     @Nullable private static Fluid flueGas() { return FluidRegistry.getFluid(FLUE_GAS); }
 
-    private static Fluid rawGas() { return IFabFluids.cokeOvenGas; }
+    private static Fluid coalGas() { return IFabFluids.coalGas; }
 
     public static ItemStack cokeBlock() {
         if (Loader.isModLoaded("immersiveengineering")) {

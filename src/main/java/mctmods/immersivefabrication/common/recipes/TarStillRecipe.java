@@ -20,7 +20,7 @@ public final class TarStillRecipe {
     }
 
     public static List<TarStillRecipe> all() {
-        return Collections.singletonList(new TarStillRecipe(new FluidStack(IFabFluids.cokeOvenGas, TileEntityTarStillMaster.GAS_PER_CYCLE), new FluidStack(IFabFluids.creosote, TileEntityTarStillMaster.CREOSOTE_HALF_PER_CYCLE / 2), TileEntityTarStillMaster.CYCLE_TICKS));
+        return Collections.singletonList(new TarStillRecipe(new FluidStack(IFabFluids.coalGas, TileEntityTarStillMaster.GAS_PER_CYCLE), new FluidStack(IFabFluids.creosote, TileEntityTarStillMaster.CREOSOTE_HALF_PER_CYCLE / 2), TileEntityTarStillMaster.CYCLE_TICKS));
     }
 
     public FluidStack getGas() { return gas.copy(); }

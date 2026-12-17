@@ -21,14 +21,14 @@ public final class IFabFluids {
     public static final List<ICBlockFluid> BLOCKS = new ArrayList<>();
     public static Fluid creosote;
     public static Fluid biodiesel;
-    public static Fluid cokeOvenGas;
+    public static Fluid coalGas;
 
     private IFabFluids() {}
 
     public static void register() {
         creosote = fluid("creosote", 1100, 3000, 40, 400, false);
         biodiesel = fluid("biodiesel", 789, 1000, 60, 200, false);
-        cokeOvenGas = fluid("raw_coke_oven_gas", -700, 800, 100, 300, true);
+        coalGas = fluid("coal_gas", -700, 800, 100, 300, true);
     }
 
     private static Fluid fluid(String name, int density, int viscosity, int flammability, int fireSpread, boolean gaseous) {

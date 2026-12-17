@@ -57,7 +57,7 @@ public class TileEntityTarStillMaster extends TileEntityTarStillSlave implements
         return NO_TANKS;
     }
 
-    @Override protected boolean canFillTankFrom(int iTank, @Nonnull EnumFacing side, @Nonnull FluidStack resource, BlockPos position) { return iTank == 0 && isPoI("fluid_input0", side, position) && resource.getFluid() == IFabFluids.cokeOvenGas; }
+    @Override protected boolean canFillTankFrom(int iTank, @Nonnull EnumFacing side, @Nonnull FluidStack resource, BlockPos position) { return iTank == 0 && isPoI("fluid_input0", side, position) && resource.getFluid() == IFabFluids.coalGas; }
 
     @Override protected boolean canDrainTankFrom(int iTank, @Nonnull EnumFacing side, BlockPos position) { return iTank == 1 && isPoI("fluid_output0", side, position); }
 

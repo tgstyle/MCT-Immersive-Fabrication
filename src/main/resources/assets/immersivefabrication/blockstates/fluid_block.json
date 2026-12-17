@@ -19,10 +19,10 @@
         }
       }
     ],
-    "raw_coke_oven_gas": [
+    "coal_gas": [
       {
         "custom": {
-          "fluid": "raw_coke_oven_gas"
+          "fluid": "coal_gas"
         }
       }
     ]

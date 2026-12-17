@@ -31,7 +31,7 @@ public final class CokeOvenRecipe {
     public static List<CokeOvenRecipe> all() {
         Fluid flueFluid = FluidRegistry.isFluidRegistered(TileEntityCokeOvenMaster.FLUE_GAS) ? FluidRegistry.getFluid(TileEntityCokeOvenMaster.FLUE_GAS) : null;
         FluidStack flue = flueFluid == null ? null : new FluidStack(flueFluid, TileEntityCokeOvenMaster.COOK_UNITS / TileEntityCokeOvenMaster.FLUE_BURN_TICKS_PER_MB);
-        return Collections.singletonList(new CokeOvenRecipe(OreStacks.of(TileEntityCokeOvenMaster.COAL_BLOCK_ORE), TileEntityCokeOvenMaster.cokeBlock(), new FluidStack(IFabFluids.cokeOvenGas, TileEntityCokeOvenMaster.GAS_PER_BLOCK), flue, TileEntityCokeOvenMaster.COOK_UNITS));
+        return Collections.singletonList(new CokeOvenRecipe(OreStacks.of(TileEntityCokeOvenMaster.COAL_BLOCK_ORE), TileEntityCokeOvenMaster.cokeBlock(), new FluidStack(IFabFluids.coalGas, TileEntityCokeOvenMaster.GAS_PER_BLOCK), flue, TileEntityCokeOvenMaster.COOK_UNITS));
     }
 
     public List<ItemStack> getInputs() { return inputs; }
