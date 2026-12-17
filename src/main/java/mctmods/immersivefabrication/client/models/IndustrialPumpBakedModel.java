@@ -24,6 +24,12 @@ import javax.annotation.Nullable;
 final class IndustrialPumpBakedModel extends BakedModelWrapper<BakedModel> {
     private static final int SIDE = 0;
     private static final int BOTTOM = 1;
+    private static final int NONE = 0;
+    private static final int IN = 1;
+    private static final int[] SIDE_TILE = {32, 0};
+    private static final int[] DOWN_TILE = {32, 16};
+    private static final int[] UP_TILE = {0, 32};
+    private static final int[] ZERO = {0, 0};
     private final List<BakedQuad> quads;
     private final TextureAtlasSprite[][] sprites;
     private final Map<Integer, List<BakedQuad>> cache = new ConcurrentHashMap<>();
@@ -47,7 +53,11 @@ final class IndustrialPumpBakedModel extends BakedModelWrapper<BakedModel> {
         List<BakedQuad> out = new ArrayList<>(quads.size());
         for (BakedQuad quad : quads) {
             Direction face = quad.getDirection();
-            out.add(face == Direction.UP ? quad : QuadRetexture.apply(quad, sprites[face == Direction.DOWN ? BOTTOM : SIDE][PumpFaces.state(code, face)]));
+            boolean bottom = face == Direction.DOWN;
+            int state = PumpFaces.state(code, face);
+            if (face == Direction.UP || state == (bottom ? IN : NONE)) { out.add(quad); }
+            else if (bottom && state == NONE) { out.add(QuadRetexture.apply(quad, DOWN_TILE, quad.getSprite(), UP_TILE)); }
+            else { out.add(QuadRetexture.apply(quad, bottom ? DOWN_TILE : SIDE_TILE, sprites[bottom ? BOTTOM : SIDE][state], ZERO)); }
         }
         return List.copyOf(out);
     }
