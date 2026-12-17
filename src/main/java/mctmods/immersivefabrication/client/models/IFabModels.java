@@ -40,6 +40,7 @@ import net.minecraft.util.registry.IRegistry;
 import net.minecraftforge.client.event.ColorHandlerEvent;
 import net.minecraftforge.client.event.ModelBakeEvent;
 import net.minecraftforge.client.event.ModelRegistryEvent;
+import net.minecraftforge.client.event.TextureStitchEvent;
 import net.minecraftforge.client.model.ForgeBlockStateV1;
 import net.minecraftforge.client.model.IModel;
 import net.minecraftforge.client.model.ModelLoader;
@@ -205,6 +206,8 @@ public final class IFabModels {
         for (BakedQuad quad : source) { out.add(new BakedQuad(quad.getVertexData(), 0, quad.getFace(), quad.getSprite(), quad.shouldApplyDiffuseLighting(), quad.getFormat())); }
         return out.build();
     }
+
+    @SubscribeEvent public static void pumpSprites(TextureStitchEvent.Pre event) { PumpBaseBakedModel.registerSprites(event.getMap()); }
 
     @SubscribeEvent public static void blockColors(ColorHandlerEvent.Block event) { event.getBlockColors().registerBlockColorHandler((state, world, pos, tint) -> blockColor(state), IFabBlocks.structure); }
 
