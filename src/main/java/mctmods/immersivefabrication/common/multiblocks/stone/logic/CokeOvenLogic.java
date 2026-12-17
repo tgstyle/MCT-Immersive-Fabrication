@@ -130,7 +130,7 @@ public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, ISe
                 changed = true;
             }
         }
-        if (result.gas > 0) { state.rcog.fill(new FluidStack(rawGas(), result.gas), FluidAction.EXECUTE); }
+        if (result.gas > 0) { state.rcog.fill(new FluidStack(coalGas(), result.gas), FluidAction.EXECUTE); }
         if (result.flue > 0 && flueFluid != Fluids.EMPTY) { state.flue.fill(new FluidStack(flueFluid, result.flue), FluidAction.EXECUTE); }
         if (result.finished) { state.setChamber(cokeBlock()); }
         boolean pushed = level.getGameTime() % 8 == 0 && pushCoke(mbLevel, state, ITEM_OUTPUT0_POI);
@@ -227,7 +227,7 @@ public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, ISe
 
     public static Fluid flueGas() { return BuiltInRegistries.FLUID.get(FLUE_GAS); }
 
-    public static Fluid rawGas() { return IFabFluids.RAW_COKE_OVEN_GAS.getStill(); }
+    public static Fluid coalGas() { return IFabFluids.COAL_GAS.getStill(); }
 
     private static boolean pushCoke(IMultiblockLevel level, State state, CapabilityPosition port) {
         if (!isCokeBlock(state.getChamber())) { return false; }

@@ -19,7 +19,7 @@ public final class TarStillRecipe {
     }
 
     public static List<TarStillRecipe> all() {
-        return List.of(new TarStillRecipe(new FluidStack(CokeOvenLogic.rawGas(), TarStillLogic.GAS_PER_CYCLE), new FluidStack(IFabFluids.CREOSOTE.getStill(), TarStillLogic.CREOSOTE_HALF_PER_CYCLE / 2), TarStillLogic.CYCLE_TICKS));
+        return List.of(new TarStillRecipe(new FluidStack(CokeOvenLogic.coalGas(), TarStillLogic.GAS_PER_CYCLE), new FluidStack(IFabFluids.CREOSOTE.getStill(), TarStillLogic.CREOSOTE_HALF_PER_CYCLE / 2), TarStillLogic.CYCLE_TICKS));
     }
 
     public FluidStack getGas() { return gas.copy(); }

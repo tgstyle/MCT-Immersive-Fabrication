@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "immersivefabrication:block/coal_gas_fluid_block"
+    }
+  }
+}
