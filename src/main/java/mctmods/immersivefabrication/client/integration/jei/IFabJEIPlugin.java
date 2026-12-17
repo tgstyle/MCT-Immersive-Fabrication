@@ -40,7 +40,7 @@ import java.util.List;
         reverberatory.register(registry, furnaceRows());
         registry.addRecipeClickArea(GuiCokeOven.class, 80, 42, 16, 22, CokeOvenCategory.UID);
         registry.addRecipeClickArea(GuiTarStill.class, 80, 34, 21, 16, TarStillCategory.UID);
-        registry.addRecipeClickArea(GuiReverberatoryFurnace.class, 84, 35, 21, 16, ReverberatoryCategory.UID);
+        registry.addRecipeClickArea(GuiReverberatoryFurnace.class, 76, 35, 21, 16, ReverberatoryCategory.UID);
     }
 
     private static List<ReverberatoryRecipe> furnaceRows() {
