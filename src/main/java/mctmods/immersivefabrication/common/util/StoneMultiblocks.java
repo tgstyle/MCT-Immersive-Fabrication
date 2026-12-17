@@ -1,4 +1,8 @@
-package mctmods.immersivefabrication.common.multiblocks.stone;
+package mctmods.immersivefabrication.common.util;
+
+import mctmods.immersivefabrication.common.multiblocks.stone.CokeOven;
+import mctmods.immersivefabrication.common.multiblocks.stone.StoneMultiblock;
+import mctmods.immersivefabrication.common.multiblocks.stone.TarStill;
 
 import com.immersiveconvergence.api.multiblock.MultiblockHandler;
 import com.immersiveconvergence.api.multiblock.MultiblockRegistry;
@@ -23,7 +27,7 @@ public final class StoneMultiblocks {
     public static boolean form(Level level, BlockPos pos, Direction side, Player player, ItemStack held) { return MultiblockRegistry.formFirstMatching(level, pos, side, player, held, id -> MultiblockHandler.getByUniqueName(id) instanceof StoneMultiblock); }
 
     public static boolean isTrigger(Level level, BlockPos pos, Direction side) {
-        for (StoneMultiblock multiblock : List.of(CokeOvenMultiblock.INSTANCE, TarStillMultiblock.INSTANCE)) {
+        for (StoneMultiblock multiblock : List.of(CokeOven.INSTANCE, TarStill.INSTANCE)) {
             if (multiblock.isBlockTrigger(level.getBlockState(pos), side, level)) { return true; }
         }
         return false;

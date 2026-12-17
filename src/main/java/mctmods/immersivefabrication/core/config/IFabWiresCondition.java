@@ -1,4 +1,4 @@
-package mctmods.immersivefabrication.core;
+package mctmods.immersivefabrication.core.config;
 
 import mctmods.immersivefabrication.ImmersiveFabrication;
 

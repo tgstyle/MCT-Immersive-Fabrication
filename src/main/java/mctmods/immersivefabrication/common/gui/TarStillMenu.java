@@ -1,7 +1,7 @@
 package mctmods.immersivefabrication.common.gui;
 
-import mctmods.immersivefabrication.common.multiblocks.stone.StoneMultiblocks;
 import mctmods.immersivefabrication.common.multiblocks.stone.logic.TarStillLogic;
+import mctmods.immersivefabrication.common.util.StoneMultiblocks;
 
 import com.immersiveconvergence.api.gui.BaseContainerMenu;
 import com.immersiveconvergence.api.gui.MenuSyncData;

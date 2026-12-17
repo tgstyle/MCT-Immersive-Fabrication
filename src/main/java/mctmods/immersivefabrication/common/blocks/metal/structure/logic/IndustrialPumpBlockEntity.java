@@ -4,7 +4,7 @@ import mctmods.immersivefabrication.common.blocks.metal.structure.IndustrialPump
 import mctmods.immersivefabrication.common.util.FluidTanks;
 import mctmods.immersivefabrication.common.util.PumpFaces;
 import mctmods.immersivefabrication.common.util.PumpSources;
-import mctmods.immersivefabrication.core.IFabCommonConfig;
+import mctmods.immersivefabrication.core.config.IFabCommonConfig;
 import mctmods.immersivefabrication.core.registration.IFabBlockEntities;
 
 import com.immersiveconvergence.api.block.BaseBlockEntity;

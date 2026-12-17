@@ -1,6 +1,6 @@
 package mctmods.immersivefabrication.client.util;
 
-import mctmods.immersivefabrication.common.multiblocks.stone.StoneMultiblocks;
+import mctmods.immersivefabrication.common.util.StoneMultiblocks;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;

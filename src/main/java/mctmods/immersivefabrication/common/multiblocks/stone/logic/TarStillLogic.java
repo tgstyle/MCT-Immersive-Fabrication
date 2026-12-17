@@ -1,13 +1,12 @@
 package mctmods.immersivefabrication.common.multiblocks.stone.logic;
 
 import mctmods.immersivefabrication.ImmersiveFabrication;
-import mctmods.immersivefabrication.common.multiblocks.MultiblockGui;
 import mctmods.immersivefabrication.common.multiblocks.stone.StoneActivePartBlock;
-import mctmods.immersivefabrication.common.multiblocks.stone.StoneMultiblocks;
 import mctmods.immersivefabrication.common.util.FluidTanks;
+import mctmods.immersivefabrication.common.util.GuiUse;
 import mctmods.immersivefabrication.common.util.StoneDoor;
 import mctmods.immersivefabrication.common.util.StoneDoorShape;
-import mctmods.immersivefabrication.common.util.StoneDoorUse;
+import mctmods.immersivefabrication.common.util.StoneMultiblocks;
 import mctmods.immersivefabrication.common.util.StoneState;
 import mctmods.immersivefabrication.core.registration.IFabFluids;
 import mctmods.immersivefabrication.core.registration.IFabMenuTypes;
@@ -20,6 +19,7 @@ import com.immersiveconvergence.api.multiblock.PoIJSONSchema;
 import com.immersiveconvergence.api.multiblock.ShapeData;
 import com.immersiveconvergence.api.multiblock.blocks.component.IMultiblockComponent;
 import com.immersiveconvergence.api.multiblock.blocks.component.IServerTickableComponent;
+import com.immersiveconvergence.api.multiblock.blocks.component.MultiblockGui;
 import com.immersiveconvergence.api.multiblock.blocks.env.IInitialMultiblockContext;
 import com.immersiveconvergence.api.multiblock.blocks.env.IMultiblockContext;
 import com.immersiveconvergence.api.multiblock.blocks.env.IMultiblockLevel;
@@ -27,6 +27,7 @@ import com.immersiveconvergence.api.multiblock.blocks.logic.IMultiblockLogic;
 import com.immersiveconvergence.api.multiblock.blocks.util.CapabilityPosition;
 import com.immersiveconvergence.api.multiblock.blocks.util.ShapeType;
 import com.immersiveconvergence.api.util.ICFluidUtils;
+import com.immersiveconvergence.api.util.ICItemUtils;
 import com.immersiveconvergence.api.util.ICUtils;
 import com.immersiveconvergence.api.util.MarkableFluidTank;
 import com.immersiveconvergence.api.util.MultiBlockInventoryUtils;
@@ -132,12 +133,12 @@ public class TarStillLogic implements IMultiblockLogic<TarStillLogic.State>, ISe
     @Override public ItemInteractionResult click(IMultiblockContext<State> ctx, BlockPos posInMultiblock, Player player, InteractionHand hand, BlockHitResult absoluteHit, boolean isClient) {
         State state = ctx.getState();
         boolean panel = HINGE_CELL.equals(posInMultiblock) && state.isDoorOpen() && StoneDoorShape.onPanel(ctx, absoluteHit, hingePanel());
-        if (!DOOR_CELL.equals(posInMultiblock) && !panel) { return GUI.open(ctx, posInMultiblock, player, hand, isClient); }
+        if (!DOOR_CELL.equals(posInMultiblock) && !panel) { return GuiUse.open(GUI, ctx, posInMultiblock, player, hand, absoluteHit, isClient); }
         if (isClient) { return ItemInteractionResult.SUCCESS; }
         long now = ctx.getLevel().getRawLevel().getGameTime();
         ItemStack held = player.getItemInHand(hand);
         if (!state.door.isOpen()) { state.door.set(true, now); }
-        else if (held.isEmpty() || StoneDoorUse.heldRefused(state.input, player, held)) { state.door.set(false, now); }
+        else if (held.isEmpty() || ICItemUtils.heldRefused(state.input, player, held)) { state.door.set(false, now); }
         ctx.markDirtyAndSync();
         return ItemInteractionResult.SUCCESS;
     }

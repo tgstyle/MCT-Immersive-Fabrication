@@ -6,6 +6,7 @@ import mctmods.immersivefabrication.common.gui.TarStillMenu;
 import mctmods.immersivefabrication.common.multiblocks.stone.logic.TarStillLogic;
 
 import com.immersiveconvergence.api.client.gui.BaseContainerScreen;
+import com.immersiveconvergence.api.client.gui.GuiFill;
 import com.immersiveconvergence.api.client.gui.GuiInfoArea;
 import java.util.List;
 import javax.annotation.Nonnull;
@@ -42,8 +43,8 @@ public class TarStillScreen extends BaseContainerScreen<TarStillMenu> {
 
     @Override protected void drawContainerBackgroundPre(@Nonnull GuiGraphics graphics) {
         int burnMax = menu.getBurnMax();
-        if (burnMax > 0) { IFabGuiPainter.fillUp(graphics, TEXTURE, this, FLAME_X, FLAME_Y, FLAME_U, FLAME_V, FLAME_W, FLAME_H, menu.getBurn() / (float) burnMax); }
-        IFabGuiPainter.fillRight(graphics, TEXTURE, this, ARROW_X, ARROW_Y, ARROW_U, ARROW_V, ARROW_W, ARROW_H, menu.getProgress() / (float) TarStillLogic.CYCLE_TICKS);
+        if (burnMax > 0) { GuiFill.fillUp(graphics, this, TEXTURE, FLAME_X, FLAME_Y, FLAME_U, FLAME_V, FLAME_W, FLAME_H, menu.getBurn() / (float) burnMax); }
+        GuiFill.fillRight(graphics, this, TEXTURE, ARROW_X, ARROW_Y, ARROW_U, ARROW_V, ARROW_W, ARROW_H, menu.getProgress() / (float) TarStillLogic.CYCLE_TICKS);
     }
 
     @Override @Nonnull protected List<GuiInfoArea> makeInfoAreas() { return List.of(IFabGuiPainter.fluidArea(this, TEXTURE, menu.getGas(), GAS_FRAME_X, TANK_FRAME_Y), IFabGuiPainter.fluidArea(this, TEXTURE, menu.getCreosote(), CREOSOTE_FRAME_X, TANK_FRAME_Y)); }

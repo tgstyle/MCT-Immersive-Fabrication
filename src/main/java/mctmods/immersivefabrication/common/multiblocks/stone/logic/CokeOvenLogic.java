@@ -1,19 +1,18 @@
 package mctmods.immersivefabrication.common.multiblocks.stone.logic;
 
-import mctmods.immersivefabrication.common.blocks.stone.StoneDecorationType;
 import mctmods.immersivefabrication.ImmersiveFabrication;
-import mctmods.immersivefabrication.common.multiblocks.MultiblockGui;
-import mctmods.immersivefabrication.common.multiblocks.stone.StoneItemInput;
-import mctmods.immersivefabrication.common.multiblocks.stone.StoneMultiblocks;
+import mctmods.immersivefabrication.common.blocks.stone.StoneDecorationType;
 import mctmods.immersivefabrication.common.util.FluidTanks;
+import mctmods.immersivefabrication.common.util.GuiUse;
 import mctmods.immersivefabrication.common.util.StoneDoor;
 import mctmods.immersivefabrication.common.util.StoneDoorShape;
-import mctmods.immersivefabrication.common.util.StoneDoorUse;
+import mctmods.immersivefabrication.common.util.StoneMultiblocks;
 import mctmods.immersivefabrication.common.util.StoneState;
 import mctmods.immersivefabrication.core.registration.IFabBlocks;
 import mctmods.immersivefabrication.core.registration.IFabFluids;
 import mctmods.immersivefabrication.core.registration.IFabMenuTypes;
 
+import com.immersiveconvergence.api.ICIntegration;
 import com.immersiveconvergence.api.block.ModProperties;
 import com.immersiveconvergence.api.multiblock.IFluidOutputPump;
 import com.immersiveconvergence.api.multiblock.MultiblockPOIHelper;
@@ -22,6 +21,7 @@ import com.immersiveconvergence.api.multiblock.ShapeData;
 import com.immersiveconvergence.api.multiblock.blocks.component.IClientTickableComponent;
 import com.immersiveconvergence.api.multiblock.blocks.component.IMultiblockComponent;
 import com.immersiveconvergence.api.multiblock.blocks.component.IServerTickableComponent;
+import com.immersiveconvergence.api.multiblock.blocks.component.MultiblockGui;
 import com.immersiveconvergence.api.multiblock.blocks.env.IInitialMultiblockContext;
 import com.immersiveconvergence.api.multiblock.blocks.env.IMultiblockContext;
 import com.immersiveconvergence.api.multiblock.blocks.env.IMultiblockLevel;
@@ -29,6 +29,7 @@ import com.immersiveconvergence.api.multiblock.blocks.logic.IMultiblockLogic;
 import com.immersiveconvergence.api.multiblock.blocks.util.CapabilityPosition;
 import com.immersiveconvergence.api.multiblock.blocks.util.ShapeType;
 import com.immersiveconvergence.api.util.ICItemUtils;
+import com.immersiveconvergence.api.util.ICStackingInput;
 import com.immersiveconvergence.api.util.ICUtils;
 import com.immersiveconvergence.api.util.MarkableFluidTank;
 import com.immersiveconvergence.api.util.MultiBlockInventoryUtils;
@@ -55,8 +56,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
@@ -64,7 +63,6 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -81,7 +79,6 @@ public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, ISe
     private static final int FIRE_TICKS = 60;
     private static final ResourceLocation FLUE_GAS = ResourceLocation.fromNamespaceAndPath("immersivetechnology", "flue_gas");
     private static final TagKey<Item> COKE_BLOCKS = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "storage_blocks/coal_coke"));
-    private static final ResourceLocation IE_COKE_BLOCK = ResourceLocation.fromNamespaceAndPath("immersiveengineering", "coke");
     public static BlockPos DOOR_POI;
     private static BlockPos MASTER_POI;
     private static CapabilityPosition FLUID_OUTPUT0_POI;
@@ -162,7 +159,7 @@ public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, ISe
 
     @Override public ItemInteractionResult click(IMultiblockContext<State> ctx, BlockPos posInMultiblock, Player player, InteractionHand hand, BlockHitResult absoluteHit, boolean isClient) {
         if (useDoor(ctx, posInMultiblock, player, hand, absoluteHit.getDirection(), isClient)) { return ItemInteractionResult.SUCCESS; }
-        return GUI.open(ctx, posInMultiblock, player, hand, isClient);
+        return GuiUse.open(GUI, ctx, posInMultiblock, player, hand, absoluteHit, isClient);
     }
 
     @Override public void dropExtraItems(State state, Consumer<ItemStack> drop) { MultiBlockInventoryUtils.dropItems(state.slots, drop); }
@@ -199,7 +196,7 @@ public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, ISe
             state.getDoor().set(true, now);
         }
         else if (isCokeBlock(chamber)) {
-            StoneDoorUse.giveBack(player, hand, chamber);
+            ICItemUtils.giveBack(player, hand, chamber);
             state.setChamber(ItemStack.EMPTY);
         }
         else {
@@ -214,11 +211,8 @@ public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, ISe
     }
 
     public static ItemStack cokeBlock() {
-        if (ModList.get().isLoaded("immersiveengineering")) {
-            Block block = BuiltInRegistries.BLOCK.get(IE_COKE_BLOCK);
-            if (block != Blocks.AIR) { return new ItemStack(block); }
-        }
-        return new ItemStack(IFabBlocks.STONE_DECORATION.get(StoneDecorationType.COAL_COKE_BLOCK).get());
+        ItemStack preferred = ICIntegration.cokeBlock();
+        return preferred.isEmpty() ? new ItemStack(IFabBlocks.STONE_DECORATION.get(StoneDecorationType.COAL_COKE_BLOCK).get()) : preferred;
     }
 
     public static boolean isCoalBlock(ItemStack stack) { return stack.is(Tags.Items.STORAGE_BLOCKS_COAL); }
@@ -266,7 +260,7 @@ public class CokeOvenLogic implements IMultiblockLogic<CokeOvenLogic.State>, ISe
         public boolean finished;
     }
 
-    private static final class Input extends StoneItemInput {
+    private static final class Input extends ICStackingInput {
         private final State state;
 
         private Input(State state) {

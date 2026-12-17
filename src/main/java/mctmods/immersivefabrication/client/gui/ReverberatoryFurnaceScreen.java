@@ -1,12 +1,12 @@
 package mctmods.immersivefabrication.client.gui;
 
 import mctmods.immersivefabrication.ImmersiveFabrication;
-import mctmods.immersivefabrication.client.util.IFabGuiPainter;
-import mctmods.immersivefabrication.common.gui.ReverberatoryMenu;
+import mctmods.immersivefabrication.common.gui.ReverberatoryFurnaceMenu;
 
 import com.immersiveconvergence.api.client.gui.BaseContainerScreen;
-import java.util.function.IntSupplier;
+import com.immersiveconvergence.api.client.gui.GuiFill;
 import java.util.function.Consumer;
+import java.util.function.IntSupplier;
 import javax.annotation.Nonnull;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -16,7 +16,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 
-public class ReverberatoryScreen extends BaseContainerScreen<ReverberatoryMenu> {
+public class ReverberatoryFurnaceScreen extends BaseContainerScreen<ReverberatoryFurnaceMenu> {
     private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(ImmersiveFabrication.MODID, "textures/gui/reverberatory_furnace.png");
     private static final int PANEL_W = 176;
     private static final int PANEL_H = 166;
@@ -46,7 +46,7 @@ public class ReverberatoryScreen extends BaseContainerScreen<ReverberatoryMenu> 
     private Button modeButton;
     private Button outputButton;
 
-    public ReverberatoryScreen(ReverberatoryMenu menu, Inventory inventoryPlayer, Component title) {
+    public ReverberatoryFurnaceScreen(ReverberatoryFurnaceMenu menu, Inventory inventoryPlayer, Component title) {
         super(menu, inventoryPlayer, title, TEXTURE);
         imageWidth = PANEL_W;
         imageHeight = PANEL_H;
@@ -54,14 +54,14 @@ public class ReverberatoryScreen extends BaseContainerScreen<ReverberatoryMenu> 
 
     @Override protected void init() {
         super.init();
-        modeButton = addRenderableWidget(new IconButton(leftPos + BUTTON_X, topPos + MODE_Y, MODE_V, () -> menu.getMode().ordinal(), ReverberatoryMenu.MODE_BUTTON));
-        outputButton = addRenderableWidget(new IconButton(leftPos + BUTTON_X, topPos + OUTPUT_Y, OUTPUT_V, () -> menu.isBlockMode() ? 1 : 0, ReverberatoryMenu.OUTPUT_BUTTON));
+        modeButton = addRenderableWidget(new IconButton(leftPos + BUTTON_X, topPos + MODE_Y, MODE_V, () -> menu.getMode().ordinal(), ReverberatoryFurnaceMenu.MODE_BUTTON));
+        outputButton = addRenderableWidget(new IconButton(leftPos + BUTTON_X, topPos + OUTPUT_Y, OUTPUT_V, () -> menu.isBlockMode() ? 1 : 0, ReverberatoryFurnaceMenu.OUTPUT_BUTTON));
     }
 
     @Override protected void drawContainerBackgroundPre(@Nonnull GuiGraphics graphics) {
         int burnMax = menu.getBurnMax();
-        if (burnMax > 0) { IFabGuiPainter.fillUp(graphics, TEXTURE, this, FLAME_X, FLAME_Y, FLAME_U, FLAME_V, FLAME_W, FLAME_H, (float) menu.getBurn() / burnMax); }
-        IFabGuiPainter.fillRight(graphics, TEXTURE, this, ARROW_X, ARROW_Y, ARROW_U, ARROW_V, ARROW_W, ARROW_H, menu.getFill() / 1000f);
+        if (burnMax > 0) { GuiFill.fillUp(graphics, this, TEXTURE, FLAME_X, FLAME_Y, FLAME_U, FLAME_V, FLAME_W, FLAME_H, (float) menu.getBurn() / burnMax); }
+        GuiFill.fillRight(graphics, this, TEXTURE, ARROW_X, ARROW_Y, ARROW_U, ARROW_V, ARROW_W, ARROW_H, menu.getFill() / 1000f);
     }
 
     @Override protected void gatherAdditionalTooltips(int mouseX, int mouseY, Consumer<Component> addLine) {

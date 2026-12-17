@@ -2,16 +2,16 @@ package mctmods.immersivefabrication;
 
 import com.immersiveconvergence.api.fluid.FluidEntry;
 
-import mctmods.immersivefabrication.core.IFabCommonConfig;
-import mctmods.immersivefabrication.core.IFabWiresCondition;
+import mctmods.immersivefabrication.core.config.IFabCommonConfig;
+import mctmods.immersivefabrication.core.config.IFabWiresCondition;
 import mctmods.immersivefabrication.core.registration.IFabBlockEntities;
 import mctmods.immersivefabrication.core.registration.IFabBlocks;
 import mctmods.immersivefabrication.core.registration.IFabCreativeTabs;
 import mctmods.immersivefabrication.core.registration.IFabDataComponents;
 import mctmods.immersivefabrication.core.registration.IFabFluids;
 import mctmods.immersivefabrication.core.registration.IFabItems;
-import mctmods.immersivefabrication.core.registration.IFabMenuTypes;
 import mctmods.immersivefabrication.core.registration.IFabLootModifiers;
+import mctmods.immersivefabrication.core.registration.IFabMenuTypes;
 import mctmods.immersivefabrication.core.registration.IFabMultiblocks;
 import mctmods.immersivefabrication.core.registration.IFabWireTypes;
 import mctmods.immersivefabrication.core.registration.IFabWorldGen;

@@ -1,10 +1,14 @@
 package mctmods.immersivefabrication.common.recipes;
 
 import mctmods.immersivefabrication.ImmersiveFabrication;
-import mctmods.immersivefabrication.common.multiblocks.stone.ReverberatoryMode;
-import mctmods.immersivefabrication.common.multiblocks.stone.StoneMultiblocks;
-import mctmods.immersivefabrication.core.integration.immersiveengineering.ReverberatoryIERecipes;
+import mctmods.immersivefabrication.common.multiblocks.stone.logic.ReverberatoryMode;
+import mctmods.immersivefabrication.common.util.StoneMultiblocks;
 
+import com.immersiveconvergence.api.ICIntegration;
+import com.immersiveconvergence.api.ICMods;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -15,11 +19,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.Level;
-import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.crafting.CompoundIngredient;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
 
 public final class ReverberatoryRecipes {
     public static final String IE_MOD_ID = "immersiveengineering";
@@ -109,8 +109,8 @@ public final class ReverberatoryRecipes {
     private static synchronized List<ReverberatoryRecipe> rows(Level level) {
         RecipeManager manager = level.getRecipeManager();
         if (rows == null || builtFor != manager) {
-            List<ReverberatoryRecipe> list = ModList.get().isLoaded(IE_MOD_ID) ? ReverberatoryIERecipes.build(level) : buildOwn(level);
-            list.addAll(ReverberatoryFurnaceRecipes.build(level, list));
+            List<ReverberatoryRecipe> list = ICMods.immersiveEngineering() ? ReverberatoryIERecipes.build(level) : buildOwn(level);
+            list.addAll(ReverberatorySmelting.build(level, list));
             rows = list;
             builtFor = manager;
         }
@@ -162,7 +162,10 @@ public final class ReverberatoryRecipes {
 
     private static Ingredient metalMatcher(String metal) { return CompoundIngredient.of(matcher(common(INGOTS + metal)), matcher(common(DUSTS + metal))); }
 
-    static ItemStack preferred(Level level, TagKey<Item> tag) { return ModList.get().isLoaded(IE_MOD_ID) ? ReverberatoryIERecipes.preferred(level, tag) : ownPreferred(tag); }
+    static ItemStack preferred(Level level, TagKey<Item> tag) {
+        ItemStack stack = ICIntegration.preferredOre(level, tag);
+        return stack.isEmpty() ? ownPreferred(tag) : stack;
+    }
 
     private static ItemStack ownPreferred(TagKey<Item> tag) {
         Item chosen = null;

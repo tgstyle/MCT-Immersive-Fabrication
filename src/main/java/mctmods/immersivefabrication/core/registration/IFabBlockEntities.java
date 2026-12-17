@@ -16,7 +16,7 @@ import mctmods.immersivefabrication.common.blocks.metal.structure.StructureType;
 import mctmods.immersivefabrication.common.blocks.metal.structure.logic.FluidPipeBlockEntity;
 import mctmods.immersivefabrication.common.blocks.metal.structure.logic.HeatingElementBlockEntity;
 import mctmods.immersivefabrication.common.blocks.metal.structure.logic.IndustrialPumpBlockEntity;
-import mctmods.immersivefabrication.core.IFabCommonConfig;
+import mctmods.immersivefabrication.core.config.IFabCommonConfig;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;

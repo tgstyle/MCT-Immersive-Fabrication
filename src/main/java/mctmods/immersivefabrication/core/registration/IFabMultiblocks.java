@@ -1,13 +1,13 @@
 package mctmods.immersivefabrication.core.registration;
 
 import mctmods.immersivefabrication.ImmersiveFabrication;
-import mctmods.immersivefabrication.common.multiblocks.stone.CokeOvenMultiblock;
+import mctmods.immersivefabrication.common.multiblocks.stone.CokeOven;
 import mctmods.immersivefabrication.common.multiblocks.stone.CokeOvenPartBlock;
-import mctmods.immersivefabrication.common.multiblocks.stone.ReverberatoryMultiblock;
+import mctmods.immersivefabrication.common.multiblocks.stone.ReverberatoryFurnace;
 import mctmods.immersivefabrication.common.multiblocks.stone.StoneActivePartBlock;
-import mctmods.immersivefabrication.common.multiblocks.stone.TarStillMultiblock;
+import mctmods.immersivefabrication.common.multiblocks.stone.TarStill;
 import mctmods.immersivefabrication.common.multiblocks.stone.logic.CokeOvenLogic;
-import mctmods.immersivefabrication.common.multiblocks.stone.logic.ReverberatoryLogic;
+import mctmods.immersivefabrication.common.multiblocks.stone.logic.ReverberatoryFurnaceLogic;
 import mctmods.immersivefabrication.common.multiblocks.stone.logic.TarStillLogic;
 import mctmods.immersivefabrication.common.util.IFabBlockProps;
 
@@ -22,28 +22,28 @@ public final class IFabMultiblocks {
             .notMirrored()
             .customBlock(IFabBlocks.REGISTER, IFabItems.REGISTER, r -> new CokeOvenPartBlock(IFabBlockProps.stone(2.0F, 10.0F).noOcclusion(), r), ModBlockItem::new)
             .customBEs(IFabBlockEntities.REGISTER)
-            .structure(() -> CokeOvenMultiblock.INSTANCE)
+            .structure(() -> CokeOven.INSTANCE)
             .build();
     public static final ResourceLocation TAR_STILL_ID = ResourceLocation.fromNamespaceAndPath(ImmersiveFabrication.MODID, "tar_still");
     public static final MultiblockRegistration<TarStillLogic.State> TAR_STILL = new MultiblockBuilder<>(new TarStillLogic(), TAR_STILL_ID)
             .notMirrored()
             .customBlock(IFabBlocks.REGISTER, IFabItems.REGISTER, r -> new StoneActivePartBlock<>(IFabBlockProps.stone(2.0F, 10.0F).noOcclusion(), r, TarStillLogic::selection), ModBlockItem::new)
             .customBEs(IFabBlockEntities.REGISTER)
-            .structure(() -> TarStillMultiblock.INSTANCE)
+            .structure(() -> TarStill.INSTANCE)
             .build();
     public static final ResourceLocation REVERBERATORY_ID = ResourceLocation.fromNamespaceAndPath(ImmersiveFabrication.MODID, "reverberatory_furnace");
-    public static final MultiblockRegistration<ReverberatoryLogic.State> REVERBERATORY = new MultiblockBuilder<>(new ReverberatoryLogic(), REVERBERATORY_ID)
+    public static final MultiblockRegistration<ReverberatoryFurnaceLogic.State> REVERBERATORY = new MultiblockBuilder<>(new ReverberatoryFurnaceLogic(), REVERBERATORY_ID)
             .notMirrored()
-            .customBlock(IFabBlocks.REGISTER, IFabItems.REGISTER, r -> new StoneActivePartBlock<>(IFabBlockProps.stone(2.0F, 10.0F).noOcclusion(), r, ReverberatoryLogic::selection), ModBlockItem::new)
+            .customBlock(IFabBlocks.REGISTER, IFabItems.REGISTER, r -> new StoneActivePartBlock<>(IFabBlockProps.stone(2.0F, 10.0F).noOcclusion(), r, ReverberatoryFurnaceLogic::selection), ModBlockItem::new)
             .customBEs(IFabBlockEntities.REGISTER)
-            .structure(() -> ReverberatoryMultiblock.INSTANCE)
+            .structure(() -> ReverberatoryFurnace.INSTANCE)
             .build();
 
     private IFabMultiblocks() {}
 
     public static void register() {
-        MultiblockRegistry.register(CokeOvenMultiblock.INSTANCE);
-        MultiblockRegistry.register(TarStillMultiblock.INSTANCE);
-        MultiblockRegistry.register(ReverberatoryMultiblock.INSTANCE);
+        MultiblockRegistry.register(CokeOven.INSTANCE);
+        MultiblockRegistry.register(TarStill.INSTANCE);
+        MultiblockRegistry.register(ReverberatoryFurnace.INSTANCE);
     }
 }

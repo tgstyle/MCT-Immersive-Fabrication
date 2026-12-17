@@ -2,11 +2,8 @@ package mctmods.immersivefabrication.client.util;
 
 import mctmods.immersivefabrication.ImmersiveFabrication;
 
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import com.immersiveconvergence.api.util.ICPacks;
 import net.minecraft.server.packs.PackType;
-import net.minecraft.server.packs.repository.Pack;
-import net.minecraft.server.packs.repository.PackSource;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.event.AddPackFindersEvent;
 
@@ -18,6 +15,6 @@ public final class ItGuiPackInstaller {
 
     public static void install(AddPackFindersEvent event) {
         if (!ModList.get().isLoaded(IT_MOD_ID)) { return; }
-        event.addPackFinders(ResourceLocation.fromNamespaceAndPath(ImmersiveFabrication.MODID, PACK_PATH), PackType.CLIENT_RESOURCES, Component.literal("ImmersiveFabrication IT GUI"), PackSource.BUILT_IN, true, Pack.Position.TOP);
+        ICPacks.addBuiltIn(event, ImmersiveFabrication.MODID, PACK_PATH, "ImmersiveFabrication IT GUI", PackType.CLIENT_RESOURCES);
     }
 }

@@ -27,7 +27,7 @@ import mctmods.immersivefabrication.common.blocks.stone.StoneDecorationType;
 import mctmods.immersivefabrication.common.blocks.wooden.TreatedLogBlock;
 import mctmods.immersivefabrication.common.blocks.wooden.TreatedWoodType;
 import mctmods.immersivefabrication.common.util.IFabBlockProps;
-import mctmods.immersivefabrication.core.IFabCommonConfig;
+import mctmods.immersivefabrication.core.config.IFabCommonConfig;
 
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.FenceBlock;

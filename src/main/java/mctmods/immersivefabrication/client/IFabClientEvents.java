@@ -2,23 +2,23 @@ package mctmods.immersivefabrication.client;
 
 import mctmods.immersivefabrication.ImmersiveFabrication;
 import mctmods.immersivefabrication.client.gui.CokeOvenScreen;
-import mctmods.immersivefabrication.client.gui.ReverberatoryScreen;
+import mctmods.immersivefabrication.client.gui.ReverberatoryFurnaceScreen;
 import mctmods.immersivefabrication.client.gui.TarStillScreen;
 import mctmods.immersivefabrication.client.manual.IFabManual;
-import mctmods.immersivefabrication.client.models.CokeOvenModels;
 import mctmods.immersivefabrication.client.models.FluidPipeGeometryLoader;
 import mctmods.immersivefabrication.client.models.FluidPipeTint;
 import mctmods.immersivefabrication.client.models.IndustrialPumpGeometryLoader;
 import mctmods.immersivefabrication.client.models.IndustrialPumpModels;
-import mctmods.immersivefabrication.client.models.ReverberatoryModels;
-import mctmods.immersivefabrication.client.models.TarStillModels;
+import mctmods.immersivefabrication.client.models.multiblock.CokeOvenModels;
+import mctmods.immersivefabrication.client.models.multiblock.ReverberatoryFurnaceModels;
+import mctmods.immersivefabrication.client.models.multiblock.TarStillModels;
 import mctmods.immersivefabrication.client.renderer.CokeOvenRenderer;
 import mctmods.immersivefabrication.client.renderer.IndustrialPumpRenderer;
-import mctmods.immersivefabrication.client.renderer.ReverberatoryRenderer;
+import mctmods.immersivefabrication.client.renderer.ReverberatoryFurnaceRenderer;
 import mctmods.immersivefabrication.client.renderer.TarStillRenderer;
 import mctmods.immersivefabrication.client.util.ItGuiPackInstaller;
 import mctmods.immersivefabrication.common.blocks.metal.structure.StructureType;
-import mctmods.immersivefabrication.core.IFabCommonConfig;
+import mctmods.immersivefabrication.core.config.IFabCommonConfig;
 import mctmods.immersivefabrication.core.registration.IFabBlockEntities;
 import mctmods.immersivefabrication.core.registration.IFabBlocks;
 import mctmods.immersivefabrication.core.registration.IFabMenuTypes;
@@ -50,7 +50,7 @@ public final class IFabClientEvents {
 
     @SubscribeEvent public static void onRegisterMenuScreens(RegisterMenuScreensEvent event) {
         event.register(IFabMenuTypes.COKE_OVEN.getType(), CokeOvenScreen::new);
-        event.register(IFabMenuTypes.REVERBERATORY.getType(), ReverberatoryScreen::new);
+        event.register(IFabMenuTypes.REVERBERATORY.getType(), ReverberatoryFurnaceScreen::new);
         event.register(IFabMenuTypes.TAR_STILL.getType(), TarStillScreen::new);
     }
 
@@ -72,14 +72,14 @@ public final class IFabClientEvents {
         CokeOvenModels.DOOR = new StandaloneModel(ResourceLocation.fromNamespaceAndPath(ImmersiveFabrication.MODID, "dynamic/coke_oven_door"));
         CokeOvenModels.DOOR_ACTIVE = new StandaloneModel(ResourceLocation.fromNamespaceAndPath(ImmersiveFabrication.MODID, "dynamic/coke_oven_door_active"));
         TarStillModels.DOOR = new StandaloneModel(ResourceLocation.fromNamespaceAndPath(ImmersiveFabrication.MODID, "dynamic/tar_still_door"));
-        ReverberatoryModels.DOOR = new StandaloneModel(ResourceLocation.fromNamespaceAndPath(ImmersiveFabrication.MODID, "dynamic/reverberatory_furnace_door"));
-        ReverberatoryModels.DOOR_ACTIVE = new StandaloneModel(ResourceLocation.fromNamespaceAndPath(ImmersiveFabrication.MODID, "dynamic/reverberatory_furnace_door_active"));
+        ReverberatoryFurnaceModels.DOOR = new StandaloneModel(ResourceLocation.fromNamespaceAndPath(ImmersiveFabrication.MODID, "dynamic/reverberatory_furnace_door"));
+        ReverberatoryFurnaceModels.DOOR_ACTIVE = new StandaloneModel(ResourceLocation.fromNamespaceAndPath(ImmersiveFabrication.MODID, "dynamic/reverberatory_furnace_door_active"));
     }
 
     @SubscribeEvent public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(IFabBlockEntities.INDUSTRIAL_PUMP.get(), context -> new IndustrialPumpRenderer());
         event.registerBlockEntityRenderer(IFabMultiblocks.COKE_OVEN.masterBE().get(), context -> new CokeOvenRenderer());
-        event.registerBlockEntityRenderer(IFabMultiblocks.REVERBERATORY.masterBE().get(), context -> new ReverberatoryRenderer());
+        event.registerBlockEntityRenderer(IFabMultiblocks.REVERBERATORY.masterBE().get(), context -> new ReverberatoryFurnaceRenderer());
         event.registerBlockEntityRenderer(IFabMultiblocks.TAR_STILL.masterBE().get(), context -> new TarStillRenderer());
     }
 

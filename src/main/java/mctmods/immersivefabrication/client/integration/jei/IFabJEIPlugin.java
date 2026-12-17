@@ -2,17 +2,19 @@ package mctmods.immersivefabrication.client.integration.jei;
 
 import mctmods.immersivefabrication.ImmersiveFabrication;
 import mctmods.immersivefabrication.client.gui.CokeOvenScreen;
-import mctmods.immersivefabrication.client.gui.ReverberatoryScreen;
+import mctmods.immersivefabrication.client.gui.ReverberatoryFurnaceScreen;
 import mctmods.immersivefabrication.client.gui.TarStillScreen;
-import mctmods.immersivefabrication.client.integration.jei.cokeoven.CokeOvenCategory;
-import mctmods.immersivefabrication.client.integration.jei.reverberatory.ReverberatoryCategory;
-import mctmods.immersivefabrication.client.integration.jei.tarstill.TarStillCategory;
+import mctmods.immersivefabrication.client.integration.jei.category.CokeOvenCategory;
+import mctmods.immersivefabrication.client.integration.jei.category.ReverberatoryCategory;
+import mctmods.immersivefabrication.client.integration.jei.category.TarStillCategory;
 import mctmods.immersivefabrication.common.recipes.CokeOvenRecipe;
 import mctmods.immersivefabrication.common.recipes.ReverberatoryRecipes;
 import mctmods.immersivefabrication.common.recipes.TarStillRecipe;
 import mctmods.immersivefabrication.core.registration.IFabMultiblocks;
 
 import com.immersiveconvergence.api.integration.jei.JeiGuiHandlers;
+import java.util.List;
+import javax.annotation.Nonnull;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.helpers.IGuiHelper;
@@ -24,8 +26,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
-import java.util.List;
-import javax.annotation.Nonnull;
 
 @SuppressWarnings("unused") @JeiPlugin public class IFabJEIPlugin implements IModPlugin {
     private static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(ImmersiveFabrication.MODID, "main");
@@ -53,6 +53,6 @@ import javax.annotation.Nonnull;
     @Override public void registerGuiHandlers(@Nonnull IGuiHandlerRegistration registration) {
         JeiGuiHandlers.register(registration, CokeOvenScreen.class, gui -> List.of(JeiGuiHandlers.clickableArea(new Rect2i(80, 42, 16, 22), IFabJEIRecipeTypes.COKE_OVEN)));
         JeiGuiHandlers.register(registration, TarStillScreen.class, gui -> List.of(JeiGuiHandlers.clickableArea(new Rect2i(80, 34, 21, 16), IFabJEIRecipeTypes.TAR_STILL)));
-        JeiGuiHandlers.register(registration, ReverberatoryScreen.class, gui -> List.of(JeiGuiHandlers.clickableArea(new Rect2i(76, 35, 21, 16), IFabJEIRecipeTypes.REVERBERATORY)));
+        JeiGuiHandlers.register(registration, ReverberatoryFurnaceScreen.class, gui -> List.of(JeiGuiHandlers.clickableArea(new Rect2i(76, 35, 21, 16), IFabJEIRecipeTypes.REVERBERATORY)));
     }
 }

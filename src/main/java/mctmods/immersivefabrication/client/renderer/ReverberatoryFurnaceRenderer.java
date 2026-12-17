@@ -1,10 +1,10 @@
 package mctmods.immersivefabrication.client.renderer;
 
-import mctmods.immersivefabrication.client.models.ReverberatoryModels;
+import mctmods.immersivefabrication.client.models.multiblock.ReverberatoryFurnaceModels;
 import mctmods.immersivefabrication.client.util.ChamberItems;
 import mctmods.immersivefabrication.client.util.StoneDoorDraw;
 import mctmods.immersivefabrication.client.util.StoneRender;
-import mctmods.immersivefabrication.common.multiblocks.stone.logic.ReverberatoryLogic;
+import mctmods.immersivefabrication.common.multiblocks.stone.logic.ReverberatoryFurnaceLogic;
 
 import com.immersiveconvergence.api.multiblock.blocks.registry.MultiblockBlockEntityMaster;
 
@@ -29,7 +29,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 import javax.annotation.Nonnull;
 
-public class ReverberatoryRenderer implements BlockEntityRenderer<MultiblockBlockEntityMaster<ReverberatoryLogic.State>> {
+public class ReverberatoryFurnaceRenderer implements BlockEntityRenderer<MultiblockBlockEntityMaster<ReverberatoryFurnaceLogic.State>> {
     private static final double PIVOT_X = 0.25D;
     private static final double PIVOT_Y = 0.375D;
     private static final double PIVOT_Z = 0.8125D;
@@ -61,9 +61,9 @@ public class ReverberatoryRenderer implements BlockEntityRenderer<MultiblockBloc
     private static final float SINGLE_SCALE = 0.6F;
     private static final ResourceLocation LAVA_SPRITE = ResourceLocation.fromNamespaceAndPath("minecraft", "block/lava_still");
 
-    @Override public void render(@Nonnull MultiblockBlockEntityMaster<ReverberatoryLogic.State> furnace, float partialTicks, @Nonnull PoseStack poseStack, @Nonnull MultiBufferSource buffer, int packedLight, int packedOverlay) {
+    @Override public void render(@Nonnull MultiblockBlockEntityMaster<ReverberatoryFurnaceLogic.State> furnace, float partialTicks, @Nonnull PoseStack poseStack, @Nonnull MultiBufferSource buffer, int packedLight, int packedOverlay) {
         Level level = furnace.getLevel();
-        ReverberatoryLogic.State state = furnace.getHelper().getState();
+        ReverberatoryFurnaceLogic.State state = furnace.getHelper().getState();
         if (level == null) { return; }
         Direction facing = furnace.getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING);
         StoneRender.pushFacing(poseStack, facing);
@@ -75,13 +75,13 @@ public class ReverberatoryRenderer implements BlockEntityRenderer<MultiblockBloc
         poseStack.popPose();
     }
 
-    private static void drawDoor(BlockPos pos, Level level, ReverberatoryLogic.State state, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
-        StoneDoorDraw.draw(state.isActive() ? ReverberatoryModels.DOOR_ACTIVE : ReverberatoryModels.DOOR, pos, level, PIVOT_X, PIVOT_Y, PIVOT_Z, state.getDoor().angle(level, partialTicks), poseStack, buffer, packedLight);
+    private static void drawDoor(BlockPos pos, Level level, ReverberatoryFurnaceLogic.State state, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
+        StoneDoorDraw.draw(state.isActive() ? ReverberatoryFurnaceModels.DOOR_ACTIVE : ReverberatoryFurnaceModels.DOOR, pos, level, PIVOT_X, PIVOT_Y, PIVOT_Z, state.getDoor().angle(level, partialTicks), poseStack, buffer, packedLight);
     }
 
-    private static void drawChamber(ReverberatoryLogic.State state, BlockPos pos, Level level, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
-        ItemStack first = state.getInventory().get(ReverberatoryLogic.INPUT_A);
-        ItemStack second = state.getInventory().get(ReverberatoryLogic.INPUT_B);
+    private static void drawChamber(ReverberatoryFurnaceLogic.State state, BlockPos pos, Level level, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
+        ItemStack first = state.getInventory().get(ReverberatoryFurnaceLogic.INPUT_A);
+        ItemStack second = state.getInventory().get(ReverberatoryFurnaceLogic.INPUT_B);
         boolean glow = state.isActive();
         poseStack.pushPose();
         poseStack.translate(0.0D, 0.0D, CHAMBER_Z);
@@ -93,7 +93,7 @@ public class ReverberatoryRenderer implements BlockEntityRenderer<MultiblockBloc
         poseStack.popPose();
     }
 
-    private static void drawStreams(ReverberatoryLogic.State state, Level level, float partialTicks, PoseStack poseStack, VertexConsumer consumer) {
+    private static void drawStreams(ReverberatoryFurnaceLogic.State state, Level level, float partialTicks, PoseStack poseStack, VertexConsumer consumer) {
         float scroll = ((level.getGameTime() + partialTicks) * SCROLL_SPEED) % 1.0F;
         TextureAtlasSprite sprite = lava();
         float span = sprite.getV1() - sprite.getV0();
@@ -125,10 +125,10 @@ public class ReverberatoryRenderer implements BlockEntityRenderer<MultiblockBloc
         StoneRender.quad(consumer, pose, new float[][] {{ax, FLOOR_Y, az, u0, v1}, {bx, FLOOR_Y, bz, u1, v1}, {bx, LAVA_Y, bz, u1, v0}, {ax, LAVA_Y, az, u0, v0}});
     }
 
-    private static void drawProduct(ReverberatoryLogic.State state, Level level, BlockPos pos, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
+    private static void drawProduct(ReverberatoryFurnaceLogic.State state, Level level, BlockPos pos, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
         if (state.isBlockMode() && state.getPending() > 0) { drawPending(state.getPending(), poseStack, buffer.getBuffer(RenderType.cutout())); }
-        drawBasinStack(state.getInventory().get(ReverberatoryLogic.PRODUCT_SLOT), level, pos, poseStack, buffer, packedLight);
-        drawBasinStack(state.getInventory().get(ReverberatoryLogic.LEFTOVER_SLOT), level, pos, poseStack, buffer, packedLight);
+        drawBasinStack(state.getInventory().get(ReverberatoryFurnaceLogic.PRODUCT_SLOT), level, pos, poseStack, buffer, packedLight);
+        drawBasinStack(state.getInventory().get(ReverberatoryFurnaceLogic.LEFTOVER_SLOT), level, pos, poseStack, buffer, packedLight);
     }
 
     private static void drawBasinStack(ItemStack stack, Level level, BlockPos pos, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
@@ -137,8 +137,8 @@ public class ReverberatoryRenderer implements BlockEntityRenderer<MultiblockBloc
         else { drawItem(stack, level, pos, PRODUCT_CENTER_X, FLOOR_Y + INGOT_LIFT, PRODUCT_CENTER_Z, true, 1.0F, poseStack, buffer, packedLight); }
     }
 
-    private static void drawSlag(ReverberatoryLogic.State state, Level level, BlockPos pos, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
-        ItemStack stack = state.getInventory().get(ReverberatoryLogic.SLAG_SLOT);
+    private static void drawSlag(ReverberatoryFurnaceLogic.State state, Level level, BlockPos pos, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
+        ItemStack stack = state.getInventory().get(ReverberatoryFurnaceLogic.SLAG_SLOT);
         if (!stack.isEmpty()) { drawItem(stack, level, pos, SLAG_CENTER_X, FLOOR_Y + INGOT_LIFT, SLAG_CENTER_Z, true, 1.0F, poseStack, buffer, packedLight); }
     }
 

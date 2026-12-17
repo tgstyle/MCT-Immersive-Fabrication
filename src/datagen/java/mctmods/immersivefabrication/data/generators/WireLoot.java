@@ -1,16 +1,16 @@
 package mctmods.immersivefabrication.data.generators;
 
-import mctmods.immersivefabrication.core.IFabWiresCondition;
+import mctmods.immersivefabrication.core.config.IFabWiresCondition;
 import mctmods.immersivefabrication.core.registration.IFabBlocks;
 
 import com.google.gson.JsonElement;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.loot.BlockLootSubProvider;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -21,10 +21,10 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 
 import java.util.ArrayList;
 import java.util.List;
-import javax.annotation.Nonnull;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import javax.annotation.Nonnull;
 
 public final class WireLoot implements DataProvider {
     private final PackOutput.PathProvider paths;

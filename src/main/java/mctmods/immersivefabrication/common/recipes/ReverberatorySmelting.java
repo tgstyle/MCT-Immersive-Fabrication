@@ -1,8 +1,11 @@
 package mctmods.immersivefabrication.common.recipes;
 
 import mctmods.immersivefabrication.ImmersiveFabrication;
-import mctmods.immersivefabrication.core.IFabCommonConfig;
+import mctmods.immersivefabrication.core.config.IFabCommonConfig;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Predicate;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
@@ -15,15 +18,12 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.neoforged.fml.ModList;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.function.Predicate;
 
-public final class ReverberatoryFurnaceRecipes {
+public final class ReverberatorySmelting {
     private static final String TAG_PREFIX = "#";
     private static final String SLAG = "slag";
 
-    private ReverberatoryFurnaceRecipes() {}
+    private ReverberatorySmelting() {}
 
     public static List<ReverberatoryRecipe> build(Level level, List<ReverberatoryRecipe> existing) {
         List<String> unknown = new ArrayList<>();

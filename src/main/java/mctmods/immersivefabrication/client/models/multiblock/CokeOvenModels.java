@@ -1,4 +1,4 @@
-package mctmods.immersivefabrication.client.models;
+package mctmods.immersivefabrication.client.models.multiblock;
 
 import com.immersiveconvergence.api.client.StandaloneModel;
 

@@ -11,7 +11,7 @@ import mctmods.immersivefabrication.common.items.FlaxSeedItem;
 import mctmods.immersivefabrication.common.items.HammerItem;
 import mctmods.immersivefabrication.common.items.ScrewdriverItem;
 import mctmods.immersivefabrication.common.util.IFabMetals;
-import mctmods.immersivefabrication.core.IFabCommonConfig;
+import mctmods.immersivefabrication.core.config.IFabCommonConfig;
 
 import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.IEventBus;

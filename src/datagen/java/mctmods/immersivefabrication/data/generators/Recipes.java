@@ -1,6 +1,6 @@
 package mctmods.immersivefabrication.data.generators;
 
-import mctmods.immersivefabrication.core.IFabWiresCondition;
+import mctmods.immersivefabrication.core.config.IFabWiresCondition;
 import mctmods.immersivefabrication.data.generators.recipes.BlockRecipes;
 import mctmods.immersivefabrication.data.generators.recipes.EngineeringRecipes;
 import mctmods.immersivefabrication.data.generators.recipes.JsonRecipeOutput;
@@ -13,8 +13,8 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
 
-import javax.annotation.Nonnull;
 import java.util.concurrent.CompletableFuture;
+import javax.annotation.Nonnull;
 
 public class Recipes extends RecipeProvider {
     public Recipes(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) { super(output, registries); }

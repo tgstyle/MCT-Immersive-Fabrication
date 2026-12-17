@@ -1,16 +1,12 @@
 package mctmods.immersivefabrication.common.multiblocks.stone.logic;
 
 import mctmods.immersivefabrication.ImmersiveFabrication;
-import mctmods.immersivefabrication.common.multiblocks.MultiblockGui;
-import mctmods.immersivefabrication.common.multiblocks.stone.ReverberatoryBasin;
-import mctmods.immersivefabrication.common.multiblocks.stone.ReverberatoryMode;
 import mctmods.immersivefabrication.common.multiblocks.stone.StoneActivePartBlock;
-import mctmods.immersivefabrication.common.multiblocks.stone.StoneItemInput;
-import mctmods.immersivefabrication.common.multiblocks.stone.StoneMultiblocks;
 import mctmods.immersivefabrication.common.recipes.ReverberatoryRecipes;
+import mctmods.immersivefabrication.common.util.GuiUse;
 import mctmods.immersivefabrication.common.util.StoneDoor;
 import mctmods.immersivefabrication.common.util.StoneDoorShape;
-import mctmods.immersivefabrication.common.util.StoneDoorUse;
+import mctmods.immersivefabrication.common.util.StoneMultiblocks;
 import mctmods.immersivefabrication.common.util.StoneState;
 import mctmods.immersivefabrication.core.registration.IFabMenuTypes;
 
@@ -21,12 +17,15 @@ import com.immersiveconvergence.api.multiblock.ShapeData;
 import com.immersiveconvergence.api.multiblock.blocks.component.IClientTickableComponent;
 import com.immersiveconvergence.api.multiblock.blocks.component.IMultiblockComponent;
 import com.immersiveconvergence.api.multiblock.blocks.component.IServerTickableComponent;
+import com.immersiveconvergence.api.multiblock.blocks.component.MultiblockGui;
 import com.immersiveconvergence.api.multiblock.blocks.env.IInitialMultiblockContext;
 import com.immersiveconvergence.api.multiblock.blocks.env.IMultiblockContext;
 import com.immersiveconvergence.api.multiblock.blocks.logic.IMultiblockLogic;
 import com.immersiveconvergence.api.multiblock.blocks.util.CapabilityPosition;
 import com.immersiveconvergence.api.multiblock.blocks.util.RelativeBlockFace;
 import com.immersiveconvergence.api.multiblock.blocks.util.ShapeType;
+import com.immersiveconvergence.api.util.ICItemUtils;
+import com.immersiveconvergence.api.util.ICStackingInput;
 import com.immersiveconvergence.api.util.ICUtils;
 import com.immersiveconvergence.api.util.MultiBlockInventoryUtils;
 import java.util.List;
@@ -54,7 +53,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.items.IItemHandler;
 
-public class ReverberatoryLogic implements IMultiblockLogic<ReverberatoryLogic.State>, IServerTickableComponent<ReverberatoryLogic.State>, IClientTickableComponent<ReverberatoryLogic.State> {
+public class ReverberatoryFurnaceLogic implements IMultiblockLogic<ReverberatoryFurnaceLogic.State>, IServerTickableComponent<ReverberatoryFurnaceLogic.State>, IClientTickableComponent<ReverberatoryFurnaceLogic.State> {
     public static final int CYCLE_TICKS = 80;
     public static final int SLOTS = 6;
     public static final int FUEL_SLOT = 0;
@@ -74,7 +73,7 @@ public class ReverberatoryLogic implements IMultiblockLogic<ReverberatoryLogic.S
     private static BlockPos SLAG_CELL;
     private static BlockPos PRODUCT_CELL;
 
-    static { ShapeData.readPois(ImmersiveFabrication.class, ImmersiveFabrication.MODID, "reverberatory_furnace", ReverberatoryLogic::loadPois); }
+    static { ShapeData.readPois(ImmersiveFabrication.class, ImmersiveFabrication.MODID, "reverberatory_furnace", ReverberatoryFurnaceLogic::loadPois); }
 
     @Override public void tickClient(IMultiblockContext<State> ctx) {
         Level level = ctx.getLevel().getRawLevel();
@@ -150,11 +149,11 @@ public class ReverberatoryLogic implements IMultiblockLogic<ReverberatoryLogic.S
         State state = ctx.getState();
         if (!DOOR_CELL.equals(posInMultiblock)) {
             int slot = hand == InteractionHand.MAIN_HAND && player.getItemInHand(hand).isEmpty() ? state.takeSlot(posInMultiblock) : -1;
-            if (slot < 0) { return GUI.open(ctx, posInMultiblock, player, hand, isClient); }
+            if (slot < 0) { return GuiUse.open(GUI, ctx, posInMultiblock, player, hand, absoluteHit, isClient); }
             if (!isClient) {
                 ItemStack taken = state.inventory.get(slot);
                 state.inventory.set(slot, ItemStack.EMPTY);
-                StoneDoorUse.giveBack(player, hand, taken);
+                ICItemUtils.giveBack(player, hand, taken);
                 ctx.markDirtyAndSync();
             }
             return ItemInteractionResult.SUCCESS;
@@ -163,7 +162,7 @@ public class ReverberatoryLogic implements IMultiblockLogic<ReverberatoryLogic.S
         long now = ctx.getLevel().getRawLevel().getGameTime();
         ItemStack held = player.getItemInHand(hand);
         if (!state.door.isOpen()) { state.door.set(true, now); }
-        else if (held.isEmpty() || !StoneDoorUse.heldRefused(state.input, player, held)) { state.door.set(false, now); }
+        else if (held.isEmpty() || !ICItemUtils.heldRefused(state.input, player, held)) { state.door.set(false, now); }
         ctx.markDirtyAndSync();
         return ItemInteractionResult.SUCCESS;
     }
@@ -181,7 +180,7 @@ public class ReverberatoryLogic implements IMultiblockLogic<ReverberatoryLogic.S
 
     @Override public Function<BlockPos, VoxelShape> shapeGetter(ShapeType shapeType) { return ShapeData.get(ImmersiveFabrication.class, ImmersiveFabrication.MODID, "reverberatory_furnace").getter; }
 
-    public static VoxelShape selection(@Nullable BlockEntity be, VoxelShape closed) { return StoneDoorShape.selection(be, closed, DOOR_CELL, State.class, state -> state.getDoor().isOpen(), ReverberatoryLogic::swungDoor); }
+    public static VoxelShape selection(@Nullable BlockEntity be, VoxelShape closed) { return StoneDoorShape.selection(be, closed, DOOR_CELL, State.class, state -> state.getDoor().isOpen(), ReverberatoryFurnaceLogic::swungDoor); }
 
     private static VoxelShape swungDoor() { return StoneDoorShape.swung(Shapes.join(ShapeData.get(ImmersiveFabrication.class, ImmersiveFabrication.MODID, "reverberatory_furnace").getter.apply(DOOR_CELL), Shapes.create(DOOR_BOX), BooleanOp.ONLY_FIRST), List.of(DOOR_BOX), DOOR_PIVOT_X, DOOR_PIVOT_Z); }
 
@@ -461,7 +460,7 @@ public class ReverberatoryLogic implements IMultiblockLogic<ReverberatoryLogic.S
         public int getPending() { return pending; }
     }
 
-    private static final class Input extends StoneItemInput {
+    private static final class Input extends ICStackingInput {
         private final State state;
 
         private Input(State state) {

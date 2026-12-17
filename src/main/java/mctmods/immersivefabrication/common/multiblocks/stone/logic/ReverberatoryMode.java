@@ -1,4 +1,4 @@
-package mctmods.immersivefabrication.common.multiblocks.stone;
+package mctmods.immersivefabrication.common.multiblocks.stone.logic;
 
 public enum ReverberatoryMode {
     FURNACE, ALLOY, AUTOMATIC;

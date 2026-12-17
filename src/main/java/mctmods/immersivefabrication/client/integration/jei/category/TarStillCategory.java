@@ -1,19 +1,18 @@
-package mctmods.immersivefabrication.client.integration.jei.tarstill;
+package mctmods.immersivefabrication.client.integration.jei.category;
 
 import mctmods.immersivefabrication.client.integration.jei.IFabJEIRecipeTypes;
-import mctmods.immersivefabrication.client.integration.jei.IFabRecipeCategory;
 import mctmods.immersivefabrication.common.multiblocks.stone.logic.TarStillLogic;
 import mctmods.immersivefabrication.common.recipes.TarStillRecipe;
 import mctmods.immersivefabrication.core.registration.IFabMultiblocks;
 
 import com.immersiveconvergence.api.integration.jei.JeiTimeText;
+import javax.annotation.Nonnull;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawableAnimated;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import net.minecraft.client.gui.GuiGraphics;
-import javax.annotation.Nonnull;
 
 public class TarStillCategory extends IFabRecipeCategory<TarStillRecipe> {
     private static final int FLAME_X = 43;

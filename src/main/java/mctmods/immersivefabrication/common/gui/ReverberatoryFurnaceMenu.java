@@ -1,9 +1,9 @@
 package mctmods.immersivefabrication.common.gui;
 
-import mctmods.immersivefabrication.common.multiblocks.stone.ReverberatoryMode;
-import mctmods.immersivefabrication.common.multiblocks.stone.StoneMultiblocks;
-import mctmods.immersivefabrication.common.multiblocks.stone.logic.ReverberatoryLogic;
+import mctmods.immersivefabrication.common.multiblocks.stone.logic.ReverberatoryFurnaceLogic;
+import mctmods.immersivefabrication.common.multiblocks.stone.logic.ReverberatoryMode;
 import mctmods.immersivefabrication.common.recipes.ReverberatoryRecipes;
+import mctmods.immersivefabrication.common.util.StoneMultiblocks;
 
 import com.immersiveconvergence.api.gui.BaseContainerMenu;
 import com.immersiveconvergence.api.gui.MenuSyncData;
@@ -19,35 +19,35 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.items.IItemHandler;
 
-public class ReverberatoryMenu extends BaseContainerMenu {
+public class ReverberatoryFurnaceMenu extends BaseContainerMenu {
     public static final int MODE_BUTTON = 0;
     public static final int OUTPUT_BUTTON = 1;
-    private final ReverberatoryLogic.State state;
+    private final ReverberatoryFurnaceLogic.State state;
     private int fill;
     private int burn;
     private int burnMax;
     private int mode = ReverberatoryMode.AUTOMATIC.ordinal();
     private int blockMode;
 
-    public static ReverberatoryMenu makeServer(MenuType<ReverberatoryMenu> type, int id, Inventory invPlayer, BaseContainerMenu.MultiblockMenuContext<ReverberatoryLogic.State> ctx) {
-        ReverberatoryLogic.State state = ctx.mbContext().getState();
-        return new ReverberatoryMenu(BaseContainerMenu.multiblockCtx(type, id, ctx), invPlayer, new StoneMultiblocks.Slots(state.getInventory(), state::changed, validSlots(invPlayer.player.level())), state);
+    public static ReverberatoryFurnaceMenu makeServer(MenuType<ReverberatoryFurnaceMenu> type, int id, Inventory invPlayer, BaseContainerMenu.MultiblockMenuContext<ReverberatoryFurnaceLogic.State> ctx) {
+        ReverberatoryFurnaceLogic.State state = ctx.mbContext().getState();
+        return new ReverberatoryFurnaceMenu(BaseContainerMenu.multiblockCtx(type, id, ctx), invPlayer, new StoneMultiblocks.Slots(state.getInventory(), state::changed, validSlots(invPlayer.player.level())), state);
     }
 
-    public static ReverberatoryMenu makeClient(MenuType<ReverberatoryMenu> type, int id, Inventory invPlayer) {
-        return new ReverberatoryMenu(BaseContainerMenu.clientCtx(type, id), invPlayer, new StoneMultiblocks.Slots(NonNullList.withSize(ReverberatoryLogic.SLOTS, ItemStack.EMPTY), () -> {}, validSlots(invPlayer.player.level())), null);
+    public static ReverberatoryFurnaceMenu makeClient(MenuType<ReverberatoryFurnaceMenu> type, int id, Inventory invPlayer) {
+        return new ReverberatoryFurnaceMenu(BaseContainerMenu.clientCtx(type, id), invPlayer, new StoneMultiblocks.Slots(NonNullList.withSize(ReverberatoryFurnaceLogic.SLOTS, ItemStack.EMPTY), () -> {}, validSlots(invPlayer.player.level())), null);
     }
 
-    protected ReverberatoryMenu(BaseContainerMenu.MenuContext ctx, Inventory inventoryPlayer, IItemHandler slots, @Nullable ReverberatoryLogic.State state) {
+    protected ReverberatoryFurnaceMenu(BaseContainerMenu.MenuContext ctx, Inventory inventoryPlayer, IItemHandler slots, @Nullable ReverberatoryFurnaceLogic.State state) {
         super(ctx);
         this.state = state;
-        addSlot(new ModSlot.Fuel(slots, ReverberatoryLogic.FUEL_SLOT, 44, 53));
-        addSlot(new ModSlot.Fuel(slots, ReverberatoryLogic.INPUT_A, 30, 17));
-        addSlot(new ModSlot.Fuel(slots, ReverberatoryLogic.INPUT_B, 58, 17));
-        addSlot(new ModSlot.Output(slots, ReverberatoryLogic.SLAG_SLOT, 114, 53));
-        addSlot(new ModSlot.Output(slots, ReverberatoryLogic.PRODUCT_SLOT, 100, 17));
-        addSlot(new ModSlot.Output(slots, ReverberatoryLogic.LEFTOVER_SLOT, 128, 17));
-        ownSlotCount = ReverberatoryLogic.SLOTS;
+        addSlot(new ModSlot.Fuel(slots, ReverberatoryFurnaceLogic.FUEL_SLOT, 44, 53));
+        addSlot(new ModSlot.Fuel(slots, ReverberatoryFurnaceLogic.INPUT_A, 30, 17));
+        addSlot(new ModSlot.Fuel(slots, ReverberatoryFurnaceLogic.INPUT_B, 58, 17));
+        addSlot(new ModSlot.Output(slots, ReverberatoryFurnaceLogic.SLAG_SLOT, 114, 53));
+        addSlot(new ModSlot.Output(slots, ReverberatoryFurnaceLogic.PRODUCT_SLOT, 100, 17));
+        addSlot(new ModSlot.Output(slots, ReverberatoryFurnaceLogic.LEFTOVER_SLOT, 128, 17));
+        ownSlotCount = ReverberatoryFurnaceLogic.SLOTS;
         addPlayerInventorySlots(inventoryPlayer);
         addGenericData(MenuSyncData.int32(() -> state != null ? state.getFill() : fill, i -> fill = i));
         addGenericData(MenuSyncData.int32(() -> state != null ? state.getBurn() : burn, i -> burn = i));
@@ -76,8 +76,8 @@ public class ReverberatoryMenu extends BaseContainerMenu {
 
     private static BiPredicate<Integer, ItemStack> validSlots(Level level) {
         return (slot, stack) -> switch (slot) {
-            case ReverberatoryLogic.FUEL_SLOT -> ReverberatoryRecipes.isFuel(stack);
-            case ReverberatoryLogic.INPUT_A, ReverberatoryLogic.INPUT_B -> ReverberatoryRecipes.isInput(level, stack);
+            case ReverberatoryFurnaceLogic.FUEL_SLOT -> ReverberatoryRecipes.isFuel(stack);
+            case ReverberatoryFurnaceLogic.INPUT_A, ReverberatoryFurnaceLogic.INPUT_B -> ReverberatoryRecipes.isInput(level, stack);
             default -> false;
         };
     }

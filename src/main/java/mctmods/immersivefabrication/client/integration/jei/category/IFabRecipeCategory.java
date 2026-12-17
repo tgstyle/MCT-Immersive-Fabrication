@@ -1,4 +1,4 @@
-package mctmods.immersivefabrication.client.integration.jei;
+package mctmods.immersivefabrication.client.integration.jei.category;
 
 import mctmods.immersivefabrication.ImmersiveFabrication;
 import mctmods.immersivefabrication.client.util.IFabGuiPainter;

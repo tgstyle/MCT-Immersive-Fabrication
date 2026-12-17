@@ -1,7 +1,7 @@
 package mctmods.immersivefabrication.client.manual;
 
 import mctmods.immersivefabrication.ImmersiveFabrication;
-import mctmods.immersivefabrication.core.IFabCommonConfig;
+import mctmods.immersivefabrication.core.config.IFabCommonConfig;
 import mctmods.immersivefabrication.core.config.IFabManualConfig;
 
 import com.immersiveconvergence.api.manual.ICManualTokens;
