@@ -43,9 +43,9 @@ public class ItemModel extends ItemModelProvider {
 
     private void bucket(String id, Fluid fluid, boolean flipGas) { withExistingParent(id, forgeLoc()).customLoader(DynamicFluidContainerModelBuilder::begin).fluid(fluid).flipGas(flipGas); }
 
-    private void multiblockItem(String name) {
+    private void multiblockItem(String name, float guiX, float guiY) {
         ItemModelBuilder.TransformsBuilder transforms = withExistingParent(name, modLoc("block/" + name)).transforms();
-        transforms.transform(ItemDisplayContext.GUI).rotation(30, 225, 0).scale(0.1591F);
+        transforms.transform(ItemDisplayContext.GUI).rotation(30, 225, 0).translation(guiX, guiY, 0).scale(0.1591F);
         transforms.transform(ItemDisplayContext.GROUND).scale(0.0625F);
         transforms.transform(ItemDisplayContext.FIXED).scale(0.0625F);
     }
@@ -64,9 +64,9 @@ public class ItemModel extends ItemModelProvider {
         bucket("creosote_bucket", IFabFluids.CREOSOTE.getStill(), false);
         bucket("biodiesel_bucket", IFabFluids.BIODIESEL.getStill(), false);
         bucket("raw_coke_oven_gas_bucket", IFabFluids.RAW_COKE_OVEN_GAS.getStill(), true);
-        multiblockItem("coke_oven");
-        multiblockItem("tar_still");
-        multiblockItem("reverberatory_furnace");
+        multiblockItem("coke_oven", -1.8F, 1.35F);
+        multiblockItem("tar_still", -1.8F, -0.354F);
+        multiblockItem("reverberatory_furnace", -2.7F, 1.148F);
         for (String tool : HANDHELD) { withExistingParent(tool, mcLoc("item/handheld")).texture("layer0", tex(tool)); }
         Set<String> blocks = new LinkedHashSet<>(IFabBlocks.ENTRIES.keySet());
         blocks.addAll(IFabBlocks.WIRES.keySet());
