@@ -6,7 +6,6 @@ import mctmods.immersivefabrication.common.util.StoneMultiblocks;
 
 import com.immersiveconvergence.ImmersiveConvergence;
 import com.immersiveconvergence.api.multiblock.BlockMatcher;
-import com.immersiveconvergence.api.multiblock.ICBlockInterfaces;
 import com.immersiveconvergence.api.network.ITileSyncReceiver;
 import com.immersiveconvergence.api.particles.ICParticleKind;
 import com.immersiveconvergence.api.util.ICStackingInput;
@@ -23,7 +22,7 @@ import net.minecraftforge.items.ItemHandlerHelper;
 
 import javax.annotation.Nonnull;
 
-public class TileEntityReverberatoryFurnaceMaster extends TileEntityReverberatoryFurnaceSlave implements IICInventory, ICBlockInterfaces.IActiveState, StoneItemInputHolder, ITileSyncReceiver {
+public class TileEntityReverberatoryFurnaceMaster extends TileEntityReverberatoryFurnaceSlave implements IICInventory, StoneItemInputHolder, ITileSyncReceiver {
     public static final int CYCLE_TICKS = 80;
     public static final int SLOTS = 6;
     public static final int FUEL_SLOT = 0;
@@ -31,7 +30,7 @@ public class TileEntityReverberatoryFurnaceMaster extends TileEntityReverberator
     public static final int INPUT_B = 2;
     private static final int BLOCK_INGOTS = 9;
     private static final String[] FUEL_ORES = {"coal", "charcoal", "fuelCoke", "blockCoal", "blockFuelCoke"};
-    private static final BlockPos CHIMNEY = new BlockPos(1, 3, 1);
+    private static final BlockPos CHIMNEY = new BlockPos(1, 3, 3);
     private NonNullList<ItemStack> inventory = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
     private ReverberatoryMode mode = ReverberatoryMode.AUTOMATIC;
     private ItemStack pendingOut = ItemStack.EMPTY;
@@ -308,7 +307,7 @@ public class TileEntityReverberatoryFurnaceMaster extends TileEntityReverberator
         slagging = nbt.getBoolean("slagging");
         boolean wasActive = active;
         active = nbt.getBoolean("active");
-        if (active != wasActive && world != null && world.isRemote) { world.markBlockRangeForRenderUpdate(getPos().add(-4, -4, -4), getPos().add(4, 4, 4)); }
+        relight(wasActive);
     }
 
     @Override public NonNullList<ItemStack> getInventory() { return inventory; }
@@ -326,8 +325,6 @@ public class TileEntityReverberatoryFurnaceMaster extends TileEntityReverberator
     }
 
     @Override public boolean getIsActive() { return active; }
-
-    @Override public int booleanPropertyIndex(boolean activeState) { return activeState ? 1 : 0; }
 
     public ReverberatoryMode getMode() { return mode; }
 

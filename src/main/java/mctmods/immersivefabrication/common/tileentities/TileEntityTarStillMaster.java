@@ -4,7 +4,6 @@ import mctmods.immersivefabrication.common.util.StoneDoor;
 import mctmods.immersivefabrication.common.util.StoneMultiblocks;
 import mctmods.immersivefabrication.core.registration.IFabFluids;
 
-import com.immersiveconvergence.api.multiblock.ICBlockInterfaces;
 import com.immersiveconvergence.api.util.ICFluidTank;
 import com.immersiveconvergence.api.util.ICInventoryHandler;
 import com.immersiveconvergence.api.util.ICStackingInput;
@@ -23,7 +22,7 @@ import net.minecraftforge.items.ItemHandlerHelper;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
-public class TileEntityTarStillMaster extends TileEntityTarStillSlave implements IICInventory, ICBlockInterfaces.IActiveState, ICFluidTank.TankListener, StoneItemInputHolder {
+public class TileEntityTarStillMaster extends TileEntityTarStillSlave implements IICInventory, ICFluidTank.TankListener, StoneItemInputHolder {
     public static final int TANK = 8000;
     public static final int CYCLE_TICKS = 120;
     public static final int GAS_PER_CYCLE = 25;
@@ -143,7 +142,7 @@ public class TileEntityTarStillMaster extends TileEntityTarStillSlave implements
         super.readCustomNBT(nbt, descPacket);
         boolean wasActive = getIsActive();
         readOwn(nbt);
-        if (getIsActive() != wasActive && world != null && world.isRemote) { world.markBlockRangeForRenderUpdate(getPos().add(-4, -4, -4), getPos().add(4, 4, 4)); }
+        relight(wasActive);
     }
 
     @Override public NonNullList<ItemStack> getInventory() { return inventory; }
@@ -154,8 +153,6 @@ public class TileEntityTarStillMaster extends TileEntityTarStillSlave implements
     }
 
     @Override public boolean getIsActive() { return isLit() && !paused; }
-
-    @Override public int booleanPropertyIndex(boolean activeState) { return activeState ? 1 : 0; }
 
     public StoneDoor getDoor() { return door; }
 

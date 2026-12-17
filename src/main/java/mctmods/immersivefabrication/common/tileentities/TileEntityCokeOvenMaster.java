@@ -9,7 +9,6 @@ import mctmods.immersivefabrication.core.registration.IFabFluids;
 
 import com.immersiveconvergence.api.ICIntegration;
 import com.immersiveconvergence.api.multiblock.BlockMatcher;
-import com.immersiveconvergence.api.multiblock.ICBlockInterfaces;
 import com.immersiveconvergence.api.multiblock.PoICache;
 import com.immersiveconvergence.api.util.ICFluidTank;
 import com.immersiveconvergence.api.util.ICStackingInput;
@@ -30,7 +29,7 @@ import net.minecraftforge.items.ItemHandlerHelper;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
-public class TileEntityCokeOvenMaster extends TileEntityCokeOvenSlave implements IICInventory, ICBlockInterfaces.IActiveState, ICFluidTank.TankListener, StoneItemInputHolder {
+public class TileEntityCokeOvenMaster extends TileEntityCokeOvenSlave implements IICInventory, ICFluidTank.TankListener, StoneItemInputHolder {
     public static final String COAL_BLOCK_ORE = "blockCoal";
     public static final String FLUE_GAS = "fluegas";
     public static final int COOK_UNITS = 19200;
@@ -159,7 +158,6 @@ public class TileEntityCokeOvenMaster extends TileEntityCokeOvenSlave implements
         readArray(nbt.getIntArray("burnRemaining"), burn);
         readArray(nbt.getIntArray("totalBurnTime"), burnMax);
         paused = nbt.getBoolean("paused");
-        stepped = false;
         fuelNext = nbt.getInteger("fuelNext");
         door.read(nbt);
         fire = nbt.getInteger("fire");
@@ -170,11 +168,15 @@ public class TileEntityCokeOvenMaster extends TileEntityCokeOvenSlave implements
     @Override public void writeCustomNBT(@Nonnull NBTTagCompound nbt, boolean descPacket) {
         super.writeCustomNBT(nbt, descPacket);
         writeOwn(nbt);
+        if (descPacket) { nbt.setBoolean("active", getIsActive()); }
     }
 
     @Override public void readCustomNBT(@Nonnull NBTTagCompound nbt, boolean descPacket) {
         super.readCustomNBT(nbt, descPacket);
+        boolean wasActive = getIsActive();
         readOwn(nbt);
+        stepped = descPacket && nbt.getBoolean("active");
+        relight(wasActive);
     }
 
     @Override public NonNullList<ItemStack> getInventory() { return inventory; }

@@ -5,6 +5,7 @@ import mctmods.immersivefabrication.common.multiblocks.stone.StoneMultiblock;
 
 import com.immersiveconvergence.api.crafting.ICMultiblockRecipe;
 import com.immersiveconvergence.api.multiblock.GenericShape;
+import com.immersiveconvergence.api.multiblock.ICBlockInterfaces.IActiveState;
 import com.immersiveconvergence.api.multiblock.ICBlockInterfaces.IGuiTile;
 import com.immersiveconvergence.api.multiblock.ShapeData;
 import com.immersiveconvergence.api.multiblock.TileEntityTemplateMultiblock;
@@ -25,7 +26,7 @@ import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.IFluidTank;
 import net.minecraftforge.items.CapabilityItemHandler;
 
-public abstract class StoneSlaveBase<T extends StoneSlaveBase<T, M>, M extends T> extends TileEntityTemplateMultiblock<T, ICMultiblockRecipe, M> implements IGuiTile {
+public abstract class StoneSlaveBase<T extends StoneSlaveBase<T, M>, M extends T> extends TileEntityTemplateMultiblock<T, ICMultiblockRecipe, M> implements IGuiTile, IActiveState {
     protected static final IFluidTank[] NO_TANKS = new IFluidTank[0];
     private static final int[] NO_OUTPUT_TANKS = new int[0];
 
@@ -55,6 +56,17 @@ public abstract class StoneSlaveBase<T extends StoneSlaveBase<T, M>, M extends T
     public void sync() {
         doGraphicalUpdates(0);
         requestClientSync();
+    }
+
+    @Override public int booleanPropertyIndex(boolean activeState) { return activeState ? 1 : 0; }
+
+    @Override public boolean getIsActive() {
+        M m = formed ? master() : null;
+        return m != null && m != this && m.getIsActive();
+    }
+
+    protected void relight(boolean wasActive) {
+        if (getIsActive() != wasActive && world != null && world.isRemote) { world.markBlockRangeForRenderUpdate(getPos().add(-4, -4, -4), getPos().add(4, 4, 4)); }
     }
 
     @Override public boolean isDummy() { return true; }
