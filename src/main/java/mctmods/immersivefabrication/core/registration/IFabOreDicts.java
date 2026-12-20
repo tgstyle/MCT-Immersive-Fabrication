@@ -65,7 +65,6 @@ public final class IFabOreDicts {
         switch (sub) {
             case "coal_coke": return "fuelCoke";
             case "slag": return "itemSlag";
-            case "vacuum_tube": return "electronTube";
             default: return null;
         }
     }

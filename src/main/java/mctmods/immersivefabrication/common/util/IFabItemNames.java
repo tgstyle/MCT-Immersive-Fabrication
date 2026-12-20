@@ -7,7 +7,7 @@ public final class IFabItemNames {
     public static final String[] PLATES = {"copper", "aluminum", "lead", "silver", "nickel", "uranium", "constantan", "steel", "iron", "gold", "graphite"};
     public static final String[] RODS = {"copper", "aluminum", "lead", "silver", "nickel", "uranium", "constantan", "steel", "iron", "gold", "treated"};
     public static final String[] WIRES = {"copper", "aluminum", "acsr", "copper_insulated", "aluminum_insulated"};
-    public static final String[] MATERIALS = {"flax_fiber", "linen", "coal_coke", "slag", "assembly_iron", "assembly_steel", "vacuum_tube", "circuit_board"};
+    public static final String[] MATERIALS = {"flax_fiber", "linen", "coal_coke", "slag", "assembly_iron", "assembly_steel"};
 
     private IFabItemNames() {}
 }
