@@ -29,7 +29,7 @@ public class IFabItems {
     public static final Map<OreType, DeferredItem<Item>> RAW_ITEMS = new EnumMap<>(OreType.class);
     public static final Map<String, DeferredItem<Item>> COILS = new LinkedHashMap<>();
 
-    public static final List<String> MATERIAL_IDS = List.of("graphite_ingot", "graphite_dust", "coke_dust", "niter_dust", "sulfur_dust", "flax_fiber", "linen", "coal_coke", "slag", "assembly_iron", "assembly_steel", "vacuum_tube", "circuit_board");
+    public static final List<String> MATERIAL_IDS = List.of("graphite_ingot", "graphite_dust", "coke_dust", "niter_dust", "sulfur_dust", "flax_fiber", "linen", "coal_coke", "slag", "assembly_iron", "assembly_steel");
     public static final DeferredItem<Item> HAMMER = REGISTER.register("hammer", () -> new HammerItem(new Item.Properties().durability(HammerItem.DURABILITY)));
     public static final DeferredItem<Item> CUTTERS = REGISTER.register("cutters", () -> new CuttersItem(new Item.Properties().durability(CuttersItem.DURABILITY)));
 
