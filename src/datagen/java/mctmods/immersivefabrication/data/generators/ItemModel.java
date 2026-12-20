@@ -23,7 +23,7 @@ public class ItemModel extends ItemModelProvider {
     private static final String[] SPOOLS = {"acsr", "aluminum", "aluminum_insulated", "copper", "copper_insulated", "rope", "structural"};
     private static final String[] ASSEMBLIES = {"iron", "steel"};
     private static final String[] HANDHELD = {"cutters", "hammer", "screwdriver"};
-    private static final String[] FLAT = {"flax_fiber", "linen", "coal_coke", "slag", "vacuum_tube", "circuit_board", "treated_rod", "seed_flax"};
+    private static final String[] FLAT = {"flax_fiber", "linen", "coal_coke", "slag", "treated_rod", "seed_flax"};
 
     public ItemModel(PackOutput output, ExistingFileHelper helper) { super(output, ImmersiveFabrication.MODID, helper); }
 
