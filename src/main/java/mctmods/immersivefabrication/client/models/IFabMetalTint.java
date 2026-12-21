@@ -19,7 +19,7 @@ public final class IFabMetalTint {
     private static final Map<String, Integer> INGOT_TINTS = Map.of("graphite", 0x616161, "uranium", 0xBCCE85);
     private static final Map<String, Integer> RAW_TINTS = Map.of("aluminum", 0xB1766B, "lead", 0x9CA9BA, "nickel", 0xF9FFBE, "silver", 0xE8EDF0, "uranium", 0xD2CA88);
     private static final Map<String, int[]> WIRE_TINTS = Map.of(
-        "copper", new int[]{0xFF8055}, "aluminum", new int[]{0xE3EAFF}, "acsr", new int[]{0xE3EAFF, 0x525255},
+        "copper", new int[]{0xFF8055}, "aluminum", new int[]{0xE3EAFF}, "steel", new int[]{0x525255},
         "copper_insulated", new int[]{0xD4C7A8, 0xFF8055}, "aluminum_insulated", new int[]{0x836E60, 0xE3EAFF});
 
     private IFabMetalTint() {}

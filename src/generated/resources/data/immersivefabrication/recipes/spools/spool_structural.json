@@ -6,17 +6,17 @@
     }
   ],
   "key": {
-    "I": {
-      "tag": "forge:wires/acsr"
+    "R": {
+      "item": "immersivefabrication:nickel_rod"
     },
     "S": {
-      "item": "immersivefabrication:nickel_rod"
+      "tag": "forge:wires/steel"
     }
   },
   "pattern": [
-    " I ",
-    "ISI",
-    " I "
+    " S ",
+    "SRS",
+    " S "
   ],
   "result": {
     "count": 4,

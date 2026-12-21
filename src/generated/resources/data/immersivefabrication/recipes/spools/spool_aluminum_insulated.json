@@ -6,17 +6,17 @@
     }
   ],
   "key": {
-    "C": {
-      "item": "immersivefabrication:spool_aluminum"
+    "I": {
+      "item": "immersivefabrication:aluminum_insulated_wire"
     },
-    "F": {
-      "item": "immersivefabrication:linen"
+    "S": {
+      "tag": "forge:rods/aluminum"
     }
   },
   "pattern": [
-    "FCF",
-    "CFC",
-    "FCF"
+    " I ",
+    "ISI",
+    " I "
   ],
   "result": {
     "count": 4,

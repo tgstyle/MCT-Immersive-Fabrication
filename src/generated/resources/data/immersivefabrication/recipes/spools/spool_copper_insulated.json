@@ -6,17 +6,17 @@
     }
   ],
   "key": {
-    "C": {
-      "item": "immersivefabrication:spool_copper"
+    "I": {
+      "item": "immersivefabrication:copper_insulated_wire"
     },
-    "F": {
-      "item": "immersivefabrication:linen"
+    "S": {
+      "item": "immersivefabrication:copper_rod"
     }
   },
   "pattern": [
-    "FCF",
-    "CFC",
-    "FCF"
+    " I ",
+    "ISI",
+    " I "
   ],
   "result": {
     "count": 4,

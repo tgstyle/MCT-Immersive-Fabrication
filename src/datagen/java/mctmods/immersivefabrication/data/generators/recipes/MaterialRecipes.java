@@ -55,8 +55,9 @@ public final class MaterialRecipes extends RecipeBase {
     }
 
     private void wires() {
-        mix(MATERIAL, "wire_acsr", "acsr_wire", 1, tag("plates/steel"), in("cutters"));
+        mix(MATERIAL, "wire_steel", "steel_wire", 1, tag("plates/steel"), in("cutters"));
         for (String metal : new String[]{"aluminum", "copper"}) { mix(MATERIAL, "wire_" + metal, metal + "_wire", 1, tag("plates/" + metal), in("cutters")); }
+        for (String metal : new String[]{"aluminum", "copper"}) { shaped(MATERIAL, "wire_" + metal + "_insulated", metal + "_insulated_wire", 4, "LWL/WLW/LWL", 'L', in("linen"), 'W', tag("wires/" + metal)); }
     }
 
     private void tools() {

@@ -20,7 +20,7 @@ import java.util.Set;
 public class ItemModel extends ItemModelProvider {
     private static final Set<String> OBJ_ITEMS = Set.of("anchor", "industrial_pump", "insulator_lv", "insulator_mv", "insulator_hv", "terminal_lv", "terminal_mv", "terminal_hv", "transformer", "transformer_hv");
     private static final Map<String, String> BLOCK_PARENTS = Map.of("aluminum_fence", "aluminum_fence_inventory", "steel_fence", "steel_fence_inventory", "treated_wood_fence", "treated_wood_fence_inventory");
-    private static final Map<String, String> WIRE_OVERLAYS = Map.of("acsr", "wires_core", "aluminum_insulated", "wires_ends", "copper_insulated", "wires_ends");
+    private static final Map<String, String> WIRE_OVERLAYS = Map.of("aluminum_insulated", "wires_ends", "copper_insulated", "wires_ends");
     private static final String[] SPOOLS = {"acsr", "aluminum", "aluminum_insulated", "copper", "copper_insulated", "rope", "structural"};
     private static final String[] ASSEMBLIES = {"iron", "steel"};
     private static final String[] HANDHELD = {"cutters", "hammer", "screwdriver"};

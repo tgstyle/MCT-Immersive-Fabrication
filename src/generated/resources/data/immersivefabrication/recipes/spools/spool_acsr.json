@@ -5,22 +5,21 @@
       "type": "immersivefabrication:wires_enabled"
     }
   ],
-  "group": "immersivefabrication:spool_acsr",
   "key": {
     "A": {
       "tag": "forge:wires/aluminum"
     },
-    "I": {
-      "tag": "forge:wires/acsr"
+    "R": {
+      "item": "immersivefabrication:nickel_rod"
     },
     "S": {
-      "item": "immersivefabrication:nickel_rod"
+      "tag": "forge:wires/steel"
     }
   },
   "pattern": [
-    " I ",
-    "ASA",
-    " I "
+    " S ",
+    "ARA",
+    " S "
   ],
   "result": {
     "count": 4,

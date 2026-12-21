@@ -12,7 +12,7 @@ public final class EngineeringRecipes extends RecipeBase {
     public EngineeringRecipes(Consumer<FinishedRecipe> out) { super(out); }
 
     public void build() {
-        shaped(FOLDER, "coil_acsr", "coil_acsr", 1, "WWW/WIW/WWW", 'I', tag("ingots/iron"), 'W', tag("wires/acsr"));
+        shaped(FOLDER, "coil_acsr", "coil_acsr", 1, "WWW/WIW/WWW", 'I', tag("ingots/iron"), 'W', tag("wires/steel"));
         shaped(FOLDER, "fluid_pipe", "fluid_pipe", 8, "PPP/   /PPP", 'P', tag("plates/iron"));
         shaped(FOLDER, "fluid_placer", "fluid_placer", 1, "IBI/B B/IBI", 'I', tag("plates/iron"), 'B', vanilla(Items.IRON_BARS));
         shaped(FOLDER, "industrial_pump", "industrial_pump", 1, " I /ICI/PPP", 'I', tag("plates/iron"), 'C', in("assembly_iron"), 'P', in("fluid_pipe"));
