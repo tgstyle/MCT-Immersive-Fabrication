@@ -1,0 +1,14 @@
+{
+  "values": [
+    "#forge:gears/aluminum",
+    "#forge:gears/constantan",
+    "#forge:gears/copper",
+    "#forge:gears/gold",
+    "#forge:gears/iron",
+    "#forge:gears/lead",
+    "#forge:gears/nickel",
+    "#forge:gears/silver",
+    "#forge:gears/steel",
+    "#forge:gears/uranium"
+  ]
+}

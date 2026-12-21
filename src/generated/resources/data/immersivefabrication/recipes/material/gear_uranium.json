@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "C": {
+      "item": "immersivefabrication:cutters"
+    },
+    "I": {
+      "tag": "forge:ingots/uranium"
+    },
+    "P": {
+      "tag": "forge:plates/uranium"
+    }
+  },
+  "pattern": [
+    " I ",
+    "IPI",
+    " IC"
+  ],
+  "result": {
+    "count": 1,
+    "item": "immersivefabrication:uranium_gear"
+  }
+}

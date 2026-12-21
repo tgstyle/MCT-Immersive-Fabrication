@@ -23,6 +23,7 @@ public final class MaterialRecipes extends RecipeBase {
 
     public void build() {
         plates();
+        gears();
         rods();
         wires();
         mix(MATERIAL, "dust_constantan", "constantan_dust", 2, tag("dusts/copper"), tag("dusts/nickel"));
@@ -39,6 +40,10 @@ public final class MaterialRecipes extends RecipeBase {
             Ingredient source = metal.equals("graphite") ? tag("dusts/graphite") : tag("ingots/" + metal);
             mix(MATERIAL, "plate_" + metal, metal + "_plate", 1, source, in("hammer"));
         }
+    }
+
+    private void gears() {
+        for (String metal : IFabItemNames.GEARS) { shaped(MATERIAL, "gear_" + metal, metal + "_gear", 1, " I /IPI/ IC", 'I', tag("ingots/" + metal), 'P', tag("plates/" + metal), 'C', in("cutters")); }
     }
 
     private void rods() {

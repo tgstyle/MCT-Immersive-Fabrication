@@ -36,6 +36,7 @@ public final class IFabItems {
         addAll(IFabItemNames.NUGGETS, "_nugget");
         addAll(IFabItemNames.DUSTS, "_dust");
         addAll(IFabItemNames.PLATES, "_plate");
+        addAll(IFabItemNames.GEARS, "_gear");
         addAll(IFabItemNames.RODS, "_rod");
         addAll(IFabItemNames.WIRES, "_wire");
         addAll(IFabItemNames.RAW_ORES, "");

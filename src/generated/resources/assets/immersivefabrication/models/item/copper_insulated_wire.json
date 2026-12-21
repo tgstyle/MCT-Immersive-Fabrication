@@ -1,6 +1,7 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "immersivefabrication:item/metal/wires/copper_insulated"
+    "layer0": "immersivefabrication:item/metal/wires",
+    "layer1": "immersivefabrication:item/metal/wires_ends"
   }
 }
