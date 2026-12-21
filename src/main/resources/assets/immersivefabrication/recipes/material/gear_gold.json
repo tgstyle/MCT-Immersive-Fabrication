@@ -1,0 +1,1 @@
+{"type":"minecraft:crafting_shaped","pattern":[" I ","IPI"," IC"],"key":{"I":{"type":"forge:ore_dict","ore":"ingotGold"},"P":{"type":"forge:ore_dict","ore":"plateGold"},"C":{"item":"immersivefabrication:cutters","data":32767}},"result":{"item":"immersivefabrication:gear","data":9}}

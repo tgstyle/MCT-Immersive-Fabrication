@@ -69,7 +69,7 @@ import javax.vecmath.Vector3f;
 @EventBusSubscriber(modid = ImmersiveFabrication.MODID, value = Side.CLIENT)
 public final class IFabModels {
 
-    private static final int IRON_TINT = 0xFF9EA2A6;
+    static final int IRON_TINT = 0xFF9EA2A6;
     private static final String PUMP_ACTIVE_TEXTURE = ImmersiveFabrication.MODID + ":blocks/industrial_pump_active";
     private static final String REVERBERATORY_ACTIVE_TEXTURE = ImmersiveFabrication.MODID + ":multiblock/stone/reverberatory_furnace_active";
     private static final String TAR_STILL_ACTIVE_TEXTURE = ImmersiveFabrication.MODID + ":multiblock/stone/tar_still_active";
@@ -95,6 +95,7 @@ public final class IFabModels {
             else { ICModelSupport.registerMetaBlock(block, block.getRegistryName(), Item.getItemFromBlock(block)); }
         }
         for (Item item : IFabContext.ITEMS) { if (item instanceof ICItemBase) { ICModelSupport.registerSubItemModels((ICItemBase)item, ImmersiveFabrication.MODID); } }
+        IFabMetalTint.registerModels();
         for (ICBlockFluid fluid : IFabFluids.BLOCKS) { ICFluidStateMapper.register(ImmersiveFabrication.MODID, fluid, fluid.getFluid()); }
         ModelLoader.setCustomModelResourceLocation(Item.getItemFromBlock(IFabBlocks.treatedLog), 0, new ModelResourceLocation(Objects.requireNonNull(IFabBlocks.treatedLog.getRegistryName()), "inventory"));
         ModelLoader.setCustomModelResourceLocation(Item.getItemFromBlock(IFabBlocks.steelLadder), 0, new ModelResourceLocation(Objects.requireNonNull(IFabBlocks.steelLadder.getRegistryName()), "inventory"));
@@ -211,7 +212,10 @@ public final class IFabModels {
 
     @SubscribeEvent public static void blockColors(ColorHandlerEvent.Block event) { event.getBlockColors().registerBlockColorHandler((state, world, pos, tint) -> blockColor(state), IFabBlocks.structure); }
 
-    @SubscribeEvent public static void itemColors(ColorHandlerEvent.Item event) { event.getItemColors().registerItemColorHandler((stack, tint) -> itemColor(stack), IFabBlocks.structure); }
+    @SubscribeEvent public static void itemColors(ColorHandlerEvent.Item event) {
+        event.getItemColors().registerItemColorHandler((stack, tint) -> itemColor(stack), IFabBlocks.structure);
+        IFabMetalTint.registerColors(event.getItemColors());
+    }
 
     private static int blockColor(IBlockState state) {
         if (!(state instanceof IExtendedBlockState)) { return IRON_TINT; }

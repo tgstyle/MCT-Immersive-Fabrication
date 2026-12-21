@@ -1,0 +1,7 @@
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "immersivefabrication:items/metal/wires",
+    "layer1": "immersivefabrication:items/metal/wires_ends"
+  }
+}

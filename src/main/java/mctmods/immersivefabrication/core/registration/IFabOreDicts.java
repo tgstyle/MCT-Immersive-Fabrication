@@ -24,6 +24,7 @@ public final class IFabOreDicts {
         registerForm(IFabItems.nugget, "nugget", IFabItemNames.NUGGETS);
         registerForm(IFabItems.dust, "dust", IFabItemNames.DUSTS);
         registerForm(IFabItems.plate, "plate", IFabItemNames.PLATES);
+        registerForm(IFabItems.gear, "gear", IFabItemNames.GEARS);
         registerForm(IFabItems.wire, "wire", IFabItemNames.WIRES);
         registerForm(IFabItems.rod, "stick", IFabItemNames.RODS);
         registerAliases();

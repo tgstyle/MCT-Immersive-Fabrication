@@ -29,6 +29,7 @@ public final class IFabItems {
     public static ICItemBase nugget;
     public static ICItemBase dust;
     public static ICItemBase plate;
+    public static ICItemBase gear;
     public static ICItemBase rod;
     public static ICItemBase wire;
     public static ICItemBase material;
@@ -42,12 +43,13 @@ public final class IFabItems {
     private IFabItems() {}
 
     public static void register() {
-        ingot = new ICItemBase(IFabContext.CONTEXT, "ingot", 64, IFabItemNames.INGOTS);
-        nugget = new ICItemBase(IFabContext.CONTEXT, "nugget", 64, IFabItemNames.NUGGETS);
-        dust = new ICItemBase(IFabContext.CONTEXT, "dust", 64, IFabItemNames.DUSTS);
-        plate = new ICItemBase(IFabContext.CONTEXT, "plate", 64, IFabItemNames.PLATES);
-        rod = new ICItemBase(IFabContext.CONTEXT, "rod", 64, IFabItemNames.RODS);
-        wire = new ICItemBase(IFabContext.CONTEXT, "wire", 64, IFabItemNames.WIRES);
+        ingot = new ICItemBase(IFabContext.CONTEXT, "ingot", 64, IFabItemNames.INGOTS).setRegisterSubModels(false);
+        nugget = new ICItemBase(IFabContext.CONTEXT, "nugget", 64, IFabItemNames.NUGGETS).setRegisterSubModels(false);
+        dust = new ICItemBase(IFabContext.CONTEXT, "dust", 64, IFabItemNames.DUSTS).setRegisterSubModels(false);
+        plate = new ICItemBase(IFabContext.CONTEXT, "plate", 64, IFabItemNames.PLATES).setRegisterSubModels(false);
+        gear = new ICItemBase(IFabContext.CONTEXT, "gear", 64, IFabItemNames.GEARS).setRegisterSubModels(false);
+        rod = new ICItemBase(IFabContext.CONTEXT, "rod", 64, IFabItemNames.RODS).setRegisterSubModels(false);
+        wire = new ICItemBase(IFabContext.CONTEXT, "wire", 64, IFabItemNames.WIRES).setRegisterSubModels(false);
         material = new ICItemBase(IFabContext.CONTEXT, "material", 64, IFabItemNames.MATERIALS);
         hammer = new HammerItem(IFabContext.CONTEXT);
         cutters = new CuttersItem(IFabContext.CONTEXT);
