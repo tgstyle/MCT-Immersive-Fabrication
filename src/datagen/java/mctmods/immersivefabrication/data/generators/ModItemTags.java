@@ -78,6 +78,7 @@ public class ModItemTags extends ItemTagsProvider {
         group("nuggets", sorted(TagNames.NUGGETS), suffixed("_nugget"));
         group("dusts", sorted(join(dustMetals(), "hop_graphite", "saltpeter")), suffixed("_dust"));
         group("plates", sorted(TagNames.PLATES), suffixed("_plate"));
+        group("gears", sorted(TagNames.GEARS), suffixed("_gear"));
         group("rods", new String[]{"aluminum", "iron", "steel", "treated_wood"}, name -> name.equals("treated_wood") ? "treated_rod" : name + "_rod");
         group("raw_materials", Arrays.stream(TagNames.RAW_ORES).map(id -> id.substring(4)).toArray(String[]::new), name -> "raw_" + name);
         tag(key("c", "seeds/flax")).add(IFabItems.SEED_FLAX.get());

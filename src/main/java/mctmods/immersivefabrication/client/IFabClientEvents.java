@@ -7,6 +7,7 @@ import mctmods.immersivefabrication.client.gui.TarStillScreen;
 import mctmods.immersivefabrication.client.manual.IFabManual;
 import mctmods.immersivefabrication.client.models.FluidPipeGeometryLoader;
 import mctmods.immersivefabrication.client.models.FluidPipeTint;
+import mctmods.immersivefabrication.client.models.IFabMetalTint;
 import mctmods.immersivefabrication.client.models.IndustrialPumpGeometryLoader;
 import mctmods.immersivefabrication.client.models.IndustrialPumpModels;
 import mctmods.immersivefabrication.client.models.multiblock.CokeOvenModels;
@@ -85,5 +86,8 @@ public final class IFabClientEvents {
 
     @SubscribeEvent public static void onRegisterBlockColors(RegisterColorHandlersEvent.Block event) { event.register(FluidPipeTint::block, IFabBlocks.STRUCTURE.get(StructureType.FLUID_PIPE).get()); }
 
-    @SubscribeEvent public static void onRegisterItemColors(RegisterColorHandlersEvent.Item event) { event.register(FluidPipeTint::item, IFabBlocks.STRUCTURE.get(StructureType.FLUID_PIPE).get()); }
+    @SubscribeEvent public static void onRegisterItemColors(RegisterColorHandlersEvent.Item event) {
+        event.register(FluidPipeTint::item, IFabBlocks.STRUCTURE.get(StructureType.FLUID_PIPE).get());
+        IFabMetalTint.register(event);
+    }
 }

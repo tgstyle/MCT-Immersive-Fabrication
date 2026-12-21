@@ -16,7 +16,6 @@ import net.neoforged.neoforge.client.model.generators.loaders.DynamicFluidContai
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
 
 import java.util.LinkedHashSet;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -36,14 +35,14 @@ public class ItemModel extends ItemModelProvider {
 
     private void generated(String id, String path) { generated(id, tex(path)); }
 
-    private void each(String[] names, String suffix, String folder) {
-        for (String name : names) { generated(name + suffix, "metal/" + folder + "/" + name); }
+    private void each(String[] names, String suffix, String form) {
+        for (String name : names) { generated(name + suffix, "metal/" + form); }
     }
 
-    private void each(List<String> names, String suffix, String folder) {
-        for (String name : names) {
-            if (!name.equals("treated")) { generated(name + suffix, "metal/" + folder + "/" + name); }
-        }
+    private void wire(String name) {
+        ItemModelBuilder builder = withExistingParent(name + "_wire", mcLoc("item/generated")).texture("layer0", tex("metal/wires"));
+        if (name.endsWith("_insulated")) { builder.texture("layer1", tex("metal/wires_ends")); }
+        if (name.equals("acsr")) { builder.texture("layer1", tex("metal/wires_core")); }
     }
 
     private void bucket(String id, Fluid fluid, boolean flipGas) { getBuilder(id).parent(new ModelFile.UncheckedModelFile("neoforge:item/bucket")).customLoader(DynamicFluidContainerModelBuilder::begin).fluid(fluid).flipGas(flipGas); }
@@ -62,9 +61,10 @@ public class ItemModel extends ItemModelProvider {
         each(TagNames.NUGGETS, "_nugget", "nuggets");
         each(TagNames.DUSTS, "_dust", "dusts");
         each(TagNames.PLATES, "_plate", "plates");
-        each(IFabMetals.RODS, "_rod", "rods");
-        each(IFabMetals.WIRES, "_wire", "wires");
-        for (String raw : TagNames.RAW_ORES) { generated(raw, "metal/raw/" + raw.substring("raw_".length())); }
+        each(TagNames.RODS, "_rod", "rods");
+        each(TagNames.GEARS, "_gear", "gears");
+        IFabMetals.WIRES.forEach(this::wire);
+        for (String raw : TagNames.RAW_ORES) { generated(raw, "metal/raw"); }
         for (String assembly : ASSEMBLIES) { generated("assembly_" + assembly, "metal/assemblies/" + assembly); }
         for (String spool : SPOOLS) { generated("spool_" + spool, "spools/" + spool); }
         for (String flat : FLAT) { generated(flat, flat); }

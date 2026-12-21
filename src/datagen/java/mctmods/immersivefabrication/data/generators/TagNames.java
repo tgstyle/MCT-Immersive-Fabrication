@@ -23,6 +23,8 @@ public final class TagNames {
     public static final String[] NUGGETS = {"copper", "aluminum", "lead", "silver", "nickel", "uranium", "constantan", "steel"};
     public static final String[] DUSTS = {"copper", "aluminum", "lead", "silver", "nickel", "uranium", "constantan", "steel", "iron", "gold", "coke", "graphite", "niter", "sulfur"};
     public static final String[] PLATES = IFabMetals.PLATES.toArray(String[]::new);
+    public static final String[] RODS = IFabMetals.ALL.toArray(String[]::new);
+    public static final String[] GEARS = IFabMetals.ALL.toArray(String[]::new);
     public static final String[] RAW_ORES = Arrays.stream(ORE_METALS).map(metal -> "raw_" + metal).toArray(String[]::new);
 
     private TagNames() {}

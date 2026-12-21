@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "C": {
+      "item": "immersivefabrication:cutters"
+    },
+    "I": {
+      "tag": "c:ingots/copper"
+    },
+    "P": {
+      "tag": "c:plates/copper"
+    }
+  },
+  "pattern": [
+    " I ",
+    "IPI",
+    " IC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "immersivefabrication:copper_gear"
+  }
+}

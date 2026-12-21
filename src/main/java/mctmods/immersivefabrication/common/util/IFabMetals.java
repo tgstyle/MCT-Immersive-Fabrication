@@ -9,7 +9,7 @@ public final class IFabMetals {
     public static final List<String> PLATES = Stream.concat(ALL.stream(), Stream.of("graphite")).toList();
     public static final List<String> RODS = Stream.concat(ALL.stream(), Stream.of("treated")).toList();
     public static final List<String> WIRES = List.of("copper", "aluminum", "acsr", "copper_insulated", "aluminum_insulated");
-    public static final List<String> FORMS = List.of("ingot", "nugget", "dust", "plate", "rod", "wire");
+    public static final List<String> FORMS = List.of("ingot", "nugget", "dust", "plate", "gear", "rod", "wire");
     private static final Set<String> IN_VANILLA = Set.of("copper_ingot", "iron_ingot", "gold_ingot", "iron_nugget", "gold_nugget");
 
     private IFabMetals() {}

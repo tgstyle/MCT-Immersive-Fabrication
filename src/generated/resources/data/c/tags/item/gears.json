@@ -1,0 +1,14 @@
+{
+  "values": [
+    "#c:gears/aluminum",
+    "#c:gears/constantan",
+    "#c:gears/copper",
+    "#c:gears/gold",
+    "#c:gears/iron",
+    "#c:gears/lead",
+    "#c:gears/nickel",
+    "#c:gears/silver",
+    "#c:gears/steel",
+    "#c:gears/uranium"
+  ]
+}

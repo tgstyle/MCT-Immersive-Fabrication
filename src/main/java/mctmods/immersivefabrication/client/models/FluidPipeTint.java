@@ -11,7 +11,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import javax.annotation.Nullable;
 
 public final class FluidPipeTint {
-    private static final int IRON_TINT = 0xFF9EA2A6;
+    static final int IRON_TINT = 0xFF9EA2A6;
 
     private FluidPipeTint() {}
 
