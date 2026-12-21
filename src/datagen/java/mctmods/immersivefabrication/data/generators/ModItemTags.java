@@ -29,7 +29,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public class ModItemTags extends ItemTagsProvider {
-    private static final String[] WIRES = {"aluminum", "copper", "acsr"};
+    private static final String[] WIRES = {"aluminum", "copper", "steel"};
     private static final String[] FENCE_METALS = {"aluminum", "steel"};
     private static final String[] TREATED = {"treated_wood", "treated_wood_slab"};
     private static final Map<String, String> ALIASES = Map.of("hop_graphite", "graphite", "saltpeter", "niter");

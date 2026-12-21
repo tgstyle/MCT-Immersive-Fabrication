@@ -31,9 +31,9 @@ public final class WireRecipes extends RecipeBase {
         shaped(SPOOLS, "spool_copper", "spool_copper", 4, SPOOL_PATTERN, 'I', tag("wires/copper"), 'S', in("copper_rod"));
         shaped(SPOOLS, "spool_aluminum", "spool_aluminum", 4, SPOOL_PATTERN, 'I', tag("wires/aluminum"), 'S', in("aluminum_rod"));
         shaped(SPOOLS, "spool_rope", "spool_rope", 4, SPOOL_PATTERN, 'I', in("flax_fiber"), 'S', vanilla(Items.STICK));
-        shaped(SPOOLS, "spool_structural", "spool_structural", 4, SPOOL_PATTERN, 'I', tag("wires/acsr"), 'S', in("nickel_rod"));
-        shapedIn("immersivefabrication:spool_acsr", SPOOLS, "spool_acsr", "spool_acsr", 4, " I /ASA/ I ", 'I', tag("wires/acsr"), 'A', tag("wires/aluminum"), 'S', in("nickel_rod"));
-        shapedIn("immersivefabrication:spool_acsr", SPOOLS, "spool_acsr_2", "spool_acsr", 4, " A /ISI/ A ", 'I', tag("wires/acsr"), 'A', tag("wires/aluminum"), 'S', in("nickel_rod"));
-        for (String metal : new String[]{"copper", "aluminum"}) { shaped(SPOOLS, "spool_" + metal + "_insulated", "spool_" + metal + "_insulated", 4, "FCF/CFC/FCF", 'F', in("linen"), 'C', in("spool_" + metal)); }
+        shaped(SPOOLS, "spool_structural", "spool_structural", 4, " S /SRS/ S ", 'S', tag("wires/steel"), 'R', in("nickel_rod"));
+        shaped(SPOOLS, "spool_acsr", "spool_acsr", 4, " S /ARA/ S ", 'S', tag("wires/steel"), 'A', tag("wires/aluminum"), 'R', in("nickel_rod"));
+        shaped(SPOOLS, "spool_copper_insulated", "spool_copper_insulated", 4, SPOOL_PATTERN, 'I', in("copper_insulated_wire"), 'S', in("copper_rod"));
+        shaped(SPOOLS, "spool_aluminum_insulated", "spool_aluminum_insulated", 4, SPOOL_PATTERN, 'I', in("aluminum_insulated_wire"), 'S', in("aluminum_rod"));
     }
 }

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "L": {
+      "item": "immersivefabrication:linen"
+    },
+    "W": {
+      "tag": "c:wires/aluminum"
+    }
+  },
+  "pattern": [
+    "LWL",
+    "WLW",
+    "LWL"
+  ],
+  "result": {
+    "count": 4,
+    "id": "immersivefabrication:aluminum_insulated_wire"
+  }
+}

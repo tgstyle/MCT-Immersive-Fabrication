@@ -48,6 +48,7 @@ public final class BlockRecipes extends RecipeBase {
     }
 
     private void decoration() {
+        shaped("decoration", "steel_ladder", "steel_ladder", 3, "S S/SSS/S S", 'S', tag("rods/steel"));
         int index = 0;
         for (String metal : TagNames.FRAME_METALS) {
             shaped("decoration", metal + "_fence", metal + "_fence", 3, "IRI/IRI", 'I', tag("ingots/" + metal), 'R', tag("rods/" + metal));

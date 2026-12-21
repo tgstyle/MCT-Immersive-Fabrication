@@ -5,22 +5,21 @@
     }
   ],
   "type": "minecraft:crafting_shaped",
-  "group": "immersivefabrication:spool_acsr",
   "key": {
     "A": {
       "tag": "c:wires/aluminum"
     },
-    "I": {
-      "tag": "c:wires/acsr"
+    "R": {
+      "item": "immersivefabrication:nickel_rod"
     },
     "S": {
-      "item": "immersivefabrication:nickel_rod"
+      "tag": "c:wires/steel"
     }
   },
   "pattern": [
-    " I ",
-    "ASA",
-    " I "
+    " S ",
+    "ARA",
+    " S "
   ],
   "result": {
     "count": 4,

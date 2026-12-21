@@ -1,7 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "immersivefabrication:item/metal/wires",
-    "layer1": "immersivefabrication:item/metal/wires_core"
-  }
-}

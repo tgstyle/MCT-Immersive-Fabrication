@@ -6,17 +6,17 @@
   ],
   "type": "minecraft:crafting_shaped",
   "key": {
-    "C": {
-      "item": "immersivefabrication:spool_aluminum"
+    "I": {
+      "item": "immersivefabrication:aluminum_insulated_wire"
     },
-    "F": {
-      "item": "immersivefabrication:linen"
+    "S": {
+      "item": "immersivefabrication:aluminum_rod"
     }
   },
   "pattern": [
-    "FCF",
-    "CFC",
-    "FCF"
+    " I ",
+    "ISI",
+    " I "
   ],
   "result": {
     "count": 4,

@@ -6,17 +6,17 @@
   ],
   "type": "minecraft:crafting_shaped",
   "key": {
-    "I": {
-      "tag": "c:wires/acsr"
+    "R": {
+      "item": "immersivefabrication:nickel_rod"
     },
     "S": {
-      "item": "immersivefabrication:nickel_rod"
+      "tag": "c:wires/steel"
     }
   },
   "pattern": [
-    " I ",
-    "ISI",
-    " I "
+    " S ",
+    "SRS",
+    " S "
   ],
   "result": {
     "count": 4,

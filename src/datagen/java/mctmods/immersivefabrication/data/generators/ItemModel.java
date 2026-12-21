@@ -42,7 +42,6 @@ public class ItemModel extends ItemModelProvider {
     private void wire(String name) {
         ItemModelBuilder builder = withExistingParent(name + "_wire", mcLoc("item/generated")).texture("layer0", tex("metal/wires"));
         if (name.endsWith("_insulated")) { builder.texture("layer1", tex("metal/wires_ends")); }
-        if (name.equals("acsr")) { builder.texture("layer1", tex("metal/wires_core")); }
     }
 
     private void bucket(String id, Fluid fluid, boolean flipGas) { getBuilder(id).parent(new ModelFile.UncheckedModelFile("neoforge:item/bucket")).customLoader(DynamicFluidContainerModelBuilder::begin).fluid(fluid).flipGas(flipGas); }
