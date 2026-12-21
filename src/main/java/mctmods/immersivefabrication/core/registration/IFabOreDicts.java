@@ -46,7 +46,6 @@ public final class IFabOreDicts {
         alias(IFabItems.ingot, IFabItemNames.INGOTS, "graphite", "ingotHOPGraphite");
         alias(IFabItems.dust, IFabItemNames.DUSTS, "graphite", "dustHOPGraphite");
         alias(IFabItems.dust, IFabItemNames.DUSTS, "niter", "dustSaltpeter");
-        alias(IFabItems.wire, IFabItemNames.WIRES, "acsr", "wireSteel");
     }
 
     private static void alias(Item item, String[] subs, String sub, String name) { OreDictionary.registerOre(name, new ItemStack(item, 1, Arrays.asList(subs).indexOf(sub))); }

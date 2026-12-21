@@ -1,0 +1,1 @@
+{"type":"minecraft:crafting_shaped","pattern":["LWL","WLW","LWL"],"key":{"L":{"item":"immersivefabrication:material","data":1},"W":{"item":"immersivefabrication:wire","data":1}},"result":{"item":"immersivefabrication:wire","data":4,"count":4}}

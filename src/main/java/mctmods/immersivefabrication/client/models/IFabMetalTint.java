@@ -21,7 +21,6 @@ final class IFabMetalTint {
     private static final int OPAQUE = 0xFF000000;
     private static final int UNTINTED = -1;
     private static final String TREATED = "treated";
-    private static final String ACSR = "acsr";
     private static final String INSULATED = "_insulated";
     private static final Map<String, Integer> TINTS = ImmutableMap.<String, Integer>builder()
         .put("aluminum", 0xE3EAFF).put("constantan", 0xFF9A76).put("copper", 0xFF8055).put("gold", 0xFFBF28).put("graphite", 0x979797)
@@ -29,7 +28,7 @@ final class IFabMetalTint {
         .put("uranium", 0xD6EB97).put("coke", 0x948D82).put("sulfur", 0xFFFF68).put("niter", 0xFFF4F3).build();
     private static final Map<String, Integer> INGOT_TINTS = ImmutableMap.of("graphite", 0x616161, "uranium", 0xBCCE85);
     private static final Map<String, int[]> WIRE_TINTS = ImmutableMap.of(
-        "copper", new int[] {0xFF8055}, "aluminum", new int[] {0xE3EAFF}, ACSR, new int[] {0xE3EAFF, 0x525255},
+        "copper", new int[] {0xFF8055}, "aluminum", new int[] {0xE3EAFF}, "steel", new int[] {0x525255},
         "copper_insulated", new int[] {0xD4C7A8, 0xFF8055}, "aluminum_insulated", new int[] {0x836E60, 0xE3EAFF});
 
     private IFabMetalTint() {}
@@ -52,7 +51,7 @@ final class IFabMetalTint {
     private static String modelOf(ICItemBase item, String name) {
         if (item == IFabItems.rod && name.equals(TREATED)) { return "rod/treated"; }
         if (item != IFabItems.wire) { return "tinted/" + item.itemName + "s"; }
-        return "tinted/" + (name.endsWith(INSULATED) ? "wires_ends" : name.equals(ACSR) ? "wires_core" : "wires");
+        return "tinted/" + (name.endsWith(INSULATED) ? "wires_ends" : "wires");
     }
 
     private static int color(ItemStack stack, int layer) {
