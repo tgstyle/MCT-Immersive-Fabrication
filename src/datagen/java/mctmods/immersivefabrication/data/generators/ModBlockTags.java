@@ -106,6 +106,7 @@ public class ModBlockTags extends BlockTagsProvider {
         appender.add(IFabMultiblocks.COKE_OVEN.block().get());
         appender.add(IFabMultiblocks.TAR_STILL.block().get());
         appender.add(IFabMultiblocks.REVERBERATORY.block().get());
+        appender.add(IFabMultiblocks.COLLOIDAL_MIXER.block().get());
         for (String id : IFabBlocks.WIRES.keySet()) { appender.addOptional(ResourceLocation.fromNamespaceAndPath(ImmersiveFabrication.MODID, id)); }
     }
 }

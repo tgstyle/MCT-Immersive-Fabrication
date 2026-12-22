@@ -12,6 +12,7 @@ import mctmods.immersivefabrication.core.registration.IFabItems;
 import mctmods.immersivefabrication.core.registration.IFabLootModifiers;
 import mctmods.immersivefabrication.core.registration.IFabMenuTypes;
 import mctmods.immersivefabrication.core.registration.IFabMultiblocks;
+import mctmods.immersivefabrication.core.registration.IFabRecipeTypes;
 import mctmods.immersivefabrication.core.registration.IFabWireTypes;
 import mctmods.immersivefabrication.core.registration.IFabWorldGen;
 
@@ -43,6 +44,7 @@ public class ImmersiveFabrication {
         IFabFluids.register(modEventBus);
         IFabLootModifiers.register(modEventBus);
         IFabMenuTypes.register(modEventBus);
+        IFabRecipeTypes.register(modEventBus);
         modEventBus.addListener(this::commonSetup);
     }
 

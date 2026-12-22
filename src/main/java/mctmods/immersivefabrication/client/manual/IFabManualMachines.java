@@ -1,5 +1,6 @@
 package mctmods.immersivefabrication.client.manual;
 
+import mctmods.immersivefabrication.common.multiblocks.metal.ColloidalMixer;
 import mctmods.immersivefabrication.common.multiblocks.stone.CokeOven;
 import mctmods.immersivefabrication.common.multiblocks.stone.ReverberatoryFurnace;
 import mctmods.immersivefabrication.common.multiblocks.stone.TarStill;
@@ -27,6 +28,11 @@ public final class IFabManualMachines {
                 ICManual.multiblock("ifabTarStill0", TarStill.INSTANCE),
                 ICManual.text("ifabTarStill1"),
                 ICManual.text("ifabTarStill2"));
+        ICManual.addEntry("ifabColloidalMixer", IFabManual.CAT_MACHINES,
+                ICManual.multiblock("ifabColloidalMixer0", ColloidalMixer.INSTANCE),
+                ICManual.text("ifabColloidalMixer1"),
+                ICManual.text("ifabColloidalMixer2"),
+                ICManual.text("ifabColloidalMixer3"));
         ICManual.addEntry("ifabIndustrialPump", IFabManual.CAT_MACHINES,
                 ICManual.crafting("ifabIndustrialPump0", new ItemStack(IFabBlocks.INDUSTRIAL_PUMP.get())),
                 ICManual.text("ifabIndustrialPump1"),

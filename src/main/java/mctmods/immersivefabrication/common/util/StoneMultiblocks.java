@@ -1,5 +1,6 @@
 package mctmods.immersivefabrication.common.util;
 
+import mctmods.immersivefabrication.common.multiblocks.metal.ColloidalMixer;
 import mctmods.immersivefabrication.common.multiblocks.stone.StoneMultiblock;
 
 import com.immersiveconvergence.api.multiblock.MultiblockHandler;
@@ -21,14 +22,16 @@ import net.minecraftforge.items.ItemStackHandler;
 public final class StoneMultiblocks {
     private StoneMultiblocks() {}
 
-    public static boolean form(Level level, BlockPos pos, Direction side, Player player, ItemStack held) { return MultiblockRegistry.formFirstMatching(level, pos, side, player, held, id -> MultiblockHandler.getByUniqueName(id) instanceof StoneMultiblock); }
+    public static boolean form(Level level, BlockPos pos, Direction side, Player player, ItemStack held) { return MultiblockRegistry.formFirstMatching(level, pos, side, player, held, id -> forms(MultiblockHandler.getByUniqueName(id))); }
 
     public static boolean isTrigger(Level level, BlockPos pos, Direction side) {
         for (MultiblockHandler.IMultiblock multiblock : MultiblockHandler.getMultiblocks()) {
-            if (multiblock instanceof StoneMultiblock && multiblock.isBlockTrigger(level.getBlockState(pos), side, level)) { return true; }
+            if (forms(multiblock) && multiblock.isBlockTrigger(level.getBlockState(pos), side, level)) { return true; }
         }
         return false;
     }
+
+    private static boolean forms(MultiblockHandler.IMultiblock multiblock) { return multiblock instanceof StoneMultiblock || multiblock instanceof ColloidalMixer; }
 
     public static float yRotation(Direction facing) {
         return switch (facing) {

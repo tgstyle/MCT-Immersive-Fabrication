@@ -216,10 +216,10 @@ public class ModBlockState extends BlockStateProvider {
         transformers();
     }
 
-    private void multiblock(Block block, String name) {
+    private void multiblock(Block block, String kind, String name) {
         ModelFile body = existing(name);
         ModelFile active = block.defaultBlockState().hasProperty(ModProperties.ACTIVE) ? existing(name + "_active") : body;
-        ModelFile empty = models().getBuilder(name + "_empty").texture("particle", modLoc("multiblock/stone/" + name));
+        ModelFile empty = models().getBuilder(name + "_empty").texture("particle", modLoc("multiblock/" + kind + "/" + name));
         getVariantBuilder(block).forAllStates(state -> {
             if (state.getValue(ModProperties.MULTIBLOCKSLAVE)) { return ConfiguredModel.builder().modelFile(empty).build(); }
             ModelFile shown = state.hasProperty(ModProperties.ACTIVE) && state.getValue(ModProperties.ACTIVE) ? active : body;
@@ -239,9 +239,10 @@ public class ModBlockState extends BlockStateProvider {
         wood();
         wires();
         flax();
-        multiblock(IFabMultiblocks.COKE_OVEN.block().get(), "coke_oven");
-        multiblock(IFabMultiblocks.TAR_STILL.block().get(), "tar_still");
-        multiblock(IFabMultiblocks.REVERBERATORY.block().get(), "reverberatory_furnace");
+        multiblock(IFabMultiblocks.COKE_OVEN.block().get(), "stone", "coke_oven");
+        multiblock(IFabMultiblocks.TAR_STILL.block().get(), "stone", "tar_still");
+        multiblock(IFabMultiblocks.REVERBERATORY.block().get(), "stone", "reverberatory_furnace");
+        multiblock(IFabMultiblocks.COLLOIDAL_MIXER.block().get(), "metal", "colloidal_mixer");
         fluids();
     }
 }

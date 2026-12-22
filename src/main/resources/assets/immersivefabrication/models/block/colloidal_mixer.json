@@ -1,0 +1,1 @@
+{"parent": "minecraft:block/block", "loader": "forge:obj", "model": "immersivefabrication:models/block/multiblock/metal/colloidal_mixer/colloidal_mixer.obj", "flip_v": true, "automatic_culling": false, "render_type": "minecraft:cutout", "visibility": {"cube_arm": false}, "textures": {"particle": "immersivefabrication:multiblock/metal/colloidal_mixer"}}

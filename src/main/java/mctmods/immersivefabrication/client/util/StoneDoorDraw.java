@@ -18,7 +18,7 @@ public final class StoneDoorDraw {
 
     public static void draw(StandaloneModel model, BlockPos pos, Level level, double pivotX, double pivotY, double pivotZ, float angle, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
         StoneRender.pushSwing(poseStack, pivotX, pivotY, pivotZ, angle);
-        RenderUtils.renderModelTESRFancy(model.get().getQuads(null, null, RANDOM, ModelData.EMPTY, null), buffer.getBuffer(RenderType.solid()), poseStack, level, pos, false, 0xffffff, packedLight);
+        RenderUtils.renderModelTESRFancy(model.get().getQuads(null, null, RANDOM, ModelData.EMPTY, null), buffer.getBuffer(RenderType.cutout()), poseStack, level, pos, false, 0xffffff, packedLight);
         poseStack.popPose();
     }
 }

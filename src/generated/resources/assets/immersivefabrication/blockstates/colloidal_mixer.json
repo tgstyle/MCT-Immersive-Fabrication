@@ -1,0 +1,31 @@
+{
+  "variants": {
+    "facing=east,multiblockslave=false": {
+      "model": "immersivefabrication:block/colloidal_mixer",
+      "y": 90
+    },
+    "facing=east,multiblockslave=true": {
+      "model": "immersivefabrication:block/colloidal_mixer_empty"
+    },
+    "facing=north,multiblockslave=false": {
+      "model": "immersivefabrication:block/colloidal_mixer"
+    },
+    "facing=north,multiblockslave=true": {
+      "model": "immersivefabrication:block/colloidal_mixer_empty"
+    },
+    "facing=south,multiblockslave=false": {
+      "model": "immersivefabrication:block/colloidal_mixer",
+      "y": 180
+    },
+    "facing=south,multiblockslave=true": {
+      "model": "immersivefabrication:block/colloidal_mixer_empty"
+    },
+    "facing=west,multiblockslave=false": {
+      "model": "immersivefabrication:block/colloidal_mixer",
+      "y": 270
+    },
+    "facing=west,multiblockslave=true": {
+      "model": "immersivefabrication:block/colloidal_mixer_empty"
+    }
+  }
+}

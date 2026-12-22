@@ -1,6 +1,7 @@
 package mctmods.immersivefabrication.data.generators;
 
 import mctmods.immersivefabrication.data.generators.recipes.BlockRecipes;
+import mctmods.immersivefabrication.data.generators.recipes.ColloidalMixerRecipes;
 import mctmods.immersivefabrication.data.generators.recipes.ConditionalFinishedRecipe;
 import mctmods.immersivefabrication.data.generators.recipes.EngineeringRecipes;
 import mctmods.immersivefabrication.data.generators.recipes.MaterialRecipes;
@@ -21,6 +22,7 @@ public class Recipes extends RecipeProvider {
         new BlockRecipes(wrapped).build();
         new MaterialRecipes(wrapped).build();
         new EngineeringRecipes(wrapped).build();
+        new ColloidalMixerRecipes(wrapped).build();
         new WireRecipes(wired).build();
     }
 }

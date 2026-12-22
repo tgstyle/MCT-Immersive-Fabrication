@@ -7,6 +7,7 @@ import com.immersiveconvergence.api.fluid.FluidRegisters;
 import com.immersiveconvergence.api.registration.BlockEntry;
 
 import mctmods.immersivefabrication.ImmersiveFabrication;
+import mctmods.immersivefabrication.common.blocks.stone.ConcreteFluid;
 
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
@@ -29,7 +30,8 @@ public final class IFabFluids implements FluidRegisters {
     public static final FluidEntry CREOSOTE = make("creosote", 1100, 3000, 40, 400);
     public static final FluidEntry BIODIESEL = make("biodiesel", 789, 1000, 60, 200);
     public static final FluidEntry COAL_GAS = make("coal_gas", -700, 800, 100, 300);
-    public static final List<FluidEntry> ENTRIES = List.of(CREOSOTE, BIODIESEL, COAL_GAS);
+    public static final FluidEntry CONCRETE = FluidEntry.make(INSTANCE, "concrete", 0, texture("concrete_still"), texture("concrete_flow"), BaseFluidBlock::new, ConcreteFluid::new, ConcreteFluid.Flowing::new, type -> type.density(2400).viscosity(4000), List.of(ConcreteFluid.TIMER), -1);
+    public static final List<FluidEntry> ENTRIES = List.of(CREOSOTE, BIODIESEL, COAL_GAS, CONCRETE);
 
     private IFabFluids() {}
 

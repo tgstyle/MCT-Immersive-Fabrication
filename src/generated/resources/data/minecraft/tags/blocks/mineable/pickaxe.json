@@ -92,6 +92,7 @@
     "immersivefabrication:coke_oven",
     "immersivefabrication:tar_still",
     "immersivefabrication:reverberatory_furnace",
+    "immersivefabrication:colloidal_mixer",
     {
       "id": "immersivefabrication:terminal_lv",
       "required": false
