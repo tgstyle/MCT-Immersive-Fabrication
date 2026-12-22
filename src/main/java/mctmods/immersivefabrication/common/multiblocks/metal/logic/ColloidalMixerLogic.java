@@ -63,10 +63,7 @@ import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 
 public class ColloidalMixerLogic implements IMultiblockLogic<ColloidalMixerLogic.State>, IServerTickableComponent<ColloidalMixerLogic.State> {
-    public static final int KEY_SLOT = 0;
-    public static final int FIRST_INGREDIENT = 1;
     public static final int INGREDIENT_SLOTS = 8;
-    public static final int SLOTS = FIRST_INGREDIENT + INGREDIENT_SLOTS;
     public static final int INPUT_TANK = 8000;
     public static final int VESSEL = 8000;
     public static final int BUCKET = 1000;
@@ -84,13 +81,11 @@ public class ColloidalMixerLogic implements IMultiblockLogic<ColloidalMixerLogic
 
     public static BlockPos redstonePos() { return REDSTONE_CELL; }
 
-    public static boolean validSlot(@Nullable Level level, List<ItemStack> inventory, int slot, ItemStack stack) {
-        if (slot == KEY_SLOT) { return ColloidalMixerRecipe.byKey(level, stack) != null; }
-        ColloidalMixerRecipe recipe = ColloidalMixerRecipe.byKey(level, inventory.get(KEY_SLOT));
-        if (recipe == null || slot < FIRST_INGREDIENT || slot >= SLOTS) { return false; }
+    public static boolean validSlot(@Nullable ColloidalMixerRecipe recipe, List<ItemStack> inventory, int slot, ItemStack stack) {
+        if (recipe == null || slot < 0 || slot >= INGREDIENT_SLOTS) { return false; }
         if (ItemStack.isSameItemSameComponents(stack, inventory.get(slot))) { return recipe.accepts(stack, Collections.emptyList()); }
-        List<ItemStack> others = new ArrayList<>(inventory.subList(FIRST_INGREDIENT, SLOTS));
-        others.set(slot - FIRST_INGREDIENT, ItemStack.EMPTY);
+        List<ItemStack> others = new ArrayList<>(inventory);
+        others.set(slot, ItemStack.EMPTY);
         return recipe.accepts(stack, others);
     }
 
@@ -127,7 +122,7 @@ public class ColloidalMixerLogic implements IMultiblockLogic<ColloidalMixerLogic
             report(ctx, state, wrong == 1 ? ColloidalMixerStatus.WRONG_FLUID_1 : ColloidalMixerStatus.WRONG_FLUID_2);
             return;
         }
-        List<ItemStack> stock = state.inventory.subList(FIRST_INGREDIENT, SLOTS);
+        List<ItemStack> stock = state.inventory;
         int[] take = new int[INGREDIENT_SLOTS];
         int missing = recipe.allot(stock, 1, take);
         if (missing >= 0) {
@@ -161,9 +156,9 @@ public class ColloidalMixerLogic implements IMultiblockLogic<ColloidalMixerLogic
         }
         for (int slot = 0; slot < INGREDIENT_SLOTS; slot++) {
             if (take[slot] <= 0) { continue; }
-            ItemStack stack = state.inventory.get(FIRST_INGREDIENT + slot);
+            ItemStack stack = state.inventory.get(slot);
             stack.shrink(take[slot]);
-            if (stack.isEmpty()) { state.inventory.set(FIRST_INGREDIENT + slot, ItemStack.EMPTY); }
+            if (stack.isEmpty()) { state.inventory.set(slot, ItemStack.EMPTY); }
         }
         state.batchInputs.clear();
         for (int i = 0; i < inputs.size(); i++) { state.batchInputs.add(tanks[i].drain(inputs.get(i).amount() * buckets, FluidAction.EXECUTE)); }
@@ -242,7 +237,7 @@ public class ColloidalMixerLogic implements IMultiblockLogic<ColloidalMixerLogic
         private final Supplier<Level> level;
         private final Runnable markDirty;
         private final Runnable sync;
-        private final NonNullList<ItemStack> inventory = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
+        private final NonNullList<ItemStack> inventory = NonNullList.withSize(INGREDIENT_SLOTS, ItemStack.EMPTY);
         private final StoneMultiblocks.Slots slots;
         private final MarkableFluidTank tank1;
         private final MarkableFluidTank tank2;
@@ -257,6 +252,7 @@ public class ColloidalMixerLogic implements IMultiblockLogic<ColloidalMixerLogic
         private ColloidalMixerStatus status = ColloidalMixerStatus.NO_KEY;
         private ItemStack statusItem = ItemStack.EMPTY;
         private String statusFluid = "";
+        private String recipeId = "";
         private final IItemHandler inputCap;
         private final IFluidHandler fluidInputCap;
         private final IFluidHandler fluidOutputCap;
@@ -267,13 +263,11 @@ public class ColloidalMixerLogic implements IMultiblockLogic<ColloidalMixerLogic
             this.level = ctx.levelSupplier();
             this.markDirty = ctx.getMarkDirtyRunnable();
             this.sync = ctx.getSyncRunnable();
-            this.slots = new StoneMultiblocks.Slots(inventory, this::changed, (slot, stack) -> validSlot(level.get(), inventory, slot, stack)) {
-                @Override public int getSlotLimit(int slot) { return slot == KEY_SLOT ? 1 : 64; }
-            };
+            this.slots = new StoneMultiblocks.Slots(inventory, this::changed, (slot, stack) -> validSlot(recipe(), inventory, slot, stack));
             this.tank1 = new MarkableFluidTank(INPUT_TANK, v -> changed());
             this.tank2 = new MarkableFluidTank(INPUT_TANK, v -> changed());
             this.vessel = new MarkableFluidTank(VESSEL, v -> changed());
-            this.inputCap = new SlotRangeItemHandler(slots, true, false, List.of(new SlotRangeItemHandler.IntRange(FIRST_INGREDIENT, SLOTS)));
+            this.inputCap = new SlotRangeItemHandler(slots, true, false, List.of(new SlotRangeItemHandler.IntRange(0, INGREDIENT_SLOTS)));
             this.fluidInputCap = new InputTanks(this);
             this.fluidOutputCap = new MultiTankFluidHandler(vessel, true, false, null);
             this.energyCap = new EnergyInput(energy, markDirty);
@@ -291,7 +285,7 @@ public class ColloidalMixerLogic implements IMultiblockLogic<ColloidalMixerLogic
             sync.run();
         }
 
-        @Nullable private ColloidalMixerRecipe recipe() { return ColloidalMixerRecipe.byKey(level.get(), inventory.get(KEY_SLOT)); }
+        @Nullable private ColloidalMixerRecipe recipe() { return ColloidalMixerRecipe.byId(level.get(), recipeId); }
 
         private static boolean matches(SizedFluidIngredient input, MarkableFluidTank tank) { return !tank.isEmpty() && input.ingredient().test(tank.getFluid()); }
 
@@ -363,6 +357,7 @@ public class ColloidalMixerLogic implements IMultiblockLogic<ColloidalMixerLogic
             nbt.putInt("status", status.ordinal());
             if (!statusItem.isEmpty()) { nbt.put("statusItem", statusItem.save(provider)); }
             nbt.putString("statusFluid", statusFluid);
+            if (!recipeId.isEmpty()) { nbt.putString("recipe", recipeId); }
             if (batchOutput.isEmpty()) { return; }
             nbt.put("batchOutput", batchOutput.saveOptional(provider));
             for (int i = 0; i < batchInputs.size(); i++) { nbt.put("batchInput" + i, batchInputs.get(i).saveOptional(provider)); }
@@ -379,6 +374,7 @@ public class ColloidalMixerLogic implements IMultiblockLogic<ColloidalMixerLogic
             status = ColloidalMixerStatus.byIndex(nbt.getInt("status"));
             statusItem = nbt.contains("statusItem", Tag.TAG_COMPOUND) ? ItemStack.parseOptional(provider, nbt.getCompound("statusItem")) : ItemStack.EMPTY;
             statusFluid = nbt.getString("statusFluid");
+            recipeId = nbt.getString("recipe");
             clearBatch();
             FluidStack output = FluidStack.parseOptional(provider, nbt.getCompound("batchOutput"));
             if (output.isEmpty()) { return; }
@@ -436,6 +432,17 @@ public class ColloidalMixerLogic implements IMultiblockLogic<ColloidalMixerLogic
         public boolean isSecondTankLocked() {
             ColloidalMixerRecipe recipe = recipe();
             return recipe != null && recipe.getFluidInputs().size() == 1 && !matches(recipe.getFluidInputs().getFirst(), tank2);
+        }
+
+        public int getPickedIndex() {
+            ColloidalMixerRecipe recipe = recipe();
+            return recipe == null ? -1 : ColloidalMixerRecipe.all(level.get()).indexOf(recipe);
+        }
+
+        public void pickRecipe(String id) {
+            if (id.equals(recipeId) || !id.isEmpty() && ColloidalMixerRecipe.byId(level.get(), id) == null) { return; }
+            recipeId = id;
+            changed();
         }
     }
 

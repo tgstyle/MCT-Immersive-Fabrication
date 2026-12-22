@@ -1,6 +1,5 @@
 package mctmods.immersivefabrication.common.recipes;
 
-import mctmods.immersivefabrication.ImmersiveFabrication;
 import mctmods.immersivefabrication.common.recipes.serializer.ColloidalMixerRecipeSerializer;
 import mctmods.immersivefabrication.core.registration.IFabRecipeTypes;
 
@@ -10,11 +9,10 @@ import com.immersiveconvergence.api.crafting.ICMultiblockRecipe;
 import com.immersiveconvergence.api.crafting.ICRecipeSerializer;
 import com.immersiveconvergence.api.crafting.ICTagOutput;
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import javax.annotation.Nullable;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -56,26 +54,21 @@ public class ColloidalMixerRecipe extends ICMultiblockRecipe {
         if (cached != null && cached.source == source) { return cached.list; }
         List<RecipeHolder<ColloidalMixerRecipe>> sorted = new ArrayList<>(source);
         sorted.sort(Comparator.comparing(RecipeHolder::id));
-        List<ColloidalMixerRecipe> list = new ArrayList<>(sorted.size());
-        for (RecipeHolder<ColloidalMixerRecipe> holder : sorted) {
-            ColloidalMixerRecipe recipe = holder.value();
-            if (Arrays.stream(recipe.key.getItems()).anyMatch(stack -> list.stream().anyMatch(other -> other.key.test(stack)))) {
-                ImmersiveFabrication.LOGGER.warn("Colloidal mixer recipe {} rejected, its key is already used", holder.id());
-                continue;
-            }
-            list.add(recipe);
-        }
-        List<ColloidalMixerRecipe> result = Collections.unmodifiableList(list);
+        List<ColloidalMixerRecipe> result = sorted.stream().map(RecipeHolder::value).toList();
         accepted = new Accepted(source, result);
         return result;
     }
 
-    @Nullable public static ColloidalMixerRecipe byKey(@Nullable Level level, ItemStack stack) {
-        if (level == null || stack.isEmpty()) { return null; }
-        for (ColloidalMixerRecipe recipe : all(level)) {
-            if (recipe.key.test(stack)) { return recipe; }
+    @Nullable public static ColloidalMixerRecipe byId(@Nullable Level level, String id) {
+        ResourceLocation name = ResourceLocation.tryParse(id);
+        return level == null || name == null ? null : RECIPES.getById(level, name);
+    }
+
+    public static String idOf(Level level, ColloidalMixerRecipe recipe) {
+        for (RecipeHolder<ColloidalMixerRecipe> holder : RECIPES.getRecipes(level)) {
+            if (holder.value() == recipe) { return holder.id().toString(); }
         }
-        return null;
+        return "";
     }
 
     public Ingredient getKey() { return key; }
