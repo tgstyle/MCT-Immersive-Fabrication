@@ -1,7 +1,9 @@
 package mctmods.immersivefabrication.common.util;
 
 import mctmods.immersivefabrication.common.multiblocks.metal.ColloidalMixer;
-import mctmods.immersivefabrication.common.multiblocks.stone.StoneMultiblock;
+import mctmods.immersivefabrication.common.multiblocks.stone.CokeOven;
+import mctmods.immersivefabrication.common.multiblocks.stone.ReverberatoryFurnace;
+import mctmods.immersivefabrication.common.multiblocks.stone.TarStill;
 
 import com.immersiveconvergence.api.multiblock.MultiblockHandler;
 import com.immersiveconvergence.api.multiblock.MultiblockRegistry;
@@ -31,7 +33,7 @@ public final class StoneMultiblocks {
         return false;
     }
 
-    private static boolean forms(MultiblockHandler.IMultiblock multiblock) { return multiblock instanceof StoneMultiblock || multiblock instanceof ColloidalMixer; }
+    private static boolean forms(MultiblockHandler.IMultiblock multiblock) { return multiblock instanceof CokeOven || multiblock instanceof TarStill || multiblock instanceof ReverberatoryFurnace || multiblock instanceof ColloidalMixer; }
 
     public static float yRotation(Direction facing) {
         return switch (facing) {

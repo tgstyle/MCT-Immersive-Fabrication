@@ -4,7 +4,7 @@ import mctmods.immersivefabrication.ImmersiveFabrication;
 import mctmods.immersivefabrication.client.util.IFabGuiPainter;
 import mctmods.immersivefabrication.common.gui.ColloidalMixerMenu;
 import mctmods.immersivefabrication.common.multiblocks.metal.logic.ColloidalMixerLogic;
-import mctmods.immersivefabrication.common.multiblocks.metal.logic.ColloidalMixerStatus;
+import mctmods.immersivefabrication.common.multiblocks.metal.types.ColloidalMixerType;
 
 import com.immersiveconvergence.api.client.FluidRender;
 import com.immersiveconvergence.api.client.RenderTypes;
@@ -99,12 +99,12 @@ public class ColloidalMixerScreen extends BaseContainerScreen<ColloidalMixerMenu
     }
 
     @Override protected void drawContainerBackgroundPre(@Nonnull GuiGraphics graphics) {
-        ColloidalMixerStatus status = menu.getStatus();
+        ColloidalMixerType status = menu.getStatus();
         drawTank(graphics, menu.getTank1().getFluid(), TANK1_X);
         if (menu.isSecondTankLocked()) { blit(graphics, TANK2_X + IFabGuiPainter.FLUID_OFFSET, TANK_Y + IFabGuiPainter.FLUID_OFFSET, LOCK_U, 0, IFabGuiPainter.FLUID_W, IFabGuiPainter.FLUID_H); }
         else { drawTank(graphics, menu.getTank2().getFluid(), TANK2_X); }
-        if (status == ColloidalMixerStatus.WRONG_FLUID_1) { drawOutline(graphics, TANK1_X); }
-        if (status == ColloidalMixerStatus.WRONG_FLUID_2) { drawOutline(graphics, TANK2_X); }
+        if (status == ColloidalMixerType.WRONG_FLUID_1) { drawOutline(graphics, TANK1_X); }
+        if (status == ColloidalMixerType.WRONG_FLUID_2) { drawOutline(graphics, TANK2_X); }
         drawVessel(graphics);
         GuiFill.fillUp(graphics, this, TEXTURE, POWER_X, POWER_Y, POWER_U, 0, POWER_W, POWER_H, menu.getEnergy().getEnergyStored() / (float) ColloidalMixerLogic.ENERGY_CAPACITY);
         keySpread.draw(graphics, leftPos, topPos, pointerX, pointerY);
@@ -165,7 +165,7 @@ public class ColloidalMixerScreen extends BaseContainerScreen<ColloidalMixerMenu
     }
 
     private Component statusText() {
-        ColloidalMixerStatus status = menu.getStatus();
+        ColloidalMixerType status = menu.getStatus();
         String key = LANG + "status." + status.name().toLowerCase(Locale.ROOT);
         return switch (status) {
             case RUNNING -> Component.translatable(key, percent());

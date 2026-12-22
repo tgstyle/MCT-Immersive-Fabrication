@@ -1,7 +1,7 @@
 package mctmods.immersivefabrication.common.multiblocks.stone.logic;
 
 import mctmods.immersivefabrication.ImmersiveFabrication;
-import mctmods.immersivefabrication.common.multiblocks.stone.StoneActivePartBlock;
+import mctmods.immersivefabrication.common.multiblocks.stone.types.ReverberatoryFurnaceType;
 import mctmods.immersivefabrication.common.recipes.ReverberatoryRecipes;
 import mctmods.immersivefabrication.common.util.GuiUse;
 import mctmods.immersivefabrication.common.util.StoneDoor;
@@ -12,6 +12,7 @@ import mctmods.immersivefabrication.core.registration.IFabMenuTypes;
 
 import com.immersiveconvergence.ImmersiveConvergence;
 import com.immersiveconvergence.api.multiblock.MultiblockPOIHelper;
+import com.immersiveconvergence.api.multiblock.MultiblockPartBlockNonMirrorActive;
 import com.immersiveconvergence.api.multiblock.PoIJSONSchema;
 import com.immersiveconvergence.api.multiblock.ShapeData;
 import com.immersiveconvergence.api.multiblock.blocks.component.IClientTickableComponent;
@@ -28,6 +29,7 @@ import com.immersiveconvergence.api.util.ICItemUtils;
 import com.immersiveconvergence.api.util.ICStackingInput;
 import com.immersiveconvergence.api.util.ICUtils;
 import com.immersiveconvergence.api.util.MultiBlockInventoryUtils;
+import com.immersiveconvergence.api.util.SlotRangeItemHandler;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -126,7 +128,7 @@ public class ReverberatoryFurnaceLogic implements IMultiblockLogic<Reverberatory
         state.streaming = state.active;
         state.slagging = state.active && !state.slagOf(match).isEmpty();
         state.updateFill(match);
-        if (state.active != wasActive) { StoneActivePartBlock.show(ctx, DOOR_CELL, state.active); }
+        if (state.active != wasActive) { MultiblockPartBlockNonMirrorActive.show(ctx, DOOR_CELL, state.active); }
         if (state.refreshShown() || state.active != wasActive || state.streaming != wasStreaming || state.slagging != wasSlagging || outputs) { ctx.requestMasterBESync(); }
         if (changed || outputs || state.active) { ctx.markMasterDirty(); }
     }
@@ -194,15 +196,15 @@ public class ReverberatoryFurnaceLogic implements IMultiblockLogic<Reverberatory
     public static class State extends StoneState {
         private final NonNullList<ItemStack> inventory = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
         private final NonNullList<ItemStack> shown = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
-        private final StoneMultiblocks.Slots slots = new StoneMultiblocks.Slots(inventory, () -> {}, (slot, stack) -> true);
+        private final StoneMultiblocks.Slots slots = new StoneMultiblocks.Slots(inventory, this::changed, (slot, stack) -> true);
         private final Supplier<Level> levelSupplier;
         private final Input input = new Input(this);
         private final IItemHandler slagCap;
         private final IItemHandler productCap;
-        private ReverberatoryMode mode = ReverberatoryMode.AUTOMATIC;
+        private ReverberatoryFurnaceType mode = ReverberatoryFurnaceType.AUTOMATIC;
         private ItemStack pendingOut = ItemStack.EMPTY;
         private boolean blockMode;
-        private ReverberatoryMode requestedMode;
+        private ReverberatoryFurnaceType requestedMode;
         private int requestedBlock = -1;
         private final StoneDoor door = new StoneDoor();
         private boolean streaming;
@@ -221,8 +223,8 @@ public class ReverberatoryFurnaceLogic implements IMultiblockLogic<Reverberatory
         public State(IInitialMultiblockContext<State> ctx) {
             super(ctx);
             this.levelSupplier = ctx.levelSupplier();
-            this.slagCap = new ReverberatoryBasin(this::changed, this, SLAG_SLOT);
-            this.productCap = new ReverberatoryBasin(this::changed, this, PRODUCT_SLOT, LEFTOVER_SLOT);
+            this.slagCap = new SlotRangeItemHandler(slots, false, true, List.of(new SlotRangeItemHandler.IntRange(SLAG_SLOT, SLAG_SLOT + 1)));
+            this.productCap = new SlotRangeItemHandler(slots, false, true, List.of(new SlotRangeItemHandler.IntRange(PRODUCT_SLOT, LEFTOVER_SLOT + 1)));
         }
 
         private Level level() { return levelSupplier.get(); }
@@ -393,9 +395,9 @@ public class ReverberatoryFurnaceLogic implements IMultiblockLogic<Reverberatory
             burn = nbt.getInt("burnRemaining");
             burnMax = nbt.getInt("totalBurnTime");
             progress = nbt.getInt("progress");
-            mode = nbt.contains("mode") ? ReverberatoryMode.fromOrdinal(nbt.getInt("mode")) : ReverberatoryMode.AUTOMATIC;
+            mode = nbt.contains("mode") ? ReverberatoryFurnaceType.fromOrdinal(nbt.getInt("mode")) : ReverberatoryFurnaceType.AUTOMATIC;
             blockMode = nbt.getBoolean("blockMode");
-            requestedMode = nbt.contains("requestedMode") && nbt.getInt("requestedMode") >= 0 ? ReverberatoryMode.fromOrdinal(nbt.getInt("requestedMode")) : null;
+            requestedMode = nbt.contains("requestedMode") && nbt.getInt("requestedMode") >= 0 ? ReverberatoryFurnaceType.fromOrdinal(nbt.getInt("requestedMode")) : null;
             requestedBlock = nbt.contains("requestedBlock") ? nbt.getInt("requestedBlock") : -1;
             pending = Math.clamp(nbt.getInt("pending"), 0, BLOCK_INGOTS - 1);
             pendingOut = pending > 0 ? ItemStack.parseOptional(provider, nbt.getCompound("pendingOut")) : ItemStack.EMPTY;
@@ -425,7 +427,7 @@ public class ReverberatoryFurnaceLogic implements IMultiblockLogic<Reverberatory
 
         public boolean isActive() { return active; }
 
-        public ReverberatoryMode getShownMode() { return requestedMode != null ? requestedMode : mode; }
+        public ReverberatoryFurnaceType getShownMode() { return requestedMode != null ? requestedMode : mode; }
 
         public void nextMode() {
             requestedMode = getShownMode().next();

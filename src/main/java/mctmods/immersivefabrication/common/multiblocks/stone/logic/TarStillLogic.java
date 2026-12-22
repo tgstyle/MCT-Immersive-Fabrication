@@ -1,7 +1,6 @@
 package mctmods.immersivefabrication.common.multiblocks.stone.logic;
 
 import mctmods.immersivefabrication.ImmersiveFabrication;
-import mctmods.immersivefabrication.common.multiblocks.stone.StoneActivePartBlock;
 import mctmods.immersivefabrication.common.util.FluidTanks;
 import mctmods.immersivefabrication.common.util.GuiUse;
 import mctmods.immersivefabrication.common.util.StoneDoor;
@@ -15,6 +14,7 @@ import mctmods.immersivefabrication.core.registration.IFabMultiblocks;
 import com.immersiveconvergence.api.multiblock.ClearTankRegistry;
 import com.immersiveconvergence.api.multiblock.IFluidOutputPump;
 import com.immersiveconvergence.api.multiblock.MultiblockPOIHelper;
+import com.immersiveconvergence.api.multiblock.MultiblockPartBlockNonMirrorActive;
 import com.immersiveconvergence.api.multiblock.PoIJSONSchema;
 import com.immersiveconvergence.api.multiblock.ShapeData;
 import com.immersiveconvergence.api.multiblock.blocks.component.IMultiblockComponent;
@@ -117,7 +117,7 @@ public class TarStillLogic implements IMultiblockLogic<TarStillLogic.State>, ISe
         changed |= state.creosote.getFluidAmount() > 0 && ICFluidUtils.fillFluidContainer(state.creosote, BUCKET_IN, BUCKET_OUT, state.slots);
         pumpOutputs(ctx);
         boolean active = state.isActive();
-        StoneActivePartBlock.show(ctx, DOOR_CELL, active);
+        MultiblockPartBlockNonMirrorActive.show(ctx, DOOR_CELL, active);
         if (active != wasActive || state.paused != wasPaused || result.consume || active && level.getGameTime() % 8 == 0) { ctx.requestMasterBESync(); }
         if (changed || active) { ctx.markMasterDirty(); }
     }
