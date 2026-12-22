@@ -16,6 +16,8 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
+import org.lwjgl.input.Mouse;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -59,13 +61,34 @@ public class GuiColloidalMixer extends GuiICContainerBase {
     private static final float ARM_SPEED = 9f;
     private static final float VESSEL_TINT = 0.4f;
     private final TileEntityColloidalMixerMaster tile;
+    private final ColloidalMixerKeySpread keySpread;
     private float armAngle;
 
     public GuiColloidalMixer(InventoryPlayer inventoryPlayer, TileEntityColloidalMixerMaster tile) {
         super(new ContainerColloidalMixer(inventoryPlayer, tile));
         this.tile = tile;
+        keySpread = new ColloidalMixerKeySpread(tile, (ContainerColloidalMixer) inventorySlots);
         xSize = PANEL_W;
         ySize = PANEL_H;
+    }
+
+    @Override public void handleMouseInput() throws IOException {
+        super.handleMouseInput();
+        int x = Mouse.getEventX() * width / mc.displayWidth;
+        int y = height - Mouse.getEventY() * height / mc.displayHeight - 1;
+        keySpread.wheel(x - guiLeft, y - guiTop, Mouse.getEventDWheel());
+    }
+
+    @Override protected void mouseClicked(int mouseX, int mouseY, int mouseButton) throws IOException {
+        if (!keySpread.press(mouseX - guiLeft, mouseY - guiTop, mouseButton)) { super.mouseClicked(mouseX, mouseY, mouseButton); }
+    }
+
+    @Override protected void mouseClickMove(int mouseX, int mouseY, int clickedMouseButton, long timeSinceLastClick) {
+        if (!keySpread.drag(mouseY - guiTop)) { super.mouseClickMove(mouseX, mouseY, clickedMouseButton, timeSinceLastClick); }
+    }
+
+    @Override protected void mouseReleased(int mouseX, int mouseY, int state) {
+        if (!keySpread.release(state)) { super.mouseReleased(mouseX, mouseY, state); }
     }
 
     @Override public void updateScreen() {
@@ -85,6 +108,7 @@ public class GuiColloidalMixer extends GuiICContainerBase {
         if (status == ColloidalMixerStatus.WRONG_FLUID_2) { drawOutline(TANK2_X); }
         drawVessel(partialTicks);
         ICClientUtils.drawFillUp(this, POWER_X, POWER_Y, POWER_U, 0, POWER_W, POWER_H, tile.energyStorage.getEnergyStored() / (float) TileEntityColloidalMixerMaster.ENERGY_CAPACITY);
+        keySpread.draw(this, guiLeft, guiTop, mouseX - guiLeft, mouseY - guiTop);
     }
 
     private void drawTank(@Nullable FluidStack fluid, int frameX) {
@@ -166,7 +190,8 @@ public class GuiColloidalMixer extends GuiICContainerBase {
     @Override protected void renderHoveredToolTip(int mouseX, int mouseY) {
         super.renderHoveredToolTip(mouseX, mouseY);
         List<String> lines = new ArrayList<>();
-        if (hoversInside(TANK1_X, IFabGuiPainter.FLUID_W, mouseX, mouseY)) { ICClientUtils.addFluidTooltip(tile.getTank1().getFluid(), lines, TileEntityColloidalMixerMaster.INPUT_TANK); }
+        if (keySpread.covers(mouseX - guiLeft, mouseY - guiTop)) { keySpread.addTooltip(mouseX - guiLeft, mouseY - guiTop, lines); }
+        else if (hoversInside(TANK1_X, IFabGuiPainter.FLUID_W, mouseX, mouseY)) { ICClientUtils.addFluidTooltip(tile.getTank1().getFluid(), lines, TileEntityColloidalMixerMaster.INPUT_TANK); }
         else if (hoversInside(TANK2_X, IFabGuiPainter.FLUID_W, mouseX, mouseY)) {
             boolean locked = tile.isSecondTankLocked();
             FluidStack held = tile.getTank2().getFluid();

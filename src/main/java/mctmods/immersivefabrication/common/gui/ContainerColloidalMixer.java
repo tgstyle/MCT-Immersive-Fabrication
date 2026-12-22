@@ -16,8 +16,6 @@ import javax.annotation.Nonnull;
 
 public class ContainerColloidalMixer extends ICContainerBase<TileEntityColloidalMixerMaster> {
     private static final int ENERGY_PROPERTY = 0;
-    private static final int KEY_X = 21;
-    private static final int KEY_Y = 27;
     private static final int INGREDIENT_X = 53;
     private static final int INGREDIENT_Y = 15;
     private static final int INGREDIENT_COLUMNS = 4;
@@ -25,14 +23,18 @@ public class ContainerColloidalMixer extends ICContainerBase<TileEntityColloidal
     private static final int INGREDIENT_PITCH_Y = 23;
     private static final int PLAYER_Y = 140;
     private int sentEnergy;
+    private boolean spreadOpen;
 
     public ContainerColloidalMixer(InventoryPlayer inventoryPlayer, TileEntityColloidalMixerMaster tile) {
         super(inventoryPlayer, tile);
-        slotCount = TileEntityColloidalMixerMaster.SLOTS;
-        addSlotToContainer(new MixerSlot(TileEntityColloidalMixerMaster.KEY_SLOT, KEY_X, KEY_Y));
-        for (int i = 0; i < TileEntityColloidalMixerMaster.INGREDIENT_SLOTS; i++) { addSlotToContainer(new MixerSlot(TileEntityColloidalMixerMaster.FIRST_INGREDIENT + i, INGREDIENT_X + i % INGREDIENT_COLUMNS * INGREDIENT_PITCH_X, INGREDIENT_Y + i / INGREDIENT_COLUMNS * INGREDIENT_PITCH_Y)); }
+        slotCount = TileEntityColloidalMixerMaster.INGREDIENT_SLOTS;
+        for (int i = 0; i < TileEntityColloidalMixerMaster.INGREDIENT_SLOTS; i++) { addSlotToContainer(new MixerSlot(i, INGREDIENT_X + i % INGREDIENT_COLUMNS * INGREDIENT_PITCH_X, INGREDIENT_Y + i / INGREDIENT_COLUMNS * INGREDIENT_PITCH_Y)); }
         for (Slot slot : ICContainerSlots.playerInventorySlots(inventoryPlayer, PLAYER_Y)) { addSlotToContainer(slot); }
     }
+
+    public boolean isSpreadOpen() { return spreadOpen; }
+
+    public void setSpreadOpen(boolean open) { spreadOpen = open; }
 
     @Override @Nonnull public ItemStack transferStackInSlot(@Nonnull EntityPlayer player, int index) {
         if (index < slotCount) { return super.transferStackInSlot(player, index); }
@@ -75,5 +77,7 @@ public class ContainerColloidalMixer extends ICContainerBase<TileEntityColloidal
         @Override public boolean isItemValid(@Nonnull ItemStack stack) { return tile.isStackValid(getSlotIndex(), stack); }
 
         @Override public int getSlotStackLimit() { return tile.getSlotLimit(getSlotIndex()); }
+
+        @SideOnly(Side.CLIENT) @Override public boolean isEnabled() { return !spreadOpen; }
     }
 }

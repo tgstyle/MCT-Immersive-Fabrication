@@ -16,14 +16,15 @@ public final class ColloidalMixerRecipe {
     public static final int MAX_ENERGY = 1600000;
     private static final int MAX_ITEM_AMOUNT = 64;
     private static final int MAX_FLUID_AMOUNT = 8000;
+    private final String id;
     private final ICIngredient key;
     private final List<ICIngredient> items;
     private final List<FluidStack> fluids;
     private final Fluid output;
     private final int energy;
 
-    public ColloidalMixerRecipe(ICIngredient key, List<ICIngredient> items, List<FluidStack> fluids, Fluid output, int energy) {
-        if (key == null || !FluidRegistry.isFluidRegistered(output) || items.size() > MAX_ITEMS || fluids.isEmpty() || fluids.size() > MAX_FLUIDS || energy < 0 || energy > MAX_ENERGY) { throw new IllegalArgumentException("Invalid colloidal mixer recipe"); }
+    public ColloidalMixerRecipe(String id, ICIngredient key, List<ICIngredient> items, List<FluidStack> fluids, Fluid output, int energy) {
+        if (id == null || id.isEmpty() || key == null || !FluidRegistry.isFluidRegistered(output) || items.size() > MAX_ITEMS || fluids.isEmpty() || fluids.size() > MAX_FLUIDS || energy < 0 || energy > MAX_ENERGY) { throw new IllegalArgumentException("Invalid colloidal mixer recipe"); }
         for (ICIngredient item : items) {
             if (item.inputSize <= 0 || item.inputSize > MAX_ITEM_AMOUNT) { throw new IllegalArgumentException("Invalid colloidal mixer item amount"); }
         }
@@ -31,12 +32,15 @@ public final class ColloidalMixerRecipe {
             if (fluid == null || fluid.amount <= 0 || fluid.amount > MAX_FLUID_AMOUNT) { throw new IllegalArgumentException("Invalid colloidal mixer fluid amount"); }
         }
         if (fluids.size() == MAX_FLUIDS && fluids.get(0).getFluid() == fluids.get(1).getFluid()) { throw new IllegalArgumentException("Colloidal mixer input fluids must differ"); }
+        this.id = id;
         this.key = key;
         this.items = Collections.unmodifiableList(new ArrayList<>(items));
         this.fluids = Collections.unmodifiableList(new ArrayList<>(fluids));
         this.output = output;
         this.energy = energy;
     }
+
+    public String getId() { return id; }
 
     public ICIngredient getKey() { return key; }
 
@@ -53,8 +57,6 @@ public final class ColloidalMixerRecipe {
         if (example.getMetadata() == OreDictionary.WILDCARD_VALUE) { example.setItemDamage(0); }
         return example;
     }
-
-    public boolean matchesKey(ItemStack stack) { return key.matchesItemStackIgnoringSize(stack); }
 
     public boolean usesFluid(Fluid fluid) {
         for (FluidStack input : fluids) {

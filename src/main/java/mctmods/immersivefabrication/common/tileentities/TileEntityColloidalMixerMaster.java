@@ -4,6 +4,7 @@ import mctmods.immersivefabrication.common.recipes.ColloidalMixerRecipe;
 import mctmods.immersivefabrication.common.recipes.ColloidalMixerRecipes;
 import mctmods.immersivefabrication.common.util.SpinAngle;
 
+import com.immersiveconvergence.api.network.ITileSyncReceiver;
 import com.immersiveconvergence.api.util.ICFluidTank;
 import com.immersiveconvergence.api.util.ICInventoryHandler;
 import com.immersiveconvergence.api.util.ICUtils;
@@ -28,23 +29,20 @@ import java.util.List;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
-public class TileEntityColloidalMixerMaster extends TileEntityColloidalMixerSlave implements ICFluidTank.TankListener {
-    public static final int KEY_SLOT = 0;
-    public static final int FIRST_INGREDIENT = 1;
+public class TileEntityColloidalMixerMaster extends TileEntityColloidalMixerSlave implements ICFluidTank.TankListener, ITileSyncReceiver {
     public static final int INGREDIENT_SLOTS = 8;
-    public static final int SLOTS = FIRST_INGREDIENT + INGREDIENT_SLOTS;
     public static final int INPUT_TANK = 8000;
     public static final int VESSEL = 8000;
     public static final int BUCKET = 1000;
     public static final int BATCH_TICKS = 800;
     private static final int SYNC_INTERVAL = 8;
-    private NonNullList<ItemStack> inventory = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
+    private NonNullList<ItemStack> inventory = NonNullList.withSize(INGREDIENT_SLOTS, ItemStack.EMPTY);
     private final ICFluidTank tank1 = new ICFluidTank(INPUT_TANK, this);
     private final ICFluidTank tank2 = new ICFluidTank(INPUT_TANK, this);
     private final ICFluidTank vessel = new ICFluidTank(VESSEL, this);
     private final IFluidTank[] internalTanks = {tank1, tank2, vessel};
     private final IFluidTank[] inputView = {tank1, tank2};
-    private final ICInventoryHandler itemInput = new ICInventoryHandler(INGREDIENT_SLOTS, this, FIRST_INGREDIENT, true, false);
+    private final ICInventoryHandler itemInput = new ICInventoryHandler(INGREDIENT_SLOTS, this, 0, true, false);
     private final List<FluidStack> batchInputs = new ArrayList<>();
     @Nullable private FluidStack batchOutput;
     private int batchEnergy;
@@ -52,6 +50,7 @@ public class TileEntityColloidalMixerMaster extends TileEntityColloidalMixerSlav
     private ColloidalMixerStatus status = ColloidalMixerStatus.NO_KEY;
     private ItemStack statusItem = ItemStack.EMPTY;
     private String statusFluid = "";
+    private String recipeId = "";
     private final SpinAngle arm = new SpinAngle(9.0D);
     private final SpinAngle swirl = new SpinAngle(3.0D);
 
@@ -70,7 +69,7 @@ public class TileEntityColloidalMixerMaster extends TileEntityColloidalMixerSlav
 
     @Override protected boolean canFillTankFrom(int iTank, @Nonnull EnumFacing side, @Nonnull FluidStack resource, BlockPos position) {
         if (!isPoI("fluid_input0", side, position)) { return false; }
-        ColloidalMixerRecipe recipe = recipe();
+        ColloidalMixerRecipe recipe = getPickedRecipe();
         return recipe != null && recipe.usesFluid(resource.getFluid()) && iTank == targetTank(recipe, resource.getFluid());
     }
 
@@ -88,7 +87,7 @@ public class TileEntityColloidalMixerMaster extends TileEntityColloidalMixerSlav
     }
 
     private void start() {
-        ColloidalMixerRecipe recipe = recipe();
+        ColloidalMixerRecipe recipe = getPickedRecipe();
         if (vessel.getFluidAmount() > 0) {
             report(ColloidalMixerStatus.WAITING_DRAIN);
             return;
@@ -102,7 +101,7 @@ public class TileEntityColloidalMixerMaster extends TileEntityColloidalMixerSlav
             report(wrong == 1 ? ColloidalMixerStatus.WRONG_FLUID_1 : ColloidalMixerStatus.WRONG_FLUID_2);
             return;
         }
-        List<ItemStack> stock = inventory.subList(FIRST_INGREDIENT, SLOTS);
+        List<ItemStack> stock = inventory;
         int[] take = new int[INGREDIENT_SLOTS];
         int missing = recipe.allot(stock, 1, take);
         if (missing >= 0) {
@@ -133,7 +132,7 @@ public class TileEntityColloidalMixerMaster extends TileEntityColloidalMixerSlav
             return;
         }
         for (int slot = 0; slot < INGREDIENT_SLOTS; slot++) {
-            if (take[slot] > 0) { ICUtils.modifyInvStackSize(inventory, FIRST_INGREDIENT + slot, -take[slot]); }
+            if (take[slot] > 0) { ICUtils.modifyInvStackSize(inventory, slot, -take[slot]); }
         }
         batchInputs.clear();
         for (FluidStack fluid : recipe.getFluids()) {
@@ -144,7 +143,7 @@ public class TileEntityColloidalMixerMaster extends TileEntityColloidalMixerSlav
         batchEnergy = energy;
         progress = 0;
         report(ColloidalMixerStatus.RUNNING);
-        doGraphicalUpdates(FIRST_INGREDIENT);
+        doGraphicalUpdates(0);
     }
 
     private void mix() {
@@ -189,7 +188,7 @@ public class TileEntityColloidalMixerMaster extends TileEntityColloidalMixerSlav
         requestClientSync();
     }
 
-    @Nullable private ColloidalMixerRecipe recipe() { return ColloidalMixerRecipes.byKey(inventory.get(KEY_SLOT)); }
+    @Nullable public ColloidalMixerRecipe getPickedRecipe() { return ColloidalMixerRecipes.byId(recipeId); }
 
     private static boolean holds(ICFluidTank tank, Fluid fluid) {
         FluidStack stack = tank.getFluid();
@@ -230,7 +229,7 @@ public class TileEntityColloidalMixerMaster extends TileEntityColloidalMixerSlav
     }
 
     @Override protected int clearInputTanks() {
-        ColloidalMixerRecipe recipe = recipe();
+        ColloidalMixerRecipe recipe = getPickedRecipe();
         boolean unused = foreign(recipe, tank1) || foreign(recipe, tank2);
         int cleared = 0;
         for (ICFluidTank tank : new ICFluidTank[]{tank1, tank2}) {
@@ -256,17 +255,26 @@ public class TileEntityColloidalMixerMaster extends TileEntityColloidalMixerSlav
 
     @Override public NonNullList<ItemStack> getInventory() { return inventory; }
 
+    @Override public void receiveMessageFromClient(NBTTagCompound message) {
+        if (!message.hasKey("recipe", 8)) { return; }
+        String id = message.getString("recipe");
+        if (id.equals(recipeId) || !id.isEmpty() && ColloidalMixerRecipes.byId(id) == null) { return; }
+        recipeId = id;
+        doGraphicalUpdates(0);
+    }
+
+    @Override public void receiveMessageFromServer(NBTTagCompound message) {}
+
     @Override public boolean isStackValid(int slot, ItemStack stack) {
-        if (slot == KEY_SLOT) { return ColloidalMixerRecipes.byKey(stack) != null; }
-        ColloidalMixerRecipe recipe = recipe();
-        if (recipe == null || slot < FIRST_INGREDIENT || slot >= SLOTS) { return false; }
+        ColloidalMixerRecipe recipe = getPickedRecipe();
+        if (recipe == null || slot < 0 || slot >= INGREDIENT_SLOTS) { return false; }
         if (ItemHandlerHelper.canItemStacksStack(stack, inventory.get(slot))) { return recipe.accepts(stack, Collections.emptyList()); }
-        List<ItemStack> others = new ArrayList<>(inventory.subList(FIRST_INGREDIENT, SLOTS));
-        others.set(slot - FIRST_INGREDIENT, ItemStack.EMPTY);
+        List<ItemStack> others = new ArrayList<>(inventory);
+        others.set(slot, ItemStack.EMPTY);
         return recipe.accepts(stack, others);
     }
 
-    @Override public int getSlotLimit(int slot) { return slot == KEY_SLOT ? 1 : 64; }
+    @Override public int getSlotLimit(int slot) { return 64; }
 
     @Override public void writeCustomNBT(@Nonnull NBTTagCompound nbt, boolean descPacket) {
         super.writeCustomNBT(nbt, descPacket);
@@ -277,6 +285,7 @@ public class TileEntityColloidalMixerMaster extends TileEntityColloidalMixerSlav
         nbt.setInteger("status", status.ordinal());
         if (!statusItem.isEmpty()) { nbt.setTag("statusItem", statusItem.writeToNBT(new NBTTagCompound())); }
         nbt.setString("statusFluid", statusFluid);
+        if (!recipeId.isEmpty()) { nbt.setString("recipe", recipeId); }
         if (batchOutput == null) { return; }
         nbt.setTag("batchOutput", batchOutput.writeToNBT(new NBTTagCompound()));
         for (int i = 0; i < batchInputs.size(); i++) { nbt.setTag("batchInput" + i, batchInputs.get(i).writeToNBT(new NBTTagCompound())); }
@@ -286,13 +295,14 @@ public class TileEntityColloidalMixerMaster extends TileEntityColloidalMixerSlav
 
     @Override public void readCustomNBT(@Nonnull NBTTagCompound nbt, boolean descPacket) {
         super.readCustomNBT(nbt, descPacket);
-        inventory = ICUtils.readInventory(nbt.getTagList("inventory", 10), SLOTS);
+        inventory = ICUtils.readInventory(nbt.getTagList("inventory", 10), INGREDIENT_SLOTS);
         readTank(tank1, nbt.getCompoundTag("tank1"));
         readTank(tank2, nbt.getCompoundTag("tank2"));
         readTank(vessel, nbt.getCompoundTag("vessel"));
         status = ColloidalMixerStatus.byIndex(nbt.getInteger("status"));
         statusItem = nbt.hasKey("statusItem", 10) ? new ItemStack(nbt.getCompoundTag("statusItem")) : ItemStack.EMPTY;
         statusFluid = nbt.getString("statusFluid");
+        recipeId = nbt.getString("recipe");
         clearBatch();
         FluidStack output = FluidStack.loadFluidStackFromNBT(nbt.getCompoundTag("batchOutput"));
         if (output == null || output.amount <= 0) { return; }
@@ -345,7 +355,7 @@ public class TileEntityColloidalMixerMaster extends TileEntityColloidalMixerSlav
     public String getStatusFluid() { return statusFluid; }
 
     public boolean isSecondTankLocked() {
-        ColloidalMixerRecipe recipe = recipe();
+        ColloidalMixerRecipe recipe = getPickedRecipe();
         return recipe != null && recipe.getFluids().size() == 1 && !holds(tank2, recipe.getFluids().get(0).getFluid());
     }
 }

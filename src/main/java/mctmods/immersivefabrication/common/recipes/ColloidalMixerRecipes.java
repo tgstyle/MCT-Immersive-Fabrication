@@ -19,21 +19,17 @@ public final class ColloidalMixerRecipes {
 
     private ColloidalMixerRecipes() {}
 
-    public static boolean register(ColloidalMixerRecipe recipe) {
-        for (ItemStack key : recipe.getKey().getStackList()) {
-            if (byKey(key) != null) {
-                ImmersiveFabrication.LOGGER.warn("Colloidal mixer recipe rejected, its key is already used: {}", key);
-                return false;
-            }
+    public static void register(ColloidalMixerRecipe recipe) {
+        if (byId(recipe.getId()) != null) {
+            ImmersiveFabrication.LOGGER.warn("Colloidal mixer recipe rejected, its id is already used: {}", recipe.getId());
+            return;
         }
         RECIPES.add(recipe);
-        return true;
     }
 
-    @Nullable public static ColloidalMixerRecipe byKey(ItemStack stack) {
-        if (stack.isEmpty()) { return null; }
+    @Nullable public static ColloidalMixerRecipe byId(String id) {
         for (ColloidalMixerRecipe recipe : RECIPES) {
-            if (recipe.matchesKey(stack)) { return recipe; }
+            if (recipe.getId().equals(id)) { return recipe; }
         }
         return null;
     }
@@ -46,6 +42,6 @@ public final class ColloidalMixerRecipes {
             ImmersiveFabrication.LOGGER.warn("No concrete fluid, the colloidal mixer concrete recipe is not registered");
             return;
         }
-        register(new ColloidalMixerRecipe(new ICIngredient(new ItemStack(Items.CLAY_BALL)), Arrays.asList(new ICIngredient("sand", 4), new ICIngredient("gravel", 2), new ICIngredient(new ItemStack(Items.CLAY_BALL, 2))), Collections.singletonList(new FluidStack(FluidRegistry.WATER, 1000)), concrete, 6400));
+        register(new ColloidalMixerRecipe(ImmersiveFabrication.MODID + ":concrete", new ICIngredient(new ItemStack(Items.CLAY_BALL)), Arrays.asList(new ICIngredient("sand", 4), new ICIngredient("gravel", 2), new ICIngredient(new ItemStack(Items.CLAY_BALL, 2))), Collections.singletonList(new FluidStack(FluidRegistry.WATER, 1000)), concrete, 6400));
     }
 }
