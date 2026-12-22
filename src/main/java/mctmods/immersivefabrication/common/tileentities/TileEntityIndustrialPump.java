@@ -3,6 +3,7 @@ package mctmods.immersivefabrication.common.tileentities;
 import mctmods.immersivefabrication.common.blocks.metal.structure.StructureBlock;
 import mctmods.immersivefabrication.common.util.PumpFaces;
 import mctmods.immersivefabrication.common.util.PumpSources;
+import mctmods.immersivefabrication.common.util.SpinAngle;
 import mctmods.immersivefabrication.core.config.IFabCommonConfig;
 
 import com.immersiveconvergence.api.block.ICSideConfig;
@@ -58,8 +59,7 @@ public class TileEntityIndustrialPump extends ICTileEntityBase implements ITicka
     private boolean active;
     private EnumFacing facing = EnumFacing.NORTH;
     private long lastMoved = -ACTIVE_HOLD - 1;
-    private float angle;
-    private double spinStamp = Double.NaN;
+    private final SpinAngle spin = new SpinAngle(DEGREES_PER_TICK);
     @Nullable private ICFluxWrapper wrapper;
 
     public TileEntityIndustrialPump asDummy() {
@@ -106,11 +106,7 @@ public class TileEntityIndustrialPump extends ICTileEntityBase implements ITicka
         else if (block.isPumpTop(world.getBlockState(pos.up()))) { world.setBlockToAir(pos.up()); }
     }
 
-    public float spinAngle(double time) {
-        if (!Double.isNaN(spinStamp) && active) { angle = (float)((angle + Math.max(0.0D, time - spinStamp) * DEGREES_PER_TICK) % 360.0D); }
-        spinStamp = time;
-        return angle;
-    }
+    public float spinAngle(double time) { return spin.advance(time, active); }
 
     @SideOnly(Side.CLIENT) @Override @Nonnull public AxisAlignedBB getRenderBoundingBox() { return new AxisAlignedBB(pos, pos.add(1, 2, 1)); }
 

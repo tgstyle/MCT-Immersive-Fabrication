@@ -1,6 +1,6 @@
 package mctmods.immersivefabrication.common.util;
 
-import mctmods.immersivefabrication.common.multiblocks.stone.StoneMultiblock;
+import mctmods.immersivefabrication.common.multiblocks.IFabMultiblock;
 
 import com.immersiveconvergence.api.multiblock.ICMultiblock;
 import com.immersiveconvergence.api.multiblock.MultiblockRegistry;
@@ -15,7 +15,7 @@ import java.util.Arrays;
 import java.util.Collection;
 
 public final class StoneMultiblocks {
-    private static final Collection<String> NAMES = Arrays.asList("IFab:CokeOven", "IFab:TarStill", "IFab:ReverberatoryFurnace");
+    private static final Collection<String> NAMES = Arrays.asList("IFab:CokeOven", "IFab:TarStill", "IFab:ReverberatoryFurnace", "IFab:ColloidalMixer");
 
     private StoneMultiblocks() {}
 
@@ -23,7 +23,7 @@ public final class StoneMultiblocks {
 
     public static boolean isTrigger(World world, BlockPos pos) {
         for (ICMultiblock multiblock : MultiblockRegistry.getMultiblocks()) {
-            if (multiblock instanceof StoneMultiblock && multiblock.isBlockTrigger(world.getBlockState(pos))) { return true; }
+            if (multiblock instanceof IFabMultiblock && multiblock.isBlockTrigger(world.getBlockState(pos))) { return true; }
         }
         return false;
     }

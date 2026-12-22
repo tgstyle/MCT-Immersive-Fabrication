@@ -1,9 +1,7 @@
 package mctmods.immersivefabrication.client.integration.jei.tarstill;
 
 import mctmods.immersivefabrication.client.integration.jei.IFabRecipeCategory;
-import mctmods.immersivefabrication.common.blocks.stone.types.StoneMultiblockType;
 import mctmods.immersivefabrication.common.recipes.TarStillRecipe;
-import mctmods.immersivefabrication.core.registration.IFabBlocks;
 
 import mezz.jei.api.IGuiHelper;
 import mezz.jei.api.gui.IDrawable;
@@ -14,7 +12,6 @@ import mezz.jei.api.ingredients.IIngredients;
 import mezz.jei.api.ingredients.VanillaTypes;
 import mezz.jei.api.recipe.IRecipeWrapper;
 import net.minecraft.client.Minecraft;
-import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 
 import javax.annotation.Nonnull;
@@ -34,7 +31,7 @@ public class TarStillCategory extends IFabRecipeCategory<TarStillRecipe, TarStil
     private final IDrawableAnimated arrow;
 
     public TarStillCategory(IGuiHelper helper) {
-        super(NAME, "tile.immersivefabrication.stone_multiblock.tar_still.name", background(helper, TEXTURE), TarStillRecipe.class, new ItemStack(IFabBlocks.stoneMultiblock, 1, StoneMultiblockType.TAR_STILL.getMeta()));
+        super(NAME, "tile.immersivefabrication.stone_multiblock.tar_still.name", background(helper, TEXTURE), TarStillRecipe.class);
         tankOverlay = tankOverlay(helper, TEXTURE);
         flame = helper.drawableBuilder(TEXTURE, 179, 1, 9, 12).buildAnimated(100, IDrawableAnimated.StartDirection.TOP, true);
         arrow = helper.drawableBuilder(TEXTURE, 196, 0, 21, 16).buildAnimated(120, IDrawableAnimated.StartDirection.LEFT, false);

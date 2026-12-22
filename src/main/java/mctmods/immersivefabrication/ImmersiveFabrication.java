@@ -1,6 +1,7 @@
 package mctmods.immersivefabrication;
 
 import mctmods.immersivefabrication.client.util.ItGuiPackInstaller;
+import mctmods.immersivefabrication.common.recipes.ColloidalMixerRecipes;
 import mctmods.immersivefabrication.core.config.IFabCommonConfig;
 import mctmods.immersivefabrication.core.proxy.CommonProxy;
 import mctmods.immersivefabrication.core.proxy.IFabGuiHandler;
@@ -55,6 +56,7 @@ import org.apache.logging.log4j.Logger;
     @EventHandler public void init(FMLInitializationEvent event) {
         IFabMultiblocks.register();
         IFabSmelting.register();
+        ColloidalMixerRecipes.registerDefaults();
         proxy.init();
     }
 

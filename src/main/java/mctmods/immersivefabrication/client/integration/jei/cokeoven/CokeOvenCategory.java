@@ -1,9 +1,7 @@
 package mctmods.immersivefabrication.client.integration.jei.cokeoven;
 
 import mctmods.immersivefabrication.client.integration.jei.IFabRecipeCategory;
-import mctmods.immersivefabrication.common.blocks.stone.types.StoneMultiblockType;
 import mctmods.immersivefabrication.common.recipes.CokeOvenRecipe;
-import mctmods.immersivefabrication.core.registration.IFabBlocks;
 
 import mezz.jei.api.IGuiHelper;
 import mezz.jei.api.gui.IDrawable;
@@ -15,7 +13,6 @@ import mezz.jei.api.ingredients.IIngredients;
 import mezz.jei.api.ingredients.VanillaTypes;
 import mezz.jei.api.recipe.IRecipeWrapper;
 import net.minecraft.client.Minecraft;
-import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fluids.FluidStack;
 
@@ -38,7 +35,7 @@ public class CokeOvenCategory extends IFabRecipeCategory<CokeOvenRecipe, CokeOve
     private final IDrawableAnimated arrow;
 
     public CokeOvenCategory(IGuiHelper helper) {
-        super(NAME, "tile.immersivefabrication.stone_multiblock.coke_oven.name", background(helper, TEXTURE), CokeOvenRecipe.class, new ItemStack(IFabBlocks.stoneMultiblock, 1, StoneMultiblockType.COKE_OVEN.getMeta()));
+        super(NAME, "tile.immersivefabrication.stone_multiblock.coke_oven.name", background(helper, TEXTURE), CokeOvenRecipe.class);
         tankOverlay = tankOverlay(helper, TEXTURE);
         arrow = helper.drawableBuilder(TEXTURE, 196, 0, 16, 22).buildAnimated(200, IDrawableAnimated.StartDirection.BOTTOM, false);
     }

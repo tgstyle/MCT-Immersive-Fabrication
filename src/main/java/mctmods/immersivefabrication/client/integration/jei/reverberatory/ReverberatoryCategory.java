@@ -1,10 +1,8 @@
 package mctmods.immersivefabrication.client.integration.jei.reverberatory;
 
 import mctmods.immersivefabrication.client.integration.jei.IFabRecipeCategory;
-import mctmods.immersivefabrication.common.blocks.stone.types.StoneMultiblockType;
 import mctmods.immersivefabrication.common.recipes.ReverberatoryRecipe;
 import mctmods.immersivefabrication.common.tileentities.TileEntityReverberatoryFurnaceMaster;
-import mctmods.immersivefabrication.core.registration.IFabBlocks;
 
 import mezz.jei.api.IGuiHelper;
 import mezz.jei.api.gui.IDrawableAnimated;
@@ -39,7 +37,7 @@ public class ReverberatoryCategory extends IFabRecipeCategory<ReverberatoryRecip
     private final IDrawableAnimated arrow;
 
     public ReverberatoryCategory(IGuiHelper helper) {
-        super(NAME, "tile.immersivefabrication.stone_multiblock.reverberatory_furnace.name", background(helper, TEXTURE), ReverberatoryRecipe.class, new ItemStack(IFabBlocks.stoneMultiblock, 1, StoneMultiblockType.REVERBERATORY_FURNACE.getMeta()));
+        super(NAME, "tile.immersivefabrication.stone_multiblock.reverberatory_furnace.name", background(helper, TEXTURE), ReverberatoryRecipe.class);
         flame = helper.drawableBuilder(TEXTURE, 179, 1, 9, 12).buildAnimated(100, IDrawableAnimated.StartDirection.TOP, true);
         arrow = helper.drawableBuilder(TEXTURE, 196, 0, 21, 16).buildAnimated(TileEntityReverberatoryFurnaceMaster.CYCLE_TICKS, IDrawableAnimated.StartDirection.LEFT, false);
     }

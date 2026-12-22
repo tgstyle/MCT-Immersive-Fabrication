@@ -34,10 +34,13 @@ import mctmods.immersivefabrication.common.blocks.stone.types.StoneDecorationTyp
 import mctmods.immersivefabrication.common.blocks.wooden.TreatedLogBlock;
 import mctmods.immersivefabrication.common.blocks.wooden.types.TreatedFenceType;
 import mctmods.immersivefabrication.common.blocks.wooden.types.TreatedWoodType;
+import mctmods.immersivefabrication.common.multiblocks.metal.MetalMultiblockBlock;
 import mctmods.immersivefabrication.common.multiblocks.stone.StoneMultiblockBlock;
 import mctmods.immersivefabrication.common.tileentities.TileEntityAnchor;
 import mctmods.immersivefabrication.common.tileentities.TileEntityCokeOvenMaster;
 import mctmods.immersivefabrication.common.tileentities.TileEntityCokeOvenSlave;
+import mctmods.immersivefabrication.common.tileentities.TileEntityColloidalMixerMaster;
+import mctmods.immersivefabrication.common.tileentities.TileEntityColloidalMixerSlave;
 import mctmods.immersivefabrication.common.tileentities.TileEntityFluidPipe;
 import mctmods.immersivefabrication.common.tileentities.TileEntityHeatingElement;
 import mctmods.immersivefabrication.common.tileentities.TileEntityIndustrialPump;
@@ -93,6 +96,7 @@ public final class IFabBlocks {
     public static TreatedLogBlock treatedLog;
     public static ICBlockBase<StructureType> structure;
     public static StoneMultiblockBlock stoneMultiblock;
+    public static MetalMultiblockBlock metalMultiblock;
     public static FlaxBlock flax;
     public static SteelLadderBlock steelLadder;
     public static TerminalLvBlock terminalLv;
@@ -134,6 +138,9 @@ public final class IFabBlocks {
         tile(TileEntityTarStillMaster.class, "tar_still");
         tile(TileEntityReverberatoryFurnaceSlave.class, "reverberatory_furnace_slave");
         tile(TileEntityReverberatoryFurnaceMaster.class, "reverberatory_furnace");
+        metalMultiblock = new MetalMultiblockBlock();
+        tile(TileEntityColloidalMixerSlave.class, "colloidal_mixer_slave");
+        tile(TileEntityColloidalMixerMaster.class, "colloidal_mixer");
         flax = new FlaxBlock();
         steelLadder = new SteelLadderBlock();
         strength(steelLadder, 3.0F, 15.0F);

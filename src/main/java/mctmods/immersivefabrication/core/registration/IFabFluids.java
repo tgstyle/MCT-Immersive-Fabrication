@@ -4,6 +4,7 @@ import com.immersiveconvergence.api.fluid.ICBlockFluid;
 import com.immersiveconvergence.api.fluid.ICFluids;
 
 import mctmods.immersivefabrication.ImmersiveFabrication;
+import mctmods.immersivefabrication.common.blocks.stone.ConcreteFluidBlock;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
@@ -15,6 +16,7 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 
 @EventBusSubscriber(modid = ImmersiveFabrication.MODID)
 public final class IFabFluids {
@@ -22,6 +24,7 @@ public final class IFabFluids {
     public static Fluid creosote;
     public static Fluid biodiesel;
     public static Fluid coalGas;
+    public static Fluid concrete;
 
     private IFabFluids() {}
 
@@ -29,12 +32,15 @@ public final class IFabFluids {
         creosote = fluid("creosote", 1100, 3000, 40, 400, false);
         biodiesel = fluid("biodiesel", 789, 1000, 60, 200, false);
         coalGas = fluid("coal_gas", -700, 800, 100, 300, true);
+        concrete = fluid("concrete", 2400, 4000, false, ConcreteFluidBlock::new);
     }
 
-    private static Fluid fluid(String name, int density, int viscosity, int flammability, int fireSpread, boolean gaseous) {
+    private static Fluid fluid(String name, int density, int viscosity, int flammability, int fireSpread, boolean gaseous) { return fluid(name, density, viscosity, gaseous, fluid -> new ICBlockFluid(fluid, Material.WATER, ImmersiveFabrication.MODID, "fluid_" + name).setFlammability(flammability, fireSpread)); }
+
+    private static Fluid fluid(String name, int density, int viscosity, boolean gaseous, Function<Fluid, ICBlockFluid> block) {
         boolean fresh = !FluidRegistry.isFluidRegistered(name);
         Fluid fluid = ICFluids.register(ImmersiveFabrication.MODID, name, density, viscosity, gaseous);
-        if (fresh) { BLOCKS.add(new ICBlockFluid(fluid, Material.WATER, ImmersiveFabrication.MODID, "fluid_" + name).setFlammability(flammability, fireSpread)); }
+        if (fresh) { BLOCKS.add(block.apply(fluid)); }
         return fluid;
     }
 

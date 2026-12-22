@@ -74,6 +74,7 @@ public final class IFabModels {
     private static final String REVERBERATORY_ACTIVE_TEXTURE = ImmersiveFabrication.MODID + ":multiblock/stone/reverberatory_furnace_active";
     private static final String TAR_STILL_ACTIVE_TEXTURE = ImmersiveFabrication.MODID + ":multiblock/stone/tar_still_active";
     private static final String TAR_STILL_DOOR = ICObjParts.part("door");
+    private static final String COLLOIDAL_MIXER_ARM = ICObjParts.part("arm");
     private static final String CUBE_ACTIVE = ICObjParts.part("active");
     private static final String COKE_OVEN_BODY = ICObjParts.part("body");
     private static final String COKE_OVEN_DOOR = ICObjParts.BODY;
@@ -130,29 +131,34 @@ public final class IFabModels {
     }
 
     @SubscribeEvent(priority = EventPriority.HIGH) public static void bakeCokeOven(ModelBakeEvent event) {
-        IModel model = bakeStone(event, "block/multiblock/stone/coke_oven/coke_oven.obj", "stone_multiblock_coke_oven", ImmutableSet.of(COKE_OVEN_BODY), ImmutableMap.of(COKE_OVEN_MATERIAL, COKE_OVEN_ACTIVE_TEXTURE));
+        IModel model = bakeMultiblock(event, IFabBlocks.stoneMultiblock, "block/multiblock/stone/coke_oven/coke_oven.obj", "stone_multiblock_coke_oven", ImmutableSet.of(COKE_OVEN_BODY), ImmutableMap.of(COKE_OVEN_MATERIAL, COKE_OVEN_ACTIVE_TEXTURE));
         event.getModelRegistry().putObject(cokeOvenDoor(false), ICObjParts.bake(model, COKE_OVEN_DOOR, part -> Optional.empty()));
         event.getModelRegistry().putObject(cokeOvenDoor(true), ICObjParts.bake(model.retexture(ImmutableMap.of(COKE_OVEN_MATERIAL, COKE_OVEN_ACTIVE_TEXTURE)), COKE_OVEN_DOOR, part -> Optional.empty()));
     }
 
     @SubscribeEvent(priority = EventPriority.HIGH) public static void bakeTarStill(ModelBakeEvent event) {
-        IModel model = bakeStone(event, "block/multiblock/stone/tar_still/tar_still.obj", "stone_multiblock_tar_still", ImmutableSet.of(ICObjParts.BODY, CUBE_ACTIVE), ImmutableMap.of("#cube_active", TAR_STILL_ACTIVE_TEXTURE));
+        IModel model = bakeMultiblock(event, IFabBlocks.stoneMultiblock, "block/multiblock/stone/tar_still/tar_still.obj", "stone_multiblock_tar_still", ImmutableSet.of(ICObjParts.BODY, CUBE_ACTIVE), ImmutableMap.of("#cube_active", TAR_STILL_ACTIVE_TEXTURE));
         event.getModelRegistry().putObject(tarStillDoor(), ICObjParts.bake(model, TAR_STILL_DOOR, part -> Optional.empty()));
     }
 
     @SubscribeEvent(priority = EventPriority.HIGH) public static void bakeReverberatoryFurnace(ModelBakeEvent event) {
-        IModel model = bakeStone(event, "block/multiblock/stone/reverberatory_furnace/reverberatory_furnace.obj", "stone_multiblock_reverberatory_furnace", ImmutableSet.of(ICObjParts.BODY, CUBE_ACTIVE), ImmutableMap.of("#cube_active", REVERBERATORY_ACTIVE_TEXTURE));
+        IModel model = bakeMultiblock(event, IFabBlocks.stoneMultiblock, "block/multiblock/stone/reverberatory_furnace/reverberatory_furnace.obj", "stone_multiblock_reverberatory_furnace", ImmutableSet.of(ICObjParts.BODY, CUBE_ACTIVE), ImmutableMap.of("#cube_active", REVERBERATORY_ACTIVE_TEXTURE));
         Set<String> door = ImmutableSet.of(REVERBERATORY_DOOR, REVERBERATORY_DOOR_ACTIVE);
         event.getModelRegistry().putObject(reverberatoryDoor(false), bakeParts(model, door, part -> Optional.empty()));
         event.getModelRegistry().putObject(reverberatoryDoor(true), bakeParts(model.retexture(ImmutableMap.of("#cube_door_active", REVERBERATORY_ACTIVE_TEXTURE)), door, part -> Optional.empty()));
     }
 
+    @SubscribeEvent(priority = EventPriority.HIGH) public static void bakeColloidalMixer(ModelBakeEvent event) {
+        IModel model = bakeMultiblock(event, IFabBlocks.metalMultiblock, "block/multiblock/metal/colloidal_mixer/colloidal_mixer.obj", "metal_multiblock_colloidal_mixer", ImmutableSet.of(ICObjParts.BODY), ImmutableMap.of());
+        event.getModelRegistry().putObject(colloidalMixerArm(), ICObjParts.bake(model, COLLOIDAL_MIXER_ARM, part -> Optional.empty()));
+    }
+
     private static IBakedModel bakeParts(IModel model, Set<String> parts, IModelState rest) { return model.bake(ICObjParts.only(parts, rest), DefaultVertexFormats.ITEM, ModelLoader.defaultTextureGetter()); }
 
-    private static IModel bakeStone(ModelBakeEvent event, String objPath, String blockstate, Set<String> parts, Map<String, String> activeTextures) {
+    private static IModel bakeMultiblock(ModelBakeEvent event, Block block, String objPath, String blockstate, Set<String> parts, Map<String, String> activeTextures) {
         IModel model = ICObjParts.obj(new ResourceLocation(ImmersiveFabrication.MODID, objPath));
         IModel lit = activeTextures.isEmpty() ? model : model.retexture(ImmutableMap.copyOf(activeTextures));
-        ResourceLocation name = Objects.requireNonNull(IFabBlocks.stoneMultiblock.getRegistryName());
+        ResourceLocation name = Objects.requireNonNull(block.getRegistryName());
         IRegistry<ModelResourceLocation, IBakedModel> registry = event.getModelRegistry();
         Map<List<Object>, IBakedModel> bodies = new HashMap<>();
         for (ModelResourceLocation key : new ArrayList<>(registry.getKeys())) {
@@ -167,6 +173,10 @@ public final class IFabModels {
         }
         return model;
     }
+
+    private static ModelResourceLocation colloidalMixerArm() { return new ModelResourceLocation(Objects.requireNonNull(IFabBlocks.metalMultiblock.getRegistryName()), "inventory,type=colloidal_mixer_arm"); }
+
+    public static List<BakedQuad> colloidalMixerArmQuads() { return Minecraft.getMinecraft().getRenderItem().getItemModelMesher().getModelManager().getModel(colloidalMixerArm()).getQuads(null, null, 0L); }
 
     private static ModelResourceLocation cokeOvenDoor(boolean active) { return new ModelResourceLocation(Objects.requireNonNull(IFabBlocks.stoneMultiblock.getRegistryName()), "inventory,type=coke_oven_door" + (active ? "_active" : "")); }
 

@@ -2,19 +2,23 @@ package mctmods.immersivefabrication.core.proxy;
 
 import mctmods.immersivefabrication.ImmersiveFabrication;
 import mctmods.immersivefabrication.client.gui.GuiCokeOven;
+import mctmods.immersivefabrication.client.gui.GuiColloidalMixer;
 import mctmods.immersivefabrication.client.gui.GuiReverberatoryFurnace;
 import mctmods.immersivefabrication.client.gui.GuiTarStill;
 import mctmods.immersivefabrication.client.integration.jei.IFabMultiblockIngredients;
 import mctmods.immersivefabrication.client.manual.IFabManual;
 import mctmods.immersivefabrication.client.renderer.CokeOvenRenderer;
+import mctmods.immersivefabrication.client.renderer.ColloidalMixerRenderer;
 import mctmods.immersivefabrication.client.renderer.IndustrialPumpRenderer;
 import mctmods.immersivefabrication.client.renderer.ReverberatoryFurnaceRenderer;
 import mctmods.immersivefabrication.client.renderer.TarStillRenderer;
 import mctmods.immersivefabrication.common.gui.IFabGuiIds;
+import mctmods.immersivefabrication.common.multiblocks.metal.ColloidalMixer;
 import mctmods.immersivefabrication.common.multiblocks.stone.CokeOven;
 import mctmods.immersivefabrication.common.multiblocks.stone.ReverberatoryFurnace;
 import mctmods.immersivefabrication.common.multiblocks.stone.TarStill;
 import mctmods.immersivefabrication.common.tileentities.TileEntityCokeOvenMaster;
+import mctmods.immersivefabrication.common.tileentities.TileEntityColloidalMixerMaster;
 import mctmods.immersivefabrication.common.tileentities.TileEntityIndustrialPump;
 import mctmods.immersivefabrication.common.tileentities.TileEntityReverberatoryFurnaceMaster;
 import mctmods.immersivefabrication.common.tileentities.TileEntityTarStillMaster;
@@ -38,6 +42,8 @@ public class ClientProxy extends CommonProxy {
         SplitModelHandler.register(ImmersiveFabrication.MODID, "stone_multiblock_tar_still", () -> TarStill.instance);
         ClientRegistry.bindTileEntitySpecialRenderer(TileEntityReverberatoryFurnaceMaster.class, new ReverberatoryFurnaceRenderer());
         SplitModelHandler.register(ImmersiveFabrication.MODID, "stone_multiblock_reverberatory_furnace", () -> ReverberatoryFurnace.instance);
+        ClientRegistry.bindTileEntitySpecialRenderer(TileEntityColloidalMixerMaster.class, new ColloidalMixerRenderer());
+        SplitModelHandler.register(ImmersiveFabrication.MODID, "metal_multiblock_colloidal_mixer", () -> ColloidalMixer.instance);
     }
 
     @Override public void init() { if (Loader.isModLoaded("jei")) { IFabMultiblockIngredients.init(); } }
@@ -52,6 +58,7 @@ public class ClientProxy extends CommonProxy {
         if (id == IFabGuiIds.COKE_OVEN && tile instanceof TileEntityCokeOvenMaster) { return new GuiCokeOven(player.inventory, (TileEntityCokeOvenMaster) tile); }
         if (id == IFabGuiIds.TAR_STILL && tile instanceof TileEntityTarStillMaster) { return new GuiTarStill(player.inventory, (TileEntityTarStillMaster) tile); }
         if (id == IFabGuiIds.REVERBERATORY_FURNACE && tile instanceof TileEntityReverberatoryFurnaceMaster) { return new GuiReverberatoryFurnace(player.inventory, (TileEntityReverberatoryFurnaceMaster) tile); }
+        if (id == IFabGuiIds.COLLOIDAL_MIXER && tile instanceof TileEntityColloidalMixerMaster) { return new GuiColloidalMixer(player.inventory, (TileEntityColloidalMixerMaster) tile); }
         return null;
     }
 }

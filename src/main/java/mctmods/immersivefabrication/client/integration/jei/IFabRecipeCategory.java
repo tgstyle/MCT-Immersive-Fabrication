@@ -9,7 +9,6 @@ import mezz.jei.api.IGuiHelper;
 import mezz.jei.api.gui.IDrawable;
 import mezz.jei.api.gui.IGuiFluidStackGroup;
 import mezz.jei.api.recipe.IRecipeWrapper;
-import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fluids.FluidStack;
 
@@ -21,7 +20,7 @@ public abstract class IFabRecipeCategory<T, W extends IRecipeWrapper> extends IC
     protected static final int BACKGROUND_H = 74;
     protected static final int TANK_Y = 16;
 
-    protected IFabRecipeCategory(String uniqueName, String localKey, IDrawable background, Class<T> recipeClass, ItemStack... catalysts) { super(PREFIX, ImmersiveFabrication.NAME, uniqueName, localKey, background, recipeClass, (Object[]) catalysts); }
+    protected IFabRecipeCategory(String uniqueName, String localKey, IDrawable background, Class<T> recipeClass) { super(PREFIX, ImmersiveFabrication.NAME, uniqueName, localKey, background, recipeClass); }
 
     protected static ResourceLocation texture(String name) { return new ResourceLocation(ImmersiveFabrication.MODID, "textures/gui/" + name + ".png"); }
 
