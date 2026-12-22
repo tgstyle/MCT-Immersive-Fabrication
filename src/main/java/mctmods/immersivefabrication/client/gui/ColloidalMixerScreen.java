@@ -64,14 +64,26 @@ public class ColloidalMixerScreen extends BaseContainerScreen<ColloidalMixerMenu
     private static final float ARM_STEP = 22.5f;
     private static final float ARM_SPEED = 9f;
     private static final float VESSEL_TINT = 0.4f;
+    private final ColloidalMixerKeySpread keySpread;
     private float armAngle;
     private float partialTick;
+    private int pointerX;
+    private int pointerY;
 
     public ColloidalMixerScreen(ColloidalMixerMenu menu, Inventory inventoryPlayer, Component title) {
         super(menu, inventoryPlayer, title, TEXTURE);
+        keySpread = new ColloidalMixerKeySpread(menu, inventoryPlayer.player.level());
         imageWidth = PANEL_W;
         imageHeight = PANEL_H;
     }
+
+    @Override public boolean mouseClicked(double mouseX, double mouseY, int button) { return keySpread.press(mouseX - leftPos, mouseY - topPos, button) || super.mouseClicked(mouseX, mouseY, button); }
+
+    @Override public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) { return keySpread.drag(mouseY - topPos) || super.mouseDragged(mouseX, mouseY, button, dragX, dragY); }
+
+    @Override public boolean mouseReleased(double mouseX, double mouseY, int button) { return keySpread.release(button) || super.mouseReleased(mouseX, mouseY, button); }
+
+    @Override public boolean mouseScrolled(double mouseX, double mouseY, double delta) { return keySpread.wheel(mouseX - leftPos, mouseY - topPos, delta) || super.mouseScrolled(mouseX, mouseY, delta); }
 
     @Override protected void containerTick() {
         super.containerTick();
@@ -80,6 +92,8 @@ public class ColloidalMixerScreen extends BaseContainerScreen<ColloidalMixerMenu
 
     @Override public void render(@Nonnull GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
         partialTick = partialTicks;
+        pointerX = mouseX - leftPos;
+        pointerY = mouseY - topPos;
         super.render(graphics, mouseX, mouseY, partialTicks);
         if (!isHovering(STATUS_X, STATUS_Y, STATUS_W, STATUS_H, mouseX, mouseY)) { return; }
         Component text = statusText();
@@ -95,6 +109,7 @@ public class ColloidalMixerScreen extends BaseContainerScreen<ColloidalMixerMenu
         if (status == ColloidalMixerStatus.WRONG_FLUID_2) { drawOutline(graphics, TANK2_X); }
         drawVessel(graphics);
         GuiFill.fillUp(graphics, this, TEXTURE, POWER_X, POWER_Y, POWER_U, 0, POWER_W, POWER_H, menu.getEnergy().getEnergyStored() / (float) ColloidalMixerLogic.ENERGY_CAPACITY);
+        keySpread.draw(graphics, leftPos, topPos, pointerX, pointerY);
     }
 
     private void blit(GuiGraphics graphics, int x, int y, int u, int v, int w, int h) { graphics.blit(TEXTURE, leftPos + x, topPos + y, u, v, w, h); }
@@ -166,7 +181,8 @@ public class ColloidalMixerScreen extends BaseContainerScreen<ColloidalMixerMenu
     private int percent() { return menu.getProgress() * 100 / ColloidalMixerLogic.BATCH_TICKS; }
 
     @Override protected void gatherAdditionalTooltips(int mouseX, int mouseY, Consumer<Component> addLine) {
-        if (hoversInside(TANK1_X, IFabGuiPainter.FLUID_W, mouseX, mouseY)) { GuiFluidArea.fillTooltip(menu.getTank1().getFluid(), ColloidalMixerLogic.INPUT_TANK, addLine); }
+        if (keySpread.covers(mouseX - leftPos, mouseY - topPos)) { keySpread.addTooltip(mouseX - leftPos, mouseY - topPos, addLine); }
+        else if (hoversInside(TANK1_X, IFabGuiPainter.FLUID_W, mouseX, mouseY)) { GuiFluidArea.fillTooltip(menu.getTank1().getFluid(), ColloidalMixerLogic.INPUT_TANK, addLine); }
         else if (hoversInside(TANK2_X, IFabGuiPainter.FLUID_W, mouseX, mouseY)) {
             boolean locked = menu.isSecondTankLocked();
             FluidStack held = menu.getTank2().getFluid();

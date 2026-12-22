@@ -1,6 +1,5 @@
 package mctmods.immersivefabrication.common.recipes;
 
-import mctmods.immersivefabrication.ImmersiveFabrication;
 import mctmods.immersivefabrication.core.registration.IFabRecipeTypes;
 
 import com.immersiveconvergence.api.crafting.ICCachedRecipeList;
@@ -9,7 +8,6 @@ import com.immersiveconvergence.api.crafting.ICIngredientWithSize;
 import com.immersiveconvergence.api.crafting.ICMultiblockRecipe;
 import com.immersiveconvergence.api.crafting.ICRecipeSerializer;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
@@ -54,25 +52,14 @@ public class ColloidalMixerRecipe extends ICMultiblockRecipe {
         if (cached != null && cached.source == source) { return cached.list; }
         List<ColloidalMixerRecipe> sorted = new ArrayList<>(source);
         sorted.sort(Comparator.comparing(ColloidalMixerRecipe::getId));
-        List<ColloidalMixerRecipe> list = new ArrayList<>(sorted.size());
-        for (ColloidalMixerRecipe recipe : sorted) {
-            if (Arrays.stream(recipe.key.getItems()).anyMatch(stack -> list.stream().anyMatch(other -> other.key.test(stack)))) {
-                ImmersiveFabrication.LOGGER.warn("Colloidal mixer recipe {} rejected, its key is already used", recipe.getId());
-                continue;
-            }
-            list.add(recipe);
-        }
-        List<ColloidalMixerRecipe> result = Collections.unmodifiableList(list);
+        List<ColloidalMixerRecipe> result = Collections.unmodifiableList(sorted);
         accepted = new Accepted(source, result);
         return result;
     }
 
-    @Nullable public static ColloidalMixerRecipe byKey(@Nullable Level level, ItemStack stack) {
-        if (level == null || stack.isEmpty()) { return null; }
-        for (ColloidalMixerRecipe recipe : all(level)) {
-            if (recipe.key.test(stack)) { return recipe; }
-        }
-        return null;
+    @Nullable public static ColloidalMixerRecipe byId(@Nullable Level level, String id) {
+        ResourceLocation name = ResourceLocation.tryParse(id);
+        return level == null || name == null ? null : RECIPES.getById(level, name);
     }
 
     public Ingredient getKey() { return key; }
