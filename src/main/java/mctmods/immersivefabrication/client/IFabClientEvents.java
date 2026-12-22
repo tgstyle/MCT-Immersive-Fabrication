@@ -2,6 +2,7 @@ package mctmods.immersivefabrication.client;
 
 import mctmods.immersivefabrication.ImmersiveFabrication;
 import mctmods.immersivefabrication.client.gui.CokeOvenScreen;
+import mctmods.immersivefabrication.client.gui.ColloidalMixerScreen;
 import mctmods.immersivefabrication.client.gui.ReverberatoryFurnaceScreen;
 import mctmods.immersivefabrication.client.gui.TarStillScreen;
 import mctmods.immersivefabrication.client.manual.IFabManual;
@@ -11,9 +12,11 @@ import mctmods.immersivefabrication.client.models.IFabMetalTint;
 import mctmods.immersivefabrication.client.models.IndustrialPumpGeometryLoader;
 import mctmods.immersivefabrication.client.models.IndustrialPumpModels;
 import mctmods.immersivefabrication.client.models.multiblock.CokeOvenModels;
+import mctmods.immersivefabrication.client.models.multiblock.ColloidalMixerModels;
 import mctmods.immersivefabrication.client.models.multiblock.ReverberatoryFurnaceModels;
 import mctmods.immersivefabrication.client.models.multiblock.TarStillModels;
 import mctmods.immersivefabrication.client.renderer.CokeOvenRenderer;
+import mctmods.immersivefabrication.client.renderer.ColloidalMixerRenderer;
 import mctmods.immersivefabrication.client.renderer.IndustrialPumpRenderer;
 import mctmods.immersivefabrication.client.renderer.ReverberatoryFurnaceRenderer;
 import mctmods.immersivefabrication.client.renderer.TarStillRenderer;
@@ -53,6 +56,7 @@ public final class IFabClientEvents {
         event.register(IFabMenuTypes.COKE_OVEN.getType(), CokeOvenScreen::new);
         event.register(IFabMenuTypes.REVERBERATORY.getType(), ReverberatoryFurnaceScreen::new);
         event.register(IFabMenuTypes.TAR_STILL.getType(), TarStillScreen::new);
+        event.register(IFabMenuTypes.COLLOIDAL_MIXER.getType(), ColloidalMixerScreen::new);
     }
 
     @SubscribeEvent public static void onClientSetup(FMLClientSetupEvent event) { event.enqueueWork(IFabManual::register); }
@@ -75,6 +79,7 @@ public final class IFabClientEvents {
         TarStillModels.DOOR = new StandaloneModel(ResourceLocation.fromNamespaceAndPath(ImmersiveFabrication.MODID, "dynamic/tar_still_door"));
         ReverberatoryFurnaceModels.DOOR = new StandaloneModel(ResourceLocation.fromNamespaceAndPath(ImmersiveFabrication.MODID, "dynamic/reverberatory_furnace_door"));
         ReverberatoryFurnaceModels.DOOR_ACTIVE = new StandaloneModel(ResourceLocation.fromNamespaceAndPath(ImmersiveFabrication.MODID, "dynamic/reverberatory_furnace_door_active"));
+        ColloidalMixerModels.ARM = new StandaloneModel(ResourceLocation.fromNamespaceAndPath(ImmersiveFabrication.MODID, "dynamic/colloidal_mixer_arm"));
     }
 
     @SubscribeEvent public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
@@ -82,6 +87,7 @@ public final class IFabClientEvents {
         event.registerBlockEntityRenderer(IFabMultiblocks.COKE_OVEN.masterBE().get(), context -> new CokeOvenRenderer());
         event.registerBlockEntityRenderer(IFabMultiblocks.REVERBERATORY.masterBE().get(), context -> new ReverberatoryFurnaceRenderer());
         event.registerBlockEntityRenderer(IFabMultiblocks.TAR_STILL.masterBE().get(), context -> new TarStillRenderer());
+        event.registerBlockEntityRenderer(IFabMultiblocks.COLLOIDAL_MIXER.masterBE().get(), context -> new ColloidalMixerRenderer());
     }
 
     @SubscribeEvent public static void onRegisterBlockColors(RegisterColorHandlersEvent.Block event) { event.register(FluidPipeTint::block, IFabBlocks.STRUCTURE.get(StructureType.FLUID_PIPE).get()); }

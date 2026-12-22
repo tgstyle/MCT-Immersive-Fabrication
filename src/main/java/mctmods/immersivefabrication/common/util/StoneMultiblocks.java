@@ -1,12 +1,10 @@
 package mctmods.immersivefabrication.common.util;
 
-import mctmods.immersivefabrication.common.multiblocks.stone.CokeOven;
+import mctmods.immersivefabrication.common.multiblocks.metal.ColloidalMixer;
 import mctmods.immersivefabrication.common.multiblocks.stone.StoneMultiblock;
-import mctmods.immersivefabrication.common.multiblocks.stone.TarStill;
 
 import com.immersiveconvergence.api.multiblock.MultiblockHandler;
 import com.immersiveconvergence.api.multiblock.MultiblockRegistry;
-import java.util.List;
 import java.util.function.BiPredicate;
 import javax.annotation.Nonnull;
 import net.minecraft.core.BlockPos;
@@ -24,14 +22,16 @@ import net.neoforged.neoforge.items.ItemStackHandler;
 public final class StoneMultiblocks {
     private StoneMultiblocks() {}
 
-    public static boolean form(Level level, BlockPos pos, Direction side, Player player, ItemStack held) { return MultiblockRegistry.formFirstMatching(level, pos, side, player, held, id -> MultiblockHandler.getByUniqueName(id) instanceof StoneMultiblock); }
+    public static boolean form(Level level, BlockPos pos, Direction side, Player player, ItemStack held) { return MultiblockRegistry.formFirstMatching(level, pos, side, player, held, id -> forms(MultiblockHandler.getByUniqueName(id))); }
 
     public static boolean isTrigger(Level level, BlockPos pos, Direction side) {
-        for (StoneMultiblock multiblock : List.of(CokeOven.INSTANCE, TarStill.INSTANCE)) {
-            if (multiblock.isBlockTrigger(level.getBlockState(pos), side, level)) { return true; }
+        for (MultiblockHandler.IMultiblock multiblock : MultiblockHandler.getMultiblocks()) {
+            if (forms(multiblock) && multiblock.isBlockTrigger(level.getBlockState(pos), side, level)) { return true; }
         }
         return false;
     }
+
+    private static boolean forms(MultiblockHandler.IMultiblock multiblock) { return multiblock instanceof StoneMultiblock || multiblock instanceof ColloidalMixer; }
 
     public static float yRotation(Direction facing) {
         return switch (facing) {

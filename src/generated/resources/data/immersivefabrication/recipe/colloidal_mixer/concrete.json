@@ -1,0 +1,34 @@
+{
+  "type": "immersivefabrication:colloidal_mixer",
+  "energy": 6400,
+  "fluids": [
+    {
+      "amount": 1000,
+      "tag": "minecraft:water"
+    }
+  ],
+  "items": [
+    {
+      "basePredicate": {
+        "tag": "c:sands"
+      },
+      "count": 4
+    },
+    {
+      "basePredicate": {
+        "tag": "c:gravels"
+      },
+      "count": 2
+    },
+    {
+      "basePredicate": {
+        "item": "minecraft:clay_ball"
+      },
+      "count": 2
+    }
+  ],
+  "key": {
+    "item": "minecraft:clay_ball"
+  },
+  "output": "immersivefabrication:concrete"
+}

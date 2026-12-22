@@ -172,9 +172,12 @@ dependencies {
         logger.warn('Falling back to CurseMaven for ImmersiveConvergence')
         implementation "curse.maven:${version_ic_curse}"
     }
-    if (itJar != null) {
-        runtimeOnly files(itJar)
-        runtimeOnly "malte0811:DualCodecs:${version_dualcodecs}"
+    if (itJar != null) { runtimeOnly files(itJar) }
+    jarJar(implementation("malte0811:DualCodecs")) {
+        version {
+            strictly "[${version_dualcodecs},1)"
+            prefer "${version_dualcodecs}"
+        }
     }
     compileOnly "mezz.jei:jei-${version_minecraft}-neoforge-api:${versionProps['version_jei']}"
     runtimeOnly "mezz.jei:jei-${version_minecraft}-neoforge:${versionProps['version_jei']}"

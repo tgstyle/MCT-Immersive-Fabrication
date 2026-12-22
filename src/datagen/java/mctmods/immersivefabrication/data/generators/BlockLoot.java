@@ -94,6 +94,7 @@ public class BlockLoot extends BlockLootSubProvider {
         table(IFabMultiblocks.COKE_OVEN.block().get(), LootTable.lootTable());
         table(IFabMultiblocks.TAR_STILL.block().get(), LootTable.lootTable());
         table(IFabMultiblocks.REVERBERATORY.block().get(), LootTable.lootTable());
+        table(IFabMultiblocks.COLLOIDAL_MIXER.block().get(), LootTable.lootTable());
     }
 
     @Override @Nonnull protected Iterable<Block> getKnownBlocks() { return known; }

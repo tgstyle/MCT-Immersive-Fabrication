@@ -162,7 +162,7 @@ public class ReverberatoryFurnaceLogic implements IMultiblockLogic<Reverberatory
         long now = ctx.getLevel().getRawLevel().getGameTime();
         ItemStack held = player.getItemInHand(hand);
         if (!state.door.isOpen()) { state.door.set(true, now); }
-        else if (held.isEmpty() || !ICItemUtils.heldRefused(state.input, player, held)) { state.door.set(false, now); }
+        else if (held.isEmpty() || ICItemUtils.heldRefused(state.input, player, held)) { state.door.set(false, now); }
         ctx.markDirtyAndSync();
         return ItemInteractionResult.SUCCESS;
     }
@@ -378,9 +378,9 @@ public class ReverberatoryFurnaceLogic implements IMultiblockLogic<Reverberatory
             if (pending > 0) { nbt.put("pendingOut", pendingOut.save(provider)); }
             nbt.putInt("runLeft", runLeft);
             if (runLeft > 0) {
-                nbt.put("runIngot", runIngot.save(provider));
-                nbt.put("runSlag", runSlag.save(provider));
-                nbt.put("runBlock", runBlock.save(provider));
+                nbt.put("runIngot", runIngot.saveOptional(provider));
+                nbt.put("runSlag", runSlag.saveOptional(provider));
+                nbt.put("runBlock", runBlock.saveOptional(provider));
             }
             door.write(nbt);
             nbt.putBoolean("streaming", streaming);

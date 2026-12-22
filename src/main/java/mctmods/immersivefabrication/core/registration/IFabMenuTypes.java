@@ -2,6 +2,8 @@ package mctmods.immersivefabrication.core.registration;
 
 import mctmods.immersivefabrication.ImmersiveFabrication;
 import mctmods.immersivefabrication.common.gui.CokeOvenMenu;
+import mctmods.immersivefabrication.common.gui.ColloidalMixerMenu;
+import mctmods.immersivefabrication.common.multiblocks.metal.logic.ColloidalMixerLogic;
 import mctmods.immersivefabrication.common.gui.ReverberatoryFurnaceMenu;
 import mctmods.immersivefabrication.common.gui.TarStillMenu;
 import mctmods.immersivefabrication.common.multiblocks.stone.logic.CokeOvenLogic;
@@ -21,6 +23,7 @@ public final class IFabMenuTypes {
     public static final MultiblockContainer<TarStillLogic.State, TarStillMenu> TAR_STILL = new MultiblockContainer<>(ArgContainer.registerType(REGISTER, "tar_still", (type, id, inv, buffer) -> TarStillMenu.makeClient(type, id, inv)), TarStillMenu::makeServer);
 
     public static final MultiblockContainer<ReverberatoryFurnaceLogic.State, ReverberatoryFurnaceMenu> REVERBERATORY = new MultiblockContainer<>(ArgContainer.registerType(REGISTER, "reverberatory", (type, id, inv, buffer) -> ReverberatoryFurnaceMenu.makeClient(type, id, inv)), ReverberatoryFurnaceMenu::makeServer);
+    public static final MultiblockContainer<ColloidalMixerLogic.State, ColloidalMixerMenu> COLLOIDAL_MIXER = new MultiblockContainer<>(ArgContainer.registerType(REGISTER, "colloidal_mixer", (type, id, inv, buffer) -> ColloidalMixerMenu.makeClient(type, id, inv)), ColloidalMixerMenu::makeServer);
 
     private IFabMenuTypes() {}
 

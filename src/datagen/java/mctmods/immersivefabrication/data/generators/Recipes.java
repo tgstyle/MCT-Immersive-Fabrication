@@ -2,6 +2,7 @@ package mctmods.immersivefabrication.data.generators;
 
 import mctmods.immersivefabrication.core.config.IFabWiresCondition;
 import mctmods.immersivefabrication.data.generators.recipes.BlockRecipes;
+import mctmods.immersivefabrication.data.generators.recipes.ColloidalMixerRecipes;
 import mctmods.immersivefabrication.data.generators.recipes.EngineeringRecipes;
 import mctmods.immersivefabrication.data.generators.recipes.JsonRecipeOutput;
 import mctmods.immersivefabrication.data.generators.recipes.MaterialRecipes;
@@ -24,6 +25,7 @@ public class Recipes extends RecipeProvider {
         new BlockRecipes(json, json).build();
         new MaterialRecipes(json, json).build();
         new EngineeringRecipes(json, json).build();
+        new ColloidalMixerRecipes(json, json).build();
         new WireRecipes(json, json.withConditions(IFabWiresCondition.INSTANCE)).build();
         return json.finish();
     }

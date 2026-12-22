@@ -48,8 +48,10 @@ public class ItemModel extends ItemModelProvider {
 
     private void blockItem(String id) { withExistingParent(id, modLoc("block/" + BLOCK_PARENTS.getOrDefault(id, id))); }
 
-    private void multiblock(String name, float guiX, float guiY) {
-        ItemModelBuilder.TransformsBuilder transforms = withExistingParent(name, modLoc("block/" + name)).transforms();
+    private void multiblock(String name, float guiX, float guiY) { multiblock(name, name, guiX, guiY); }
+
+    private void multiblock(String name, String parent, float guiX, float guiY) {
+        ItemModelBuilder.TransformsBuilder transforms = withExistingParent(name, modLoc("block/" + parent)).transforms();
         transforms.transform(ItemDisplayContext.GUI).rotation(30, 225, 0).translation(guiX, guiY, 0).scale(0.1591F);
         transforms.transform(ItemDisplayContext.GROUND).scale(0.0625F);
         transforms.transform(ItemDisplayContext.FIXED).scale(0.0625F);
@@ -70,9 +72,11 @@ public class ItemModel extends ItemModelProvider {
         bucket("creosote_bucket", IFabFluids.CREOSOTE.getStill(), false);
         bucket("biodiesel_bucket", IFabFluids.BIODIESEL.getStill(), false);
         bucket("coal_gas_bucket", IFabFluids.COAL_GAS.getStill(), true);
+        bucket("concrete_bucket", IFabFluids.CONCRETE.getStill(), false);
         multiblock("coke_oven", -1.8F, 1.35F);
         multiblock("tar_still", -1.8F, -0.354F);
         multiblock("reverberatory_furnace", -2.7F, 1.148F);
+        multiblock("colloidal_mixer", "colloidal_mixer_full", 0.0F, -2.204F);
         generated("steel_ladder", modLoc("block/metal/steel_ladder"));
         for (String tool : TOOLS) { withExistingParent(tool, mcLoc("item/handheld")).texture("layer0", tex(tool)); }
         Set<String> blocks = new LinkedHashSet<>(IFabBlocks.ALL.keySet());

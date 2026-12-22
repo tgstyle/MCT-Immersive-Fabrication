@@ -222,9 +222,9 @@ public class ModBlockState extends BlockStateProvider {
         transformers();
     }
 
-    private void multiblock(MultiblockRegistration<?> registration, String name) {
+    private void multiblock(MultiblockRegistration<?> registration, String kind, String name) {
         ModelFile body = existing(name);
-        ModelFile empty = models().getBuilder(name + "_empty").texture("particle", modLoc("multiblock/stone/" + name));
+        ModelFile empty = models().getBuilder(name + "_empty").texture("particle", modLoc("multiblock/" + kind + "/" + name));
         Block block = registration.block().get();
         BooleanProperty slave = (BooleanProperty) Objects.requireNonNull(block.getStateDefinition().getProperty("multiblockslave"));
         DirectionProperty facing = (DirectionProperty) Objects.requireNonNull(block.getStateDefinition().getProperty("facing"));
@@ -248,9 +248,10 @@ public class ModBlockState extends BlockStateProvider {
         wood();
         wires();
         flax();
-        multiblock(IFabMultiblocks.COKE_OVEN, "coke_oven");
-        multiblock(IFabMultiblocks.TAR_STILL, "tar_still");
-        multiblock(IFabMultiblocks.REVERBERATORY, "reverberatory_furnace");
+        multiblock(IFabMultiblocks.COKE_OVEN, "stone", "coke_oven");
+        multiblock(IFabMultiblocks.TAR_STILL, "stone", "tar_still");
+        multiblock(IFabMultiblocks.REVERBERATORY, "stone", "reverberatory_furnace");
+        multiblock(IFabMultiblocks.COLLOIDAL_MIXER, "metal", "colloidal_mixer");
         fluids();
     }
 }

@@ -1,0 +1,1 @@
+{"parent": "minecraft:block/block", "loader": "neoforge:obj", "model": "immersivefabrication:models/block/multiblock/metal/colloidal_mixer/colloidal_mixer.obj", "flip_v": true, "automatic_culling": false, "visibility": {"cube": false}, "textures": {"particle": "immersivefabrication:multiblock/metal/colloidal_mixer"}}
