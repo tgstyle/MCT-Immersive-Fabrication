@@ -1,6 +1,7 @@
 package mctmods.immersivefabrication.common.multiblocks.metal.logic;
 
 import mctmods.immersivefabrication.ImmersiveFabrication;
+import mctmods.immersivefabrication.common.multiblocks.metal.types.ColloidalMixerType;
 import mctmods.immersivefabrication.common.recipes.ColloidalMixerRecipe;
 import mctmods.immersivefabrication.common.util.GuiUse;
 import mctmods.immersivefabrication.common.util.SpinAngle;
@@ -111,23 +112,23 @@ public class ColloidalMixerLogic implements IMultiblockLogic<ColloidalMixerLogic
     private void start(IMultiblockContext<State> ctx, State state) {
         ColloidalMixerRecipe recipe = state.recipe();
         if (state.vessel.getFluidAmount() > 0) {
-            report(ctx, state, ColloidalMixerStatus.WAITING_DRAIN);
+            report(ctx, state, ColloidalMixerType.WAITING_DRAIN);
             return;
         }
         if (recipe == null) {
-            report(ctx, state, ColloidalMixerStatus.NO_KEY);
+            report(ctx, state, ColloidalMixerType.NO_KEY);
             return;
         }
         int wrong = state.wrongTank(recipe);
         if (wrong > 0) {
-            report(ctx, state, wrong == 1 ? ColloidalMixerStatus.WRONG_FLUID_1 : ColloidalMixerStatus.WRONG_FLUID_2);
+            report(ctx, state, wrong == 1 ? ColloidalMixerType.WRONG_FLUID_1 : ColloidalMixerType.WRONG_FLUID_2);
             return;
         }
         List<ItemStack> stock = state.inventory;
         int[] take = new int[INGREDIENT_SLOTS];
         int missing = recipe.allot(stock, 1, take);
         if (missing >= 0) {
-            report(ctx, state, ColloidalMixerStatus.MISSING_ITEM, recipe.getExample(missing), "");
+            report(ctx, state, ColloidalMixerType.MISSING_ITEM, recipe.getExample(missing), "");
             return;
         }
         List<ICFluidTagInput> inputs = recipe.getFluidInputs();
@@ -136,7 +137,7 @@ public class ColloidalMixerLogic implements IMultiblockLogic<ColloidalMixerLogic
         for (int i = 0; i < inputs.size(); i++) {
             int held = tanks[i] == null ? 0 : tanks[i].getFluidAmount() / inputs.get(i).getAmount();
             if (held == 0) {
-                report(ctx, state, ColloidalMixerStatus.MISSING_FLUID, ItemStack.EMPTY, fluidName(inputs.get(i)));
+                report(ctx, state, ColloidalMixerType.MISSING_FLUID, ItemStack.EMPTY, fluidName(inputs.get(i)));
                 return;
             }
             buckets = Math.min(buckets, held);
@@ -148,11 +149,11 @@ public class ColloidalMixerLogic implements IMultiblockLogic<ColloidalMixerLogic
         }
         int energy = recipe.getTotalProcessEnergy() * buckets;
         if (!state.rsControl.isEnabled(ctx)) {
-            report(ctx, state, ColloidalMixerStatus.REDSTONE);
+            report(ctx, state, ColloidalMixerType.REDSTONE);
             return;
         }
         if (state.energy.getEnergyStored() < energy / BATCH_TICKS) {
-            report(ctx, state, ColloidalMixerStatus.NO_POWER);
+            report(ctx, state, ColloidalMixerType.NO_POWER);
             return;
         }
         for (int slot = 0; slot < INGREDIENT_SLOTS; slot++) {
@@ -166,23 +167,23 @@ public class ColloidalMixerLogic implements IMultiblockLogic<ColloidalMixerLogic
         state.batchOutput = new FluidStack(recipe.getOutput(), BUCKET * buckets);
         state.batchEnergy = energy;
         state.progress = 0;
-        report(ctx, state, ColloidalMixerStatus.RUNNING);
+        report(ctx, state, ColloidalMixerType.RUNNING);
         ctx.markDirtyAndSync();
     }
 
     private void mix(IMultiblockContext<State> ctx, State state) {
         if (!state.rsControl.isEnabled(ctx)) {
-            report(ctx, state, ColloidalMixerStatus.REDSTONE);
+            report(ctx, state, ColloidalMixerType.REDSTONE);
             return;
         }
         int need = energyDue(state, state.progress + 1) - energyDue(state, state.progress);
         if (state.energy.getEnergyStored() < need) {
-            report(ctx, state, ColloidalMixerStatus.NO_POWER);
+            report(ctx, state, ColloidalMixerType.NO_POWER);
             return;
         }
         state.energy.extractEnergy(need, false);
         state.progress++;
-        report(ctx, state, ColloidalMixerStatus.RUNNING);
+        report(ctx, state, ColloidalMixerType.RUNNING);
         if (state.progress >= BATCH_TICKS) {
             state.vessel.fill(state.batchOutput, FluidAction.EXECUTE);
             state.clearBatch();
@@ -199,9 +200,9 @@ public class ColloidalMixerLogic implements IMultiblockLogic<ColloidalMixerLogic
         return matching.isEmpty() ? "" : String.valueOf(ForgeRegistries.FLUIDS.getKey(matching.get(0).getFluid()));
     }
 
-    private void report(IMultiblockContext<State> ctx, State state, ColloidalMixerStatus reason) { report(ctx, state, reason, ItemStack.EMPTY, ""); }
+    private void report(IMultiblockContext<State> ctx, State state, ColloidalMixerType reason) { report(ctx, state, reason, ItemStack.EMPTY, ""); }
 
-    private void report(IMultiblockContext<State> ctx, State state, ColloidalMixerStatus reason, ItemStack item, String fluid) {
+    private void report(IMultiblockContext<State> ctx, State state, ColloidalMixerType reason, ItemStack item, String fluid) {
         if (state.status == reason && state.statusFluid.equals(fluid) && ItemStack.matches(state.statusItem, item)) { return; }
         state.status = reason;
         state.statusItem = item.copy();
@@ -250,7 +251,7 @@ public class ColloidalMixerLogic implements IMultiblockLogic<ColloidalMixerLogic
         private FluidStack batchOutput = FluidStack.EMPTY;
         private int batchEnergy;
         private int progress;
-        private ColloidalMixerStatus status = ColloidalMixerStatus.NO_KEY;
+        private ColloidalMixerType status = ColloidalMixerType.NO_KEY;
         private ItemStack statusItem = ItemStack.EMPTY;
         private String statusFluid = "";
         private String recipeId = "";
@@ -366,7 +367,7 @@ public class ColloidalMixerLogic implements IMultiblockLogic<ColloidalMixerLogic
             readTank(tank2, nbt.getCompound("tank2"));
             readTank(vessel, nbt.getCompound("vessel"));
             energy.setStoredEnergy(nbt.getInt("energy"));
-            status = ColloidalMixerStatus.byIndex(nbt.getInt("status"));
+            status = ColloidalMixerType.byIndex(nbt.getInt("status"));
             statusItem = nbt.contains("statusItem", Tag.TAG_COMPOUND) ? ItemStack.of(nbt.getCompound("statusItem")) : ItemStack.EMPTY;
             statusFluid = nbt.getString("statusFluid");
             recipeId = nbt.getString("recipe");
@@ -412,13 +413,13 @@ public class ColloidalMixerLogic implements IMultiblockLogic<ColloidalMixerLogic
 
         public List<FluidStack> getBatchInputs() { return Collections.unmodifiableList(batchInputs); }
 
-        public ColloidalMixerStatus getStatus() { return status; }
+        public ColloidalMixerType getStatus() { return status; }
 
         public ItemStack getStatusItem() { return statusItem; }
 
         public String getStatusFluid() { return statusFluid; }
 
-        public boolean isMixing() { return !batchOutput.isEmpty() && status == ColloidalMixerStatus.RUNNING; }
+        public boolean isMixing() { return !batchOutput.isEmpty() && status == ColloidalMixerType.RUNNING; }
 
         public float armAngle(double time) { return arm.advance(time, isMixing()); }
 

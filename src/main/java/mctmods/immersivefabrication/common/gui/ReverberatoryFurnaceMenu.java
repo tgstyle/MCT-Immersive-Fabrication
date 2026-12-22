@@ -1,7 +1,7 @@
 package mctmods.immersivefabrication.common.gui;
 
 import mctmods.immersivefabrication.common.multiblocks.stone.logic.ReverberatoryFurnaceLogic;
-import mctmods.immersivefabrication.common.multiblocks.stone.logic.ReverberatoryMode;
+import mctmods.immersivefabrication.common.multiblocks.stone.types.ReverberatoryFurnaceType;
 import mctmods.immersivefabrication.common.recipes.ReverberatoryRecipes;
 import mctmods.immersivefabrication.common.util.StoneMultiblocks;
 
@@ -26,7 +26,7 @@ public class ReverberatoryFurnaceMenu extends BaseContainerMenu {
     private int fill;
     private int burn;
     private int burnMax;
-    private int mode = ReverberatoryMode.AUTOMATIC.ordinal();
+    private int mode = ReverberatoryFurnaceType.AUTOMATIC.ordinal();
     private int blockMode;
 
     public static ReverberatoryFurnaceMenu makeServer(MenuType<ReverberatoryFurnaceMenu> type, int id, Inventory invPlayer, BaseContainerMenu.MultiblockMenuContext<ReverberatoryFurnaceLogic.State> ctx) {
@@ -70,7 +70,7 @@ public class ReverberatoryFurnaceMenu extends BaseContainerMenu {
 
     public int getBurnMax() { return burnMax; }
 
-    public ReverberatoryMode getMode() { return ReverberatoryMode.fromOrdinal(mode); }
+    public ReverberatoryFurnaceType getMode() { return ReverberatoryFurnaceType.fromOrdinal(mode); }
 
     public boolean isBlockMode() { return blockMode != 0; }
 

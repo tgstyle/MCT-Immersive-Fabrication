@@ -1,7 +1,7 @@
 package mctmods.immersivefabrication.common.gui;
 
 import mctmods.immersivefabrication.common.multiblocks.metal.logic.ColloidalMixerLogic;
-import mctmods.immersivefabrication.common.multiblocks.metal.logic.ColloidalMixerStatus;
+import mctmods.immersivefabrication.common.multiblocks.metal.types.ColloidalMixerType;
 import mctmods.immersivefabrication.common.recipes.ColloidalMixerRecipe;
 import mctmods.immersivefabrication.common.util.StoneMultiblocks;
 
@@ -51,7 +51,7 @@ public class ColloidalMixerMenu extends BaseContainerMenu {
     private final MarkableFluidTank vessel;
     private final ICEnergyStorage energy;
     private int progress;
-    private int status = ColloidalMixerStatus.NO_KEY.ordinal();
+    private int status = ColloidalMixerType.NO_KEY.ordinal();
     private int secondTankLocked;
     private ItemStack statusItem = ItemStack.EMPTY;
     private FluidStack statusFluid = FluidStack.EMPTY;
@@ -159,7 +159,7 @@ public class ColloidalMixerMenu extends BaseContainerMenu {
 
     public int getProgress() { return progress; }
 
-    public ColloidalMixerStatus getStatus() { return ColloidalMixerStatus.byIndex(status); }
+    public ColloidalMixerType getStatus() { return ColloidalMixerType.byIndex(status); }
 
     public ItemStack getStatusItem() { return statusItem; }
 
@@ -171,5 +171,5 @@ public class ColloidalMixerMenu extends BaseContainerMenu {
 
     public boolean isSecondTankLocked() { return secondTankLocked != 0; }
 
-    public boolean isMixing() { return !batchOutput.isEmpty() && getStatus() == ColloidalMixerStatus.RUNNING; }
+    public boolean isMixing() { return !batchOutput.isEmpty() && getStatus() == ColloidalMixerType.RUNNING; }
 }
