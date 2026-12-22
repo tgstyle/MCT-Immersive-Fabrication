@@ -1,7 +1,7 @@
 package mctmods.immersivefabrication.common.recipes;
 
 import mctmods.immersivefabrication.ImmersiveFabrication;
-import mctmods.immersivefabrication.common.tileentities.ReverberatoryMode;
+import mctmods.immersivefabrication.common.multiblocks.stone.types.ReverberatoryFurnaceType;
 import mctmods.immersivefabrication.common.util.IFabItemNames;
 import mctmods.immersivefabrication.core.registration.IFabItems;
 
@@ -42,11 +42,11 @@ public final class ReverberatoryRecipes {
         }
     }
 
-    public static Match find(ReverberatoryMode mode, ItemStack a, ItemStack b) {
+    public static Match find(ReverberatoryFurnaceType mode, ItemStack a, ItemStack b) {
         List<ReverberatoryRecipe> list = rows();
         Match match = null;
-        if (mode != ReverberatoryMode.FURNACE) { match = findAlloy(list, a, b); }
-        if (match == null && mode != ReverberatoryMode.ALLOY) { match = findSingle(list, mode, a, b); }
+        if (mode != ReverberatoryFurnaceType.FURNACE) { match = findAlloy(list, a, b); }
+        if (match == null && mode != ReverberatoryFurnaceType.ALLOY) { match = findSingle(list, mode, a, b); }
         return match;
     }
 
@@ -57,10 +57,10 @@ public final class ReverberatoryRecipes {
         return false;
     }
 
-    public static boolean accepts(ReverberatoryMode mode, ItemStack stack, ItemStack a, ItemStack b) {
+    public static boolean accepts(ReverberatoryFurnaceType mode, ItemStack stack, ItemStack a, ItemStack b) {
         for (ReverberatoryRecipe recipe : rows()) {
             if (!recipe.matchesInput(stack)) { continue; }
-            if (recipe.isAlloy() ? mode != ReverberatoryMode.FURNACE && pairs(recipe, stack, a, b) : recipe.isFurnaceOnly() ? mode == ReverberatoryMode.FURNACE : mode != ReverberatoryMode.ALLOY) { return true; }
+            if (recipe.isAlloy() ? mode != ReverberatoryFurnaceType.FURNACE && pairs(recipe, stack, a, b) : recipe.isFurnaceOnly() ? mode == ReverberatoryFurnaceType.FURNACE : mode != ReverberatoryFurnaceType.ALLOY) { return true; }
         }
         return false;
     }
@@ -89,9 +89,9 @@ public final class ReverberatoryRecipes {
         return null;
     }
 
-    private static Match findSingle(List<ReverberatoryRecipe> list, ReverberatoryMode mode, ItemStack a, ItemStack b) {
+    private static Match findSingle(List<ReverberatoryRecipe> list, ReverberatoryFurnaceType mode, ItemStack a, ItemStack b) {
         for (ReverberatoryRecipe recipe : list) {
-            if (recipe.isAlloy() || recipe.isFurnaceOnly() && mode != ReverberatoryMode.FURNACE) { continue; }
+            if (recipe.isAlloy() || recipe.isFurnaceOnly() && mode != ReverberatoryFurnaceType.FURNACE) { continue; }
             if (recipe.matchesA(a)) { return new Match(recipe, 0, -1); }
             if (recipe.matchesA(b)) { return new Match(recipe, 1, -1); }
         }

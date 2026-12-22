@@ -3,11 +3,16 @@ package mctmods.immersivefabrication.client.gui;
 import mctmods.immersivefabrication.ImmersiveFabrication;
 import mctmods.immersivefabrication.client.util.IFabGuiPainter;
 import mctmods.immersivefabrication.common.gui.ContainerColloidalMixer;
-import mctmods.immersivefabrication.common.tileentities.ColloidalMixerStatus;
+import mctmods.immersivefabrication.common.multiblocks.metal.types.ColloidalMixerType;
 import mctmods.immersivefabrication.common.tileentities.TileEntityColloidalMixerMaster;
 
 import com.immersiveconvergence.api.client.ICClientUtils;
 import com.immersiveconvergence.api.client.gui.GuiICContainerBase;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import javax.annotation.Nullable;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.I18n;
@@ -17,11 +22,6 @@ import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 import org.lwjgl.input.Mouse;
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
-import javax.annotation.Nullable;
 
 public class GuiColloidalMixer extends GuiICContainerBase {
     private static final ResourceLocation TEXTURE = new ResourceLocation(ImmersiveFabrication.MODID, "textures/gui/colloidal_mixer.png");
@@ -100,12 +100,12 @@ public class GuiColloidalMixer extends GuiICContainerBase {
         GlStateManager.color(1f, 1f, 1f, 1f);
         mc.getTextureManager().bindTexture(TEXTURE);
         drawTexturedModalRect(guiLeft, guiTop, 0, 0, PANEL_W, PANEL_H);
-        ColloidalMixerStatus status = tile.getStatus();
+        ColloidalMixerType status = tile.getStatus();
         drawTank(tile.getTank1().getFluid(), TANK1_X);
         if (tile.isSecondTankLocked()) { drawTexturedModalRect(guiLeft + TANK2_X + IFabGuiPainter.FLUID_OFFSET, guiTop + TANK_Y + IFabGuiPainter.FLUID_OFFSET, LOCK_U, 0, IFabGuiPainter.FLUID_W, IFabGuiPainter.FLUID_H); }
         else { drawTank(tile.getTank2().getFluid(), TANK2_X); }
-        if (status == ColloidalMixerStatus.WRONG_FLUID_1) { drawOutline(TANK1_X); }
-        if (status == ColloidalMixerStatus.WRONG_FLUID_2) { drawOutline(TANK2_X); }
+        if (status == ColloidalMixerType.WRONG_FLUID_1) { drawOutline(TANK1_X); }
+        if (status == ColloidalMixerType.WRONG_FLUID_2) { drawOutline(TANK2_X); }
         drawVessel(partialTicks);
         ICClientUtils.drawFillUp(this, POWER_X, POWER_Y, POWER_U, 0, POWER_W, POWER_H, tile.energyStorage.getEnergyStored() / (float) TileEntityColloidalMixerMaster.ENERGY_CAPACITY);
         keySpread.draw(this, guiLeft, guiTop, mouseX - guiLeft, mouseY - guiTop);
@@ -170,7 +170,7 @@ public class GuiColloidalMixer extends GuiICContainerBase {
     }
 
     private String statusText() {
-        ColloidalMixerStatus status = tile.getStatus();
+        ColloidalMixerType status = tile.getStatus();
         String key = LANG + "status." + status.name().toLowerCase(Locale.ROOT);
         switch (status) {
             case RUNNING: return I18n.format(key, percent());

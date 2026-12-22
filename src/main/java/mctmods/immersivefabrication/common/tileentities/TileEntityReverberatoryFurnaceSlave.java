@@ -5,6 +5,7 @@ import mctmods.immersivefabrication.common.multiblocks.stone.ReverberatoryFurnac
 import mctmods.immersivefabrication.common.util.StoneDoorShape;
 
 import com.immersiveconvergence.api.shapes.Shapes;
+import com.immersiveconvergence.api.util.ICInventoryHandler;
 import com.immersiveconvergence.api.util.ICUtils;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemBlock;
@@ -96,14 +97,14 @@ public class TileEntityReverberatoryFurnaceSlave extends StoneSlaveBase<TileEnti
         return cell.equals(m.poi("item_output1").position) ? PRODUCT_SLOT : -1;
     }
 
-    @Nullable private ReverberatoryBasin basin(@Nullable EnumFacing side) {
+    @Nullable private ICInventoryHandler basin(@Nullable EnumFacing side) {
         TileEntityReverberatoryFurnaceMaster m = master();
         if (!formed || m == null || side == null || side == EnumFacing.UP) { return null; }
         int slot = basinSlot(m);
         if (slot < 0) { return null; }
         TileEntity neighbor = world.getTileEntity(getPos().offset(side));
         if (neighbor instanceof TileEntityReverberatoryFurnaceSlave && ((TileEntityReverberatoryFurnaceSlave)neighbor).master() == m) { return null; }
-        return slot == PRODUCT_SLOT ? new ReverberatoryBasin(m, PRODUCT_SLOT, LEFTOVER_SLOT) : new ReverberatoryBasin(m, slot);
+        return slot == PRODUCT_SLOT ? new ICInventoryHandler(2, m, PRODUCT_SLOT, false, true) : new ICInventoryHandler(1, m, slot, false, true);
     }
 
     @Override public boolean hasCapability(@Nonnull Capability<?> capability, @Nullable EnumFacing facing) {
@@ -113,7 +114,7 @@ public class TileEntityReverberatoryFurnaceSlave extends StoneSlaveBase<TileEnti
 
     @SuppressWarnings("unchecked") @Override @Nullable public <C> C getCapability(@Nonnull Capability<C> capability, @Nullable EnumFacing facing) {
         if (capability == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY) {
-            ReverberatoryBasin basin = basin(facing);
+            ICInventoryHandler basin = basin(facing);
             if (basin != null) { return (C)basin; }
         }
         return super.getCapability(capability, facing);

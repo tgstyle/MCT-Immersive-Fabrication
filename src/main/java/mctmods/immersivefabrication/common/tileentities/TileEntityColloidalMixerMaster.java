@@ -1,5 +1,6 @@
 package mctmods.immersivefabrication.common.tileentities;
 
+import mctmods.immersivefabrication.common.multiblocks.metal.types.ColloidalMixerType;
 import mctmods.immersivefabrication.common.recipes.ColloidalMixerRecipe;
 import mctmods.immersivefabrication.common.recipes.ColloidalMixerRecipes;
 import mctmods.immersivefabrication.common.util.SpinAngle;
@@ -8,6 +9,12 @@ import com.immersiveconvergence.api.network.ITileSyncReceiver;
 import com.immersiveconvergence.api.util.ICFluidTank;
 import com.immersiveconvergence.api.util.ICInventoryHandler;
 import com.immersiveconvergence.api.util.ICUtils;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.EnumFacing;
@@ -22,12 +29,6 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemHandlerHelper;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 
 public class TileEntityColloidalMixerMaster extends TileEntityColloidalMixerSlave implements ICFluidTank.TankListener, ITileSyncReceiver {
     public static final int INGREDIENT_SLOTS = 8;
@@ -47,7 +48,7 @@ public class TileEntityColloidalMixerMaster extends TileEntityColloidalMixerSlav
     @Nullable private FluidStack batchOutput;
     private int batchEnergy;
     private int progress;
-    private ColloidalMixerStatus status = ColloidalMixerStatus.NO_KEY;
+    private ColloidalMixerType status = ColloidalMixerType.NO_KEY;
     private ItemStack statusItem = ItemStack.EMPTY;
     private String statusFluid = "";
     private String recipeId = "";
@@ -89,30 +90,30 @@ public class TileEntityColloidalMixerMaster extends TileEntityColloidalMixerSlav
     private void start() {
         ColloidalMixerRecipe recipe = getPickedRecipe();
         if (vessel.getFluidAmount() > 0) {
-            report(ColloidalMixerStatus.WAITING_DRAIN);
+            report(ColloidalMixerType.WAITING_DRAIN);
             return;
         }
         if (recipe == null) {
-            report(ColloidalMixerStatus.NO_KEY);
+            report(ColloidalMixerType.NO_KEY);
             return;
         }
         int wrong = wrongTank(recipe);
         if (wrong > 0) {
-            report(wrong == 1 ? ColloidalMixerStatus.WRONG_FLUID_1 : ColloidalMixerStatus.WRONG_FLUID_2);
+            report(wrong == 1 ? ColloidalMixerType.WRONG_FLUID_1 : ColloidalMixerType.WRONG_FLUID_2);
             return;
         }
         List<ItemStack> stock = inventory;
         int[] take = new int[INGREDIENT_SLOTS];
         int missing = recipe.allot(stock, 1, take);
         if (missing >= 0) {
-            report(ColloidalMixerStatus.MISSING_ITEM, recipe.getExample(missing), "");
+            report(ColloidalMixerType.MISSING_ITEM, recipe.getExample(missing), "");
             return;
         }
         int buckets = VESSEL / BUCKET;
         for (FluidStack fluid : recipe.getFluids()) {
             int held = held(fluid.getFluid()) / fluid.amount;
             if (held == 0) {
-                report(ColloidalMixerStatus.MISSING_FLUID, ItemStack.EMPTY, fluid.getFluid().getName());
+                report(ColloidalMixerType.MISSING_FLUID, ItemStack.EMPTY, fluid.getFluid().getName());
                 return;
             }
             buckets = Math.min(buckets, held);
@@ -124,11 +125,11 @@ public class TileEntityColloidalMixerMaster extends TileEntityColloidalMixerSlav
         }
         int energy = recipe.getEnergy() * buckets;
         if (isRSDisabled()) {
-            report(ColloidalMixerStatus.REDSTONE);
+            report(ColloidalMixerType.REDSTONE);
             return;
         }
         if (energyStorage.getEnergyStored() < energy / BATCH_TICKS) {
-            report(ColloidalMixerStatus.NO_POWER);
+            report(ColloidalMixerType.NO_POWER);
             return;
         }
         for (int slot = 0; slot < INGREDIENT_SLOTS; slot++) {
@@ -142,23 +143,23 @@ public class TileEntityColloidalMixerMaster extends TileEntityColloidalMixerSlav
         batchOutput = new FluidStack(recipe.getOutput(), BUCKET * buckets);
         batchEnergy = energy;
         progress = 0;
-        report(ColloidalMixerStatus.RUNNING);
+        report(ColloidalMixerType.RUNNING);
         doGraphicalUpdates(0);
     }
 
     private void mix() {
         if (isRSDisabled()) {
-            report(ColloidalMixerStatus.REDSTONE);
+            report(ColloidalMixerType.REDSTONE);
             return;
         }
         int need = energyDue(progress + 1) - energyDue(progress);
         if (energyStorage.getEnergyStored() < need) {
-            report(ColloidalMixerStatus.NO_POWER);
+            report(ColloidalMixerType.NO_POWER);
             return;
         }
         energyStorage.extractEnergy(need, false);
         progress++;
-        report(ColloidalMixerStatus.RUNNING);
+        report(ColloidalMixerType.RUNNING);
         if (progress >= BATCH_TICKS) {
             vessel.fill(batchOutput, true);
             clearBatch();
@@ -177,9 +178,9 @@ public class TileEntityColloidalMixerMaster extends TileEntityColloidalMixerSlav
         progress = 0;
     }
 
-    private void report(ColloidalMixerStatus reason) { report(reason, ItemStack.EMPTY, ""); }
+    private void report(ColloidalMixerType reason) { report(reason, ItemStack.EMPTY, ""); }
 
-    private void report(ColloidalMixerStatus reason, ItemStack item, String fluid) {
+    private void report(ColloidalMixerType reason, ItemStack item, String fluid) {
         if (status == reason && statusFluid.equals(fluid) && ItemStack.areItemStacksEqual(statusItem, item)) { return; }
         status = reason;
         statusItem = item.copy();
@@ -299,7 +300,7 @@ public class TileEntityColloidalMixerMaster extends TileEntityColloidalMixerSlav
         readTank(tank1, nbt.getCompoundTag("tank1"));
         readTank(tank2, nbt.getCompoundTag("tank2"));
         readTank(vessel, nbt.getCompoundTag("vessel"));
-        status = ColloidalMixerStatus.byIndex(nbt.getInteger("status"));
+        status = ColloidalMixerType.byIndex(nbt.getInteger("status"));
         statusItem = nbt.hasKey("statusItem", 10) ? new ItemStack(nbt.getCompoundTag("statusItem")) : ItemStack.EMPTY;
         statusFluid = nbt.getString("statusFluid");
         recipeId = nbt.getString("recipe");
@@ -334,7 +335,7 @@ public class TileEntityColloidalMixerMaster extends TileEntityColloidalMixerSlav
 
     public ICFluidTank getVessel() { return vessel; }
 
-    public boolean isMixing() { return batchOutput != null && status == ColloidalMixerStatus.RUNNING; }
+    public boolean isMixing() { return batchOutput != null && status == ColloidalMixerType.RUNNING; }
 
     public float armAngle(double time) { return arm.advance(time, isMixing()); }
 
@@ -348,7 +349,7 @@ public class TileEntityColloidalMixerMaster extends TileEntityColloidalMixerSlav
 
     public List<FluidStack> getBatchInputs() { return Collections.unmodifiableList(batchInputs); }
 
-    public ColloidalMixerStatus getStatus() { return status; }
+    public ColloidalMixerType getStatus() { return status; }
 
     public ItemStack getStatusItem() { return statusItem; }
 

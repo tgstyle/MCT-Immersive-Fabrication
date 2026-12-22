@@ -1,7 +1,7 @@
 package mctmods.immersivefabrication.common.tileentities;
 
 import mctmods.immersivefabrication.ImmersiveFabrication;
-import mctmods.immersivefabrication.common.multiblocks.stone.StoneMultiblock;
+import mctmods.immersivefabrication.common.multiblocks.IFabMultiblock;
 
 import com.immersiveconvergence.api.crafting.ICMultiblockRecipe;
 import com.immersiveconvergence.api.multiblock.GenericShape;
@@ -30,7 +30,7 @@ public abstract class StoneSlaveBase<T extends StoneSlaveBase<T, M>, M extends T
     protected static final IFluidTank[] NO_TANKS = new IFluidTank[0];
     private static final int[] NO_OUTPUT_TANKS = new int[0];
 
-    protected StoneSlaveBase(StoneMultiblock<?> multiblock) { super(multiblock, 0, false); }
+    protected StoneSlaveBase(IFabMultiblock<?> multiblock) { super(multiblock, 0, false); }
 
     protected abstract Class<M> masterType();
 

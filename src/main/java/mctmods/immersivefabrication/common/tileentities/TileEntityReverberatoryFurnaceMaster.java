@@ -1,5 +1,6 @@
 package mctmods.immersivefabrication.common.tileentities;
 
+import mctmods.immersivefabrication.common.multiblocks.stone.types.ReverberatoryFurnaceType;
 import mctmods.immersivefabrication.common.recipes.ReverberatoryRecipes;
 import mctmods.immersivefabrication.common.util.StoneDoor;
 import mctmods.immersivefabrication.common.util.StoneMultiblocks;
@@ -32,10 +33,10 @@ public class TileEntityReverberatoryFurnaceMaster extends TileEntityReverberator
     private static final String[] FUEL_ORES = {"coal", "charcoal", "fuelCoke", "blockCoal", "blockFuelCoke"};
     private static final BlockPos CHIMNEY = new BlockPos(1, 3, 3);
     private NonNullList<ItemStack> inventory = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
-    private ReverberatoryMode mode = ReverberatoryMode.AUTOMATIC;
+    private ReverberatoryFurnaceType mode = ReverberatoryFurnaceType.AUTOMATIC;
     private ItemStack pendingOut = ItemStack.EMPTY;
     private boolean blockMode;
-    private ReverberatoryMode requestedMode;
+    private ReverberatoryFurnaceType requestedMode;
     private int requestedBlock = -1;
     private final StoneDoor door = new StoneDoor();
     private boolean streaming;
@@ -293,9 +294,9 @@ public class TileEntityReverberatoryFurnaceMaster extends TileEntityReverberator
         burnMax = nbt.getInteger("totalBurnTime");
         progress = nbt.getInteger("progress");
         if (descPacket) { fill = nbt.getInteger("fill"); }
-        mode = nbt.hasKey("mode") ? ReverberatoryMode.fromOrdinal(nbt.getInteger("mode")) : ReverberatoryMode.AUTOMATIC;
+        mode = nbt.hasKey("mode") ? ReverberatoryFurnaceType.fromOrdinal(nbt.getInteger("mode")) : ReverberatoryFurnaceType.AUTOMATIC;
         blockMode = nbt.getBoolean("blockMode");
-        requestedMode = nbt.hasKey("requestedMode") && nbt.getInteger("requestedMode") >= 0 ? ReverberatoryMode.fromOrdinal(nbt.getInteger("requestedMode")) : null;
+        requestedMode = nbt.hasKey("requestedMode") && nbt.getInteger("requestedMode") >= 0 ? ReverberatoryFurnaceType.fromOrdinal(nbt.getInteger("requestedMode")) : null;
         requestedBlock = nbt.hasKey("requestedBlock") ? nbt.getInteger("requestedBlock") : -1;
         pending = Math.max(0, Math.min(BLOCK_INGOTS - 1, nbt.getInteger("pending")));
         pendingOut = pending > 0 ? new ItemStack(nbt.getCompoundTag("pendingOut")) : ItemStack.EMPTY;
@@ -326,11 +327,11 @@ public class TileEntityReverberatoryFurnaceMaster extends TileEntityReverberator
 
     @Override public boolean getIsActive() { return active; }
 
-    public ReverberatoryMode getMode() { return mode; }
+    public ReverberatoryFurnaceType getMode() { return mode; }
 
     public boolean isBlockMode() { return blockMode; }
 
-    public ReverberatoryMode getShownMode() { return requestedMode != null ? requestedMode : mode; }
+    public ReverberatoryFurnaceType getShownMode() { return requestedMode != null ? requestedMode : mode; }
 
     public boolean isShownBlockMode() { return requestedBlock >= 0 ? requestedBlock == 1 : blockMode; }
 
