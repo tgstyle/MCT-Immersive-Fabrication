@@ -2,7 +2,6 @@ package mctmods.immersivefabrication.common.recipes;
 
 import mctmods.immersivefabrication.ImmersiveFabrication;
 import mctmods.immersivefabrication.common.multiblocks.stone.types.ReverberatoryFurnaceType;
-import mctmods.immersivefabrication.common.util.StoneMultiblocks;
 
 import com.immersiveconvergence.api.ICIntegration;
 import com.immersiveconvergence.api.ICMods;
@@ -47,7 +46,7 @@ public final class ReverberatoryRecipes {
         }
     }
 
-    public static boolean isFuel(ItemStack stack) { return stack.is(FUEL) && StoneMultiblocks.burnTime(stack) > 0; }
+    public static boolean isFuel(ItemStack stack) { return stack.is(FUEL) && stack.getBurnTime(null) > 0; }
 
     public static Match find(Level level, ReverberatoryFurnaceType mode, ItemStack a, ItemStack b) {
         List<ReverberatoryRecipe> list = rows(level);

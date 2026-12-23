@@ -1,6 +1,6 @@
 package mctmods.immersivefabrication.client.manual;
 
-import mctmods.immersivefabrication.common.blocks.metal.structure.StructureType;
+import mctmods.immersivefabrication.common.blocks.metal.types.StructureType;
 import mctmods.immersivefabrication.common.multiblocks.metal.ColloidalMixer;
 import mctmods.immersivefabrication.common.multiblocks.stone.CokeOven;
 import mctmods.immersivefabrication.common.multiblocks.stone.ReverberatoryFurnace;

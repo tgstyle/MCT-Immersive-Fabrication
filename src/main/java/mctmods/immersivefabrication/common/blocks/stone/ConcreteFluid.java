@@ -1,9 +1,11 @@
 package mctmods.immersivefabrication.common.blocks.stone;
 
+import mctmods.immersivefabrication.common.blocks.stone.types.ConcreteType;
 import mctmods.immersivefabrication.core.registration.IFabBlocks;
 
 import com.immersiveconvergence.api.fluid.BaseFluid;
 import com.immersiveconvergence.api.fluid.FluidEntry;
+import javax.annotation.Nonnull;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
@@ -14,7 +16,6 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
-import javax.annotation.Nonnull;
 
 public class ConcreteFluid extends BaseFluid {
     public static final IntegerProperty TIMER = IntegerProperty.create("timer", 0, 15);

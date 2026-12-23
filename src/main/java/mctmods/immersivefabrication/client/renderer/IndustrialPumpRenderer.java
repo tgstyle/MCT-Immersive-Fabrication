@@ -1,7 +1,7 @@
 package mctmods.immersivefabrication.client.renderer;
 
 import mctmods.immersivefabrication.client.models.IndustrialPumpModels;
-import mctmods.immersivefabrication.common.blocks.metal.structure.logic.IndustrialPumpBlockEntity;
+import mctmods.immersivefabrication.common.blocks.metal.logic.IndustrialPumpBlockEntity;
 
 import com.immersiveconvergence.api.client.RenderUtils;
 

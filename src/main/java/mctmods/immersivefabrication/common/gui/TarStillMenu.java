@@ -1,11 +1,11 @@
 package mctmods.immersivefabrication.common.gui;
 
 import mctmods.immersivefabrication.common.multiblocks.stone.logic.TarStillLogic;
-import mctmods.immersivefabrication.common.util.StoneMultiblocks;
 
 import com.immersiveconvergence.api.gui.BaseContainerMenu;
 import com.immersiveconvergence.api.gui.MenuSyncData;
 import com.immersiveconvergence.api.gui.ModSlot;
+import com.immersiveconvergence.api.util.ConstrainedItemHandler;
 import com.immersiveconvergence.api.util.MarkableFluidTank;
 import javax.annotation.Nullable;
 import net.minecraft.core.NonNullList;
@@ -28,7 +28,7 @@ public class TarStillMenu extends BaseContainerMenu {
     }
 
     public static TarStillMenu makeClient(MenuType<TarStillMenu> type, int id, Inventory invPlayer) {
-        return new TarStillMenu(BaseContainerMenu.clientCtx(type, id), invPlayer, new StoneMultiblocks.Slots(NonNullList.withSize(TarStillLogic.SLOTS, ItemStack.EMPTY), () -> {}, TarStillLogic::validSlot), new MarkableFluidTank(TarStillLogic.TANK, v -> {}), new MarkableFluidTank(TarStillLogic.TANK, v -> {}), null);
+        return new TarStillMenu(BaseContainerMenu.clientCtx(type, id), invPlayer, new ConstrainedItemHandler(NonNullList.withSize(TarStillLogic.SLOTS, ItemStack.EMPTY), TarStillLogic.slotConstraints(), () -> {}), new MarkableFluidTank(TarStillLogic.TANK, v -> {}), new MarkableFluidTank(TarStillLogic.TANK, v -> {}), null);
     }
 
     protected TarStillMenu(BaseContainerMenu.MenuContext ctx, Inventory inventoryPlayer, IItemHandler slots, MarkableFluidTank gas, MarkableFluidTank creosote, @Nullable TarStillLogic.State state) {

@@ -1,18 +1,16 @@
 package mctmods.immersivefabrication.client.renderer;
 
 import mctmods.immersivefabrication.client.models.multiblock.CokeOvenModels;
-import mctmods.immersivefabrication.client.util.ChamberItems;
-import mctmods.immersivefabrication.client.util.StoneDoorDraw;
-import mctmods.immersivefabrication.client.util.StoneRender;
 import mctmods.immersivefabrication.common.multiblocks.stone.logic.CokeOvenLogic;
 
+import com.immersiveconvergence.api.client.BaseBlockEntityRenderer;
+import com.immersiveconvergence.api.client.RenderUtils;
 import com.immersiveconvergence.api.multiblock.blocks.registry.MultiblockBlockEntityMaster;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -22,7 +20,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 import javax.annotation.Nonnull;
 
-public class CokeOvenRenderer implements BlockEntityRenderer<MultiblockBlockEntityMaster<CokeOvenLogic.State>> {
+public class CokeOvenRenderer extends BaseBlockEntityRenderer<MultiblockBlockEntityMaster<CokeOvenLogic.State>> {
     private static final double PIVOT_X = 0.0D;
     private static final double PIVOT_Y = 0.5D;
     private static final double PIVOT_Z = 1.0D;
@@ -38,7 +36,8 @@ public class CokeOvenRenderer implements BlockEntityRenderer<MultiblockBlockEnti
         CokeOvenLogic.State state = oven.getHelper().getState();
         if (level == null) { return; }
         Direction facing = oven.getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING);
-        StoneRender.pushFacing(poseStack, facing);
+        poseStack.pushPose();
+        rotateForFacing(poseStack, facing);
         drawDoor(oven.getBlockPos(), level, state, partialTicks, poseStack, buffer, packedLight);
         poseStack.translate(0.0D, 0.0D, CHAMBER_Z);
         drawChamber(oven.getBlockPos(), level, state, partialTicks, poseStack, buffer, packedLight);
@@ -47,15 +46,15 @@ public class CokeOvenRenderer implements BlockEntityRenderer<MultiblockBlockEnti
     }
 
     private static void drawDoor(BlockPos pos, Level level, CokeOvenLogic.State state, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
-        StoneDoorDraw.draw(state.isActive() ? CokeOvenModels.DOOR_ACTIVE : CokeOvenModels.DOOR, pos, level, PIVOT_X, PIVOT_Y, PIVOT_Z, state.getDoor().angle(level, partialTicks), poseStack, buffer, packedLight);
+        RenderUtils.drawDoor(state.isActive() ? CokeOvenModels.DOOR_ACTIVE : CokeOvenModels.DOOR, pos, level, PIVOT_X, PIVOT_Y, PIVOT_Z, state.getDoor().angle(level.getGameTime(), partialTicks), poseStack, buffer, packedLight);
     }
 
     private static void drawChamber(BlockPos pos, Level level, CokeOvenLogic.State state, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
-        ChamberItems.draw(level, pos, state.getChamber(), 0.5D, 0.5D, 0.5D, ITEM_SCALE, state.isActive(), partialTicks, poseStack, buffer, packedLight);
+        RenderUtils.drawChamberItem(state.getChamber(), level, pos, 0.5D, 0.5D, 0.5D, ITEM_SCALE, state.isActive(), partialTicks, poseStack, buffer, packedLight);
     }
 
     private static void drawFire(PoseStack poseStack, VertexConsumer consumer) {
-        TextureAtlasSprite sprite = StoneRender.sprite(FIRE_SPRITE);
+        TextureAtlasSprite sprite = RenderUtils.blockSprite(FIRE_SPRITE);
         PoseStack.Pose pose = poseStack.last();
         float u0 = sprite.getU0();
         float u1 = sprite.getU1();
@@ -64,7 +63,7 @@ public class CokeOvenRenderer implements BlockEntityRenderer<MultiblockBlockEnti
         float y1 = FIRE_MIN + FIRE_HEIGHT;
         float[][] first = {{FIRE_MIN, FIRE_MIN, FIRE_MIN, u1, v1}, {FIRE_MAX, FIRE_MIN, FIRE_MAX, u0, v1}, {FIRE_MAX, y1, FIRE_MAX, u0, v0}, {FIRE_MIN, y1, FIRE_MIN, u1, v0}};
         float[][] second = {{FIRE_MAX, FIRE_MIN, FIRE_MIN, u1, v1}, {FIRE_MIN, FIRE_MIN, FIRE_MAX, u0, v1}, {FIRE_MIN, y1, FIRE_MAX, u0, v0}, {FIRE_MAX, y1, FIRE_MIN, u1, v0}};
-        StoneRender.quad(consumer, pose, first);
-        StoneRender.quad(consumer, pose, second);
+        RenderUtils.doubleSidedQuad(consumer, pose, first);
+        RenderUtils.doubleSidedQuad(consumer, pose, second);
     }
 }

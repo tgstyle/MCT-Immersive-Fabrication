@@ -1,23 +1,18 @@
 package mctmods.immersivefabrication.core.registration;
 
-import com.immersiveconvergence.api.wires.fittings.ICFittingBlockEntity;
-
 import mctmods.immersivefabrication.ImmersiveFabrication;
-import mctmods.immersivefabrication.common.blocks.fittings.anchor.logic.AnchorBlockEntity;
-import mctmods.immersivefabrication.common.blocks.fittings.insulatorhv.logic.InsulatorHvBlockEntity;
-import mctmods.immersivefabrication.common.blocks.fittings.insulatorlv.logic.InsulatorLvBlockEntity;
-import mctmods.immersivefabrication.common.blocks.fittings.insulatormv.logic.InsulatorMvBlockEntity;
-import mctmods.immersivefabrication.common.blocks.fittings.terminalhv.logic.TerminalHvBlockEntity;
-import mctmods.immersivefabrication.common.blocks.fittings.terminallv.logic.TerminalLvBlockEntity;
-import mctmods.immersivefabrication.common.blocks.fittings.terminalmv.logic.TerminalMvBlockEntity;
-import mctmods.immersivefabrication.common.blocks.fittings.transformer.logic.TransformerBlockEntity;
-import mctmods.immersivefabrication.common.blocks.fittings.transformerhv.logic.TransformerHvBlockEntity;
-import mctmods.immersivefabrication.common.blocks.metal.structure.StructureType;
-import mctmods.immersivefabrication.common.blocks.metal.structure.logic.FluidPipeBlockEntity;
-import mctmods.immersivefabrication.common.blocks.metal.structure.logic.HeatingElementBlockEntity;
-import mctmods.immersivefabrication.common.blocks.metal.structure.logic.IndustrialPumpBlockEntity;
+import mctmods.immersivefabrication.common.blocks.fittings.logic.AnchorBlockEntity;
+import mctmods.immersivefabrication.common.blocks.fittings.logic.InsulatorBlockEntity;
+import mctmods.immersivefabrication.common.blocks.fittings.logic.TerminalBlockEntity;
+import mctmods.immersivefabrication.common.blocks.fittings.logic.TransformerBlockEntity;
+import mctmods.immersivefabrication.common.blocks.metal.logic.FluidPipeBlockEntity;
+import mctmods.immersivefabrication.common.blocks.metal.logic.HeatingElementBlockEntity;
+import mctmods.immersivefabrication.common.blocks.metal.logic.IndustrialPumpBlockEntity;
+import mctmods.immersivefabrication.common.blocks.metal.types.StructureType;
 import mctmods.immersivefabrication.core.config.IFabCommonConfig;
 
+import com.immersiveconvergence.api.wires.fittings.ICFittingBlockEntity;
+import com.immersiveconvergence.api.wires.fittings.ICFittingTier;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
@@ -32,15 +27,15 @@ import net.neoforged.neoforge.registries.DeferredRegister;
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FluidPipeBlockEntity>> FLUID_PIPE = REGISTER.register("fluid_pipe", () -> BlockEntityType.Builder.of(FluidPipeBlockEntity::new, IFabBlocks.STRUCTURE.get(StructureType.FLUID_PIPE).get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<HeatingElementBlockEntity>> HEATING_ELEMENT = REGISTER.register("heating_element", () -> BlockEntityType.Builder.of(HeatingElementBlockEntity::new, IFabBlocks.STRUCTURE.get(StructureType.HEATING_ELEMENT).get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<IndustrialPumpBlockEntity>> INDUSTRIAL_PUMP = REGISTER.register("industrial_pump", () -> BlockEntityType.Builder.of(IndustrialPumpBlockEntity::new, IFabBlocks.STRUCTURE.get(StructureType.INDUSTRIAL_PUMP).get()).build(null));
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TerminalLvBlockEntity>> TERMINAL_LV = WIRE_REGISTER.register("terminal_lv", () -> BlockEntityType.Builder.of(TerminalLvBlockEntity::new, IFabBlocks.TERMINAL_LV.get()).build(null));
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<InsulatorLvBlockEntity>> INSULATOR_LV = WIRE_REGISTER.register("insulator_lv", () -> BlockEntityType.Builder.of(InsulatorLvBlockEntity::new, IFabBlocks.INSULATOR_LV.get()).build(null));
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TerminalMvBlockEntity>> TERMINAL_MV = WIRE_REGISTER.register("terminal_mv", () -> BlockEntityType.Builder.of(TerminalMvBlockEntity::new, IFabBlocks.TERMINAL_MV.get()).build(null));
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<InsulatorMvBlockEntity>> INSULATOR_MV = WIRE_REGISTER.register("insulator_mv", () -> BlockEntityType.Builder.of(InsulatorMvBlockEntity::new, IFabBlocks.INSULATOR_MV.get()).build(null));
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TerminalHvBlockEntity>> TERMINAL_HV = WIRE_REGISTER.register("terminal_hv", () -> BlockEntityType.Builder.of(TerminalHvBlockEntity::new, IFabBlocks.TERMINAL_HV.get()).build(null));
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<InsulatorHvBlockEntity>> INSULATOR_HV = WIRE_REGISTER.register("insulator_hv", () -> BlockEntityType.Builder.of(InsulatorHvBlockEntity::new, IFabBlocks.INSULATOR_HV.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TerminalBlockEntity>> TERMINAL_LV = WIRE_REGISTER.register("terminal_lv", () -> BlockEntityType.Builder.of((pos, state) -> new TerminalBlockEntity(IFabBlockEntities.TERMINAL_LV.get(), pos, state, ICFittingTier.LV), IFabBlocks.TERMINAL_LV.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<InsulatorBlockEntity>> INSULATOR_LV = WIRE_REGISTER.register("insulator_lv", () -> BlockEntityType.Builder.of((pos, state) -> new InsulatorBlockEntity(IFabBlockEntities.INSULATOR_LV.get(), pos, state, ICFittingTier.LV), IFabBlocks.INSULATOR_LV.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TerminalBlockEntity>> TERMINAL_MV = WIRE_REGISTER.register("terminal_mv", () -> BlockEntityType.Builder.of((pos, state) -> new TerminalBlockEntity(IFabBlockEntities.TERMINAL_MV.get(), pos, state, ICFittingTier.MV), IFabBlocks.TERMINAL_MV.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<InsulatorBlockEntity>> INSULATOR_MV = WIRE_REGISTER.register("insulator_mv", () -> BlockEntityType.Builder.of((pos, state) -> new InsulatorBlockEntity(IFabBlockEntities.INSULATOR_MV.get(), pos, state, ICFittingTier.MV), IFabBlocks.INSULATOR_MV.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TerminalBlockEntity>> TERMINAL_HV = WIRE_REGISTER.register("terminal_hv", () -> BlockEntityType.Builder.of((pos, state) -> new TerminalBlockEntity(IFabBlockEntities.TERMINAL_HV.get(), pos, state, ICFittingTier.HV), IFabBlocks.TERMINAL_HV.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<InsulatorBlockEntity>> INSULATOR_HV = WIRE_REGISTER.register("insulator_hv", () -> BlockEntityType.Builder.of((pos, state) -> new InsulatorBlockEntity(IFabBlockEntities.INSULATOR_HV.get(), pos, state, ICFittingTier.HV), IFabBlocks.INSULATOR_HV.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AnchorBlockEntity>> ANCHOR = WIRE_REGISTER.register("anchor", () -> BlockEntityType.Builder.of(AnchorBlockEntity::new, IFabBlocks.ANCHOR.get()).build(null));
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TransformerBlockEntity>> TRANSFORMER = WIRE_REGISTER.register("transformer", () -> BlockEntityType.Builder.of(TransformerBlockEntity::new, IFabBlocks.TRANSFORMER.get()).build(null));
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TransformerHvBlockEntity>> TRANSFORMER_HV = WIRE_REGISTER.register("transformer_hv", () -> BlockEntityType.Builder.of(TransformerHvBlockEntity::new, IFabBlocks.TRANSFORMER_HV.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TransformerBlockEntity>> TRANSFORMER = WIRE_REGISTER.register("transformer", () -> BlockEntityType.Builder.of((pos, state) -> new TransformerBlockEntity(IFabBlockEntities.TRANSFORMER.get(), pos, state, TransformerBlockEntity.LAYOUT, ICFittingTier.LV, ICFittingTier.MV), IFabBlocks.TRANSFORMER.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TransformerBlockEntity>> TRANSFORMER_HV = WIRE_REGISTER.register("transformer_hv", () -> BlockEntityType.Builder.of((pos, state) -> new TransformerBlockEntity(IFabBlockEntities.TRANSFORMER_HV.get(), pos, state, TransformerBlockEntity.HV_LAYOUT, ICFittingTier.MV, ICFittingTier.HV), IFabBlocks.TRANSFORMER_HV.get()).build(null));
 
     private IFabBlockEntities() {}
 

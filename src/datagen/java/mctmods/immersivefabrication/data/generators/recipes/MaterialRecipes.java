@@ -1,6 +1,6 @@
 package mctmods.immersivefabrication.data.generators.recipes;
 
-import mctmods.immersivefabrication.common.util.IFabMetals;
+import mctmods.immersivefabrication.common.util.IFabItemNames;
 import mctmods.immersivefabrication.data.generators.TagNames;
 
 import net.minecraft.advancements.critereon.PlayerTrigger;
@@ -36,18 +36,18 @@ public final class MaterialRecipes extends RecipeBase {
     private void assembly(String tier) { shaped(MATERIAL, "assembly_" + tier, "assembly_" + tier, 1, "i i/ c /i i", 'c', tag("ingots/copper"), 'i', tag("plates/" + tier)); }
 
     private void plates() {
-        for (String metal : IFabMetals.PLATES) {
+        for (String metal : IFabItemNames.PLATES) {
             Ingredient source = metal.equals("graphite") ? tag("dusts/graphite") : tag("ingots/" + metal);
             mix(MATERIAL, "plate_" + metal, metal + "_plate", 1, source, in("hammer"));
         }
     }
 
     private void gears() {
-        for (String metal : IFabMetals.ALL) { shaped(MATERIAL, "gear_" + metal, metal + "_gear", 1, " I /IPI/ IC", 'I', tag("ingots/" + metal), 'P', tag("plates/" + metal), 'C', in("cutters")); }
+        for (String metal : IFabItemNames.GEARS) { shaped(MATERIAL, "gear_" + metal, metal + "_gear", 1, " I /IPI/ IC", 'I', tag("ingots/" + metal), 'P', tag("plates/" + metal), 'C', in("cutters")); }
     }
 
     private void rods() {
-        for (String metal : IFabMetals.RODS) {
+        for (String metal : IFabItemNames.RODS) {
             if (!metal.equals("treated")) { shaped(MATERIAL, "rod_" + metal, metal + "_rod", 4, "I/I", 'I', tag("ingots/" + metal)); }
         }
         Ingredient wood = Ingredient.of(item("treated_wood_" + TagNames.TREATED_WOOD[0]), item("treated_wood_" + TagNames.TREATED_WOOD[1]), item("treated_wood_" + TagNames.TREATED_WOOD[2]));

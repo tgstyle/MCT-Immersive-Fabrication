@@ -1,10 +1,10 @@
 package mctmods.immersivefabrication.client.renderer;
 
 import mctmods.immersivefabrication.client.models.multiblock.ColloidalMixerModels;
-import mctmods.immersivefabrication.client.util.StoneDoorDraw;
-import mctmods.immersivefabrication.client.util.StoneRender;
 import mctmods.immersivefabrication.common.multiblocks.metal.logic.ColloidalMixerLogic;
 
+import com.immersiveconvergence.api.client.BaseBlockEntityRenderer;
+import com.immersiveconvergence.api.client.RenderUtils;
 import com.immersiveconvergence.api.multiblock.blocks.registry.MultiblockBlockEntityMaster;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -12,7 +12,6 @@ import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -26,7 +25,7 @@ import java.util.List;
 import java.util.Random;
 import javax.annotation.Nonnull;
 
-public class ColloidalMixerRenderer implements BlockEntityRenderer<MultiblockBlockEntityMaster<ColloidalMixerLogic.State>> {
+public class ColloidalMixerRenderer extends BaseBlockEntityRenderer<MultiblockBlockEntityMaster<ColloidalMixerLogic.State>> {
     private static final double AXIS_X = 0.0D;
     private static final double AXIS_Z = 1.0D;
     private static final double BOTTOM_Y = 1.5625D;
@@ -63,8 +62,9 @@ public class ColloidalMixerRenderer implements BlockEntityRenderer<MultiblockBlo
         float armAngle = state.armAngle(time);
         float swirlAngle = state.swirlAngle(time);
         BlockPos lightPos = mixer.getBlockPos().above();
-        StoneRender.pushFacing(poseStack, facing);
-        StoneDoorDraw.draw(ColloidalMixerModels.ARM, lightPos, level, AXIS_X, 0.0D, AXIS_Z, armAngle, poseStack, buffer, LevelRenderer.getLightColor(level, lightPos));
+        poseStack.pushPose();
+        rotateForFacing(poseStack, facing);
+        RenderUtils.drawDoor(ColloidalMixerModels.ARM, lightPos, level, AXIS_X, 0.0D, AXIS_Z, armAngle, poseStack, buffer, LevelRenderer.getLightColor(level, lightPos));
         drawFluids(state, level, lightPos, poseStack, buffer, swirlAngle, time);
         poseStack.popPose();
     }
@@ -160,7 +160,7 @@ public class ColloidalMixerRenderer implements BlockEntityRenderer<MultiblockBlo
 
     private static Paint paint(VertexConsumer consumer, PoseStack.Pose pose, int light, FluidStack fluid, ResourceLocation texture) {
         int glow = Math.max(LightTexture.block(light), fluid.getFluid().getFluidType().getLightLevel(fluid));
-        return new Paint(consumer, pose, StoneRender.sprite(texture), IClientFluidTypeExtensions.of(fluid.getFluid()).getTintColor(fluid), LightTexture.pack(glow, LightTexture.sky(light)));
+        return new Paint(consumer, pose, RenderUtils.blockSprite(texture), IClientFluidTypeExtensions.of(fluid.getFluid()).getTintColor(fluid), LightTexture.pack(glow, LightTexture.sky(light)));
     }
 
     private static float[] rolls(long seed) {

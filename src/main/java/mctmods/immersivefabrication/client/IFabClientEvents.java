@@ -21,7 +21,7 @@ import mctmods.immersivefabrication.client.renderer.IndustrialPumpRenderer;
 import mctmods.immersivefabrication.client.renderer.ReverberatoryFurnaceRenderer;
 import mctmods.immersivefabrication.client.renderer.TarStillRenderer;
 import mctmods.immersivefabrication.client.util.ItGuiPackInstaller;
-import mctmods.immersivefabrication.common.blocks.metal.structure.StructureType;
+import mctmods.immersivefabrication.common.blocks.metal.types.StructureType;
 import mctmods.immersivefabrication.core.config.IFabCommonConfig;
 import mctmods.immersivefabrication.core.registration.IFabBlockEntities;
 import mctmods.immersivefabrication.core.registration.IFabBlocks;

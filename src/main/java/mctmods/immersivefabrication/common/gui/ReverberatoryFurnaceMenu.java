@@ -3,12 +3,14 @@ package mctmods.immersivefabrication.common.gui;
 import mctmods.immersivefabrication.common.multiblocks.stone.logic.ReverberatoryFurnaceLogic;
 import mctmods.immersivefabrication.common.multiblocks.stone.types.ReverberatoryFurnaceType;
 import mctmods.immersivefabrication.common.recipes.ReverberatoryRecipes;
-import mctmods.immersivefabrication.common.util.StoneMultiblocks;
 
 import com.immersiveconvergence.api.gui.BaseContainerMenu;
 import com.immersiveconvergence.api.gui.MenuSyncData;
 import com.immersiveconvergence.api.gui.ModSlot;
-import java.util.function.BiPredicate;
+import com.immersiveconvergence.api.util.ConstrainedItemHandler;
+import com.immersiveconvergence.api.util.ConstrainedItemHandler.IOConstraint;
+import java.util.List;
+import java.util.stream.IntStream;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.minecraft.core.NonNullList;
@@ -31,11 +33,11 @@ public class ReverberatoryFurnaceMenu extends BaseContainerMenu {
 
     public static ReverberatoryFurnaceMenu makeServer(MenuType<ReverberatoryFurnaceMenu> type, int id, Inventory invPlayer, BaseContainerMenu.MultiblockMenuContext<ReverberatoryFurnaceLogic.State> ctx) {
         ReverberatoryFurnaceLogic.State state = ctx.mbContext().getState();
-        return new ReverberatoryFurnaceMenu(BaseContainerMenu.multiblockCtx(type, id, ctx), invPlayer, new StoneMultiblocks.Slots(state.getInventory(), state::changed, validSlots(invPlayer.player.level())), state);
+        return new ReverberatoryFurnaceMenu(BaseContainerMenu.multiblockCtx(type, id, ctx), invPlayer, new ConstrainedItemHandler(state.getInventory(), slotConstraints(invPlayer.player.level()), ctx.mbContext()::markMasterDirty), state);
     }
 
     public static ReverberatoryFurnaceMenu makeClient(MenuType<ReverberatoryFurnaceMenu> type, int id, Inventory invPlayer) {
-        return new ReverberatoryFurnaceMenu(BaseContainerMenu.clientCtx(type, id), invPlayer, new StoneMultiblocks.Slots(NonNullList.withSize(ReverberatoryFurnaceLogic.SLOTS, ItemStack.EMPTY), () -> {}, validSlots(invPlayer.player.level())), null);
+        return new ReverberatoryFurnaceMenu(BaseContainerMenu.clientCtx(type, id), invPlayer, new ConstrainedItemHandler(NonNullList.withSize(ReverberatoryFurnaceLogic.SLOTS, ItemStack.EMPTY), slotConstraints(invPlayer.player.level()), () -> {}), null);
     }
 
     protected ReverberatoryFurnaceMenu(BaseContainerMenu.MenuContext ctx, Inventory inventoryPlayer, IItemHandler slots, @Nullable ReverberatoryFurnaceLogic.State state) {
@@ -74,8 +76,10 @@ public class ReverberatoryFurnaceMenu extends BaseContainerMenu {
 
     public boolean isBlockMode() { return blockMode != 0; }
 
-    private static BiPredicate<Integer, ItemStack> validSlots(Level level) {
-        return (slot, stack) -> switch (slot) {
+    private static List<IOConstraint> slotConstraints(Level level) { return IntStream.range(0, ReverberatoryFurnaceLogic.SLOTS).mapToObj(slot -> IOConstraint.input(stack -> validSlot(level, slot, stack))).toList(); }
+
+    private static boolean validSlot(Level level, int slot, ItemStack stack) {
+        return switch (slot) {
             case ReverberatoryFurnaceLogic.FUEL_SLOT -> ReverberatoryRecipes.isFuel(stack);
             case ReverberatoryFurnaceLogic.INPUT_A, ReverberatoryFurnaceLogic.INPUT_B -> ReverberatoryRecipes.isInput(level, stack);
             default -> false;

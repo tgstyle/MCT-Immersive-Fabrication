@@ -1,7 +1,7 @@
 package mctmods.immersivefabrication.data.generators;
 
 import mctmods.immersivefabrication.ImmersiveFabrication;
-import mctmods.immersivefabrication.common.util.IFabMetals;
+import mctmods.immersivefabrication.common.util.IFabItemNames;
 import mctmods.immersivefabrication.core.registration.IFabBlocks;
 import mctmods.immersivefabrication.core.registration.IFabFluids;
 
@@ -64,7 +64,7 @@ public class ItemModel extends ItemModelProvider {
         each(TagNames.PLATES, "_plate", "plates");
         each(TagNames.RODS, "_rod", "rods");
         each(TagNames.GEARS, "_gear", "gears");
-        IFabMetals.WIRES.forEach(this::wire);
+        for (String name : IFabItemNames.WIRES) { wire(name); }
         for (String raw : TagNames.RAW_ORES) { generated(raw, "metal/raw"); }
         for (String assembly : ASSEMBLIES) { generated("assembly_" + assembly, "metal/assemblies/" + assembly); }
         for (String spool : SPOOLS) { generated("spool_" + spool, "spools/" + spool); }

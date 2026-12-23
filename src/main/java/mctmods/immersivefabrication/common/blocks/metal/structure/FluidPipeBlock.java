@@ -3,7 +3,7 @@ package mctmods.immersivefabrication.common.blocks.metal.structure;
 import com.immersiveconvergence.api.multiblock.util.SafeChunkUtils;
 import com.immersiveconvergence.api.util.ICUtils;
 
-import mctmods.immersivefabrication.common.blocks.metal.structure.logic.FluidPipeBlockEntity;
+import mctmods.immersivefabrication.common.blocks.metal.logic.FluidPipeBlockEntity;
 import mctmods.immersivefabrication.core.registration.IFabDataComponents;
 
 import net.minecraft.core.BlockPos;

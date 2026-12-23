@@ -1,11 +1,13 @@
 package mctmods.immersivefabrication.common.blocks.metal.structure;
 
-import mctmods.immersivefabrication.common.blocks.metal.structure.logic.HeatingElementBlockEntity;
+import mctmods.immersivefabrication.common.blocks.metal.logic.HeatingElementBlockEntity;
 import mctmods.immersivefabrication.core.registration.IFabBlockEntities;
 
 import com.immersiveconvergence.api.block.IServerTickableBE;
 import com.immersiveconvergence.api.block.ModProperties;
 
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.player.Player;
@@ -21,8 +23,6 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 
 public final class HeatingElementBlock extends Block implements EntityBlock {
     public static final DirectionProperty FACING = BlockStateProperties.FACING;

@@ -1,7 +1,7 @@
 package mctmods.immersivefabrication.data.generators;
 
-import mctmods.immersivefabrication.common.blocks.metal.ore.OreType;
 import mctmods.immersivefabrication.common.blocks.metal.structure.IndustrialPumpBlock;
+import mctmods.immersivefabrication.common.blocks.metal.types.OreType;
 import mctmods.immersivefabrication.common.blocks.plant.flax.FlaxBlock;
 import mctmods.immersivefabrication.common.blocks.plant.flax.FlaxBlock.FlaxStage;
 import mctmods.immersivefabrication.core.registration.IFabBlocks;
@@ -41,7 +41,7 @@ public class BlockLoot extends BlockLootSubProvider {
 
     public BlockLoot(HolderLookup.Provider registries) { super(Set.of(), FeatureFlags.REGISTRY.allFlags(), registries); }
 
-    private static Item flaxFiber() { return IFabItems.REGISTER.getEntries().stream().filter(entry -> entry.getId().getPath().equals("flax_fiber")).findFirst().orElseThrow().get(); }
+    private static Item item(String id) { return IFabItems.REGISTER.getEntries().stream().filter(entry -> entry.getId().getPath().equals(id)).findFirst().orElseThrow().get(); }
 
     private static OreType oreType(String id) {
         for (OreType type : OreType.values()) { if (id.equals(type.id()) || id.equals(type.deepslateId())) { return type; } }
@@ -55,7 +55,7 @@ public class BlockLoot extends BlockLootSubProvider {
 
     private void entry(String id, Block block) {
         OreType ore = oreType(id);
-        if (ore != null) { table(block, createOreDrop(block, IFabItems.RAW_ITEMS.get(ore).get())); }
+        if (ore != null) { table(block, createOreDrop(block, item(ore.rawId()))); }
         else if (id.endsWith("_slab")) { table(block, slab(block)); }
         else if (id.equals("industrial_pump")) { table(block, pump(block)); }
         else if (id.equals("fluid_pipe")) { table(block, pipe(block)); }
@@ -82,7 +82,7 @@ public class BlockLoot extends BlockLootSubProvider {
     private LootTable.Builder flax(Block block) {
         LootItemCondition.Builder ripe = LootItemBlockStatePropertyCondition.hasBlockStateProperties(block).setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(FlaxBlock.TYPE, FlaxStage.STAGE5));
         return LootTable.lootTable()
-                .withPool(LootPool.lootPool().when(ripe).add(LootItem.lootTableItem(flaxFiber())
+                .withPool(LootPool.lootPool().when(ripe).add(LootItem.lootTableItem(item("flax_fiber"))
                         .apply(SetItemCountFunction.setCount(BinomialDistributionGenerator.binomial(3, 0.75F)))
                         .apply(ApplyBonusCount.addBonusBinomialDistributionCount(registries.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE), 0.75F, 0))))
                 .withPool(LootPool.lootPool().when(ripe).add(LootItem.lootTableItem(IFabItems.SEED_FLAX.get())));
