@@ -1,11 +1,9 @@
 package mctmods.immersivefabrication.client.renderer;
 
 import mctmods.immersivefabrication.client.models.IFabModels;
-import mctmods.immersivefabrication.client.util.ChamberItems;
-import mctmods.immersivefabrication.client.util.StoneDoorDraw;
 import mctmods.immersivefabrication.common.tileentities.TileEntityCokeOvenMaster;
-import mctmods.immersivefabrication.common.util.StoneMultiblocks;
 
+import com.immersiveconvergence.api.client.RenderUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.client.renderer.GlStateManager;
@@ -33,7 +31,7 @@ public class CokeOvenRenderer extends TileEntitySpecialRenderer<TileEntityCokeOv
         if (oven.isDummy() || !oven.formed || !oven.getWorld().isBlockLoaded(oven.getPos(), false)) { return; }
         GlStateManager.pushMatrix();
         GlStateManager.translate(x + 0.5D, y + 0.5D, z + 0.5D);
-        GlStateManager.rotate(StoneMultiblocks.yRotation(oven.getFacing()), 0.0F, 1.0F, 0.0F);
+        GlStateManager.rotate(RenderUtils.yRotation(oven.getFacing()), 0.0F, 1.0F, 0.0F);
         GlStateManager.translate(-0.5D, -0.5D, -0.5D);
         drawDoor(oven, partialTicks);
         GlStateManager.translate(0.0D, 0.0D, CHAMBER_Z);
@@ -42,10 +40,10 @@ public class CokeOvenRenderer extends TileEntitySpecialRenderer<TileEntityCokeOv
         GlStateManager.popMatrix();
     }
 
-    private void drawDoor(TileEntityCokeOvenMaster oven, float partialTicks) { StoneDoorDraw.draw(IFabModels.cokeOvenDoorQuads(oven.getIsActive()), oven.getWorld(), oven.getPos(), PIVOT_X, PIVOT_Y, PIVOT_Z, oven.getDoor().angle(oven.getWorld().getTotalWorldTime(), partialTicks)); }
+    private void drawDoor(TileEntityCokeOvenMaster oven, float partialTicks) { RenderUtils.drawDoor(IFabModels.cokeOvenDoorQuads(oven.getIsActive()), oven.getWorld(), oven.getPos(), PIVOT_X, PIVOT_Y, PIVOT_Z, oven.getDoor().angle(oven.getWorld().getTotalWorldTime(), partialTicks)); }
 
     private void drawChamber(TileEntityCokeOvenMaster oven) {
-        ChamberItems.draw(oven.getWorld(), oven.getChamber(), 0.5D, 0.5D, 0.5D, ITEM_SCALE, oven.getIsActive());
+        RenderUtils.drawChamberItem(oven.getWorld(), oven.getChamber(), 0.5D, 0.5D, 0.5D, ITEM_SCALE, oven.getIsActive());
     }
 
     private void drawFire() {

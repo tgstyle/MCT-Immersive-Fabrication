@@ -2,8 +2,8 @@ package mctmods.immersivefabrication.common.tileentities;
 
 import mctmods.immersivefabrication.common.gui.IFabGuiIds;
 import mctmods.immersivefabrication.common.multiblocks.stone.TarStill;
-import mctmods.immersivefabrication.common.util.StoneDoorShape;
 
+import com.immersiveconvergence.api.multiblock.ICDoorShape;
 import com.immersiveconvergence.api.multiblock.MultiblockShapes;
 import com.immersiveconvergence.api.util.ICUtils;
 import net.minecraft.entity.player.EntityPlayer;
@@ -25,7 +25,7 @@ public class TileEntityTarStillSlave extends StoneSlaveBase<TileEntityTarStillSl
     private static final double DOOR_PIVOT_X = 0.0D;
     private static final double DOOR_PIVOT_Z = 0.78125D;
     private static final BlockPos HINGE_CELL = new BlockPos(0, 0, 0);
-    private static final AxisAlignedBB HINGE_PANEL = StoneDoorShape.swing(DOOR_BOX, DOOR_PIVOT_X, DOOR_PIVOT_Z).offset(DOOR_CELL.getX() - HINGE_CELL.getX(), 0.0D, 0.0D);
+    private static final AxisAlignedBB HINGE_PANEL = ICDoorShape.swing(DOOR_BOX, DOOR_PIVOT_X, DOOR_PIVOT_Z).offset(DOOR_CELL.getX() - HINGE_CELL.getX(), 0.0D, 0.0D);
     private static final double PANEL_TOLERANCE = 0.001D;
 
     public TileEntityTarStillSlave() { super(TarStill.instance); }
@@ -40,12 +40,12 @@ public class TileEntityTarStillSlave extends StoneSlaveBase<TileEntityTarStillSl
 
     private boolean swungDoorCell() {
         TileEntityTarStillMaster m = formed ? master() : null;
-        return m != null && StoneDoorShape.swungCell(true, DOOR_CELL, posInMultiblock(), m::isDoorOpen);
+        return m != null && ICDoorShape.swungCell(true, DOOR_CELL, posInMultiblock(), m::isDoorOpen);
     }
 
     private boolean openHingeCell() {
         TileEntityTarStillMaster m = formed ? master() : null;
-        return m != null && StoneDoorShape.swungCell(true, HINGE_CELL, posInMultiblock(), m::isDoorOpen);
+        return m != null && ICDoorShape.swungCell(true, HINGE_CELL, posInMultiblock(), m::isDoorOpen);
     }
 
     @Override protected int shapeKey() { return swungDoorCell() || openHingeCell() ? 1 : 0; }
@@ -58,7 +58,7 @@ public class TileEntityTarStillSlave extends StoneSlaveBase<TileEntityTarStillSl
             return open;
         }
         if (!DOOR_CELL.equals(posInMultiblock)) { return local; }
-        if (swungDoorCell()) { return StoneDoorShape.swung(Collections.singletonList(DOOR_BOX), Collections.singletonList(DOOR_BOX), DOOR_PIVOT_X, DOOR_PIVOT_Z); }
+        if (swungDoorCell()) { return ICDoorShape.swung(Collections.singletonList(DOOR_BOX), Collections.singletonList(DOOR_BOX), DOOR_PIVOT_X, DOOR_PIVOT_Z); }
         List<AxisAlignedBB> closed = new ArrayList<>(local);
         closed.add(DOOR_BOX);
         return closed;

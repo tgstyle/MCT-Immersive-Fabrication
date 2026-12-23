@@ -1,5 +1,12 @@
 package mctmods.immersivefabrication.client.models;
 
+import mctmods.immersivefabrication.ImmersiveFabrication;
+import mctmods.immersivefabrication.common.blocks.metal.structure.StructureBlock;
+import mctmods.immersivefabrication.common.tileentities.TileEntityFluidPipe;
+import mctmods.immersivefabrication.core.registration.IFabBlocks;
+import mctmods.immersivefabrication.core.registration.IFabFluids;
+import mctmods.immersivefabrication.core.util.IFabContext;
+
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
@@ -9,19 +16,11 @@ import com.immersiveconvergence.api.block.ICItemBase;
 import com.immersiveconvergence.api.client.ICFluidStateMapper;
 import com.immersiveconvergence.api.client.ICModels;
 import com.immersiveconvergence.api.client.ICObjParts;
+import com.immersiveconvergence.api.client.RenderUtils;
 import com.immersiveconvergence.api.client.split.SplitModelHandler;
 import com.immersiveconvergence.api.fluid.ICBlockFluid;
 import com.immersiveconvergence.api.wires.fittings.ICBlockFitting;
 import com.immersiveconvergence.client.ICModelSupport;
-
-import mctmods.immersivefabrication.ImmersiveFabrication;
-import mctmods.immersivefabrication.common.blocks.metal.structure.StructureBlock;
-import mctmods.immersivefabrication.common.tileentities.TileEntityFluidPipe;
-import mctmods.immersivefabrication.common.util.StoneMultiblocks;
-import mctmods.immersivefabrication.core.registration.IFabBlocks;
-import mctmods.immersivefabrication.core.registration.IFabFluids;
-import mctmods.immersivefabrication.core.util.IFabContext;
-
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.Minecraft;
@@ -167,7 +166,7 @@ public final class IFabModels {
             String facingName = SplitModelHandler.variantValue(variant, "facing");
             EnumFacing facing = facingName == null ? null : EnumFacing.byName(facingName);
             if (facing == null) { continue; }
-            float rotation = StoneMultiblocks.yRotation(facing);
+            float rotation = RenderUtils.yRotation(facing);
             IModel body = "true".equals(SplitModelHandler.variantValue(variant, "boolean1")) ? lit : model;
             registry.putObject(key, bodies.computeIfAbsent(Arrays.asList(rotation, body), id -> bakeParts(body, parts, ICObjParts.moved(TRSRTransformation.blockCenterToCorner(new TRSRTransformation(null, TRSRTransformation.quatFromXYZDegrees(new Vector3f(0.0F, rotation, 0.0F)), null, null))))));
         }
@@ -204,7 +203,7 @@ public final class IFabModels {
     }
 
     private static IBakedModel bakePumpPart(IModel model, Set<String> parts, EnumFacing facing) {
-        IModelState rest = ICObjParts.moved(TRSRTransformation.blockCenterToCorner(new TRSRTransformation(null, TRSRTransformation.quatFromXYZDegrees(new Vector3f(0.0F, StoneMultiblocks.yRotation(facing), 0.0F)), null, null)));
+        IModelState rest = ICObjParts.moved(TRSRTransformation.blockCenterToCorner(new TRSRTransformation(null, TRSRTransformation.quatFromXYZDegrees(new Vector3f(0.0F, RenderUtils.yRotation(facing), 0.0F)), null, null)));
         return bakeParts(model, parts, rest);
     }
 

@@ -1,12 +1,10 @@
 package mctmods.immersivefabrication.client.renderer;
 
 import mctmods.immersivefabrication.client.models.IFabModels;
-import mctmods.immersivefabrication.client.util.ChamberItems;
-import mctmods.immersivefabrication.client.util.StoneDoorDraw;
 import mctmods.immersivefabrication.common.tileentities.TileEntityReverberatoryFurnaceMaster;
 import mctmods.immersivefabrication.common.tileentities.TileEntityReverberatoryFurnaceSlave;
-import mctmods.immersivefabrication.common.util.StoneMultiblocks;
 
+import com.immersiveconvergence.api.client.RenderUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.client.renderer.GlStateManager;
@@ -60,7 +58,7 @@ public class ReverberatoryFurnaceRenderer extends TileEntitySpecialRenderer<Tile
         if (furnace.isDummy() || !furnace.formed || !furnace.getWorld().isBlockLoaded(furnace.getPos(), false)) { return; }
         GlStateManager.pushMatrix();
         GlStateManager.translate(x + 0.5D, y + 0.5D, z + 0.5D);
-        GlStateManager.rotate(StoneMultiblocks.yRotation(furnace.getFacing()), 0.0F, 1.0F, 0.0F);
+        GlStateManager.rotate(RenderUtils.yRotation(furnace.getFacing()), 0.0F, 1.0F, 0.0F);
         GlStateManager.translate(-0.5D, -0.5D, -0.5D);
         drawDoor(furnace, partialTicks);
         drawChamber(furnace);
@@ -70,7 +68,7 @@ public class ReverberatoryFurnaceRenderer extends TileEntitySpecialRenderer<Tile
         GlStateManager.popMatrix();
     }
 
-    private void drawDoor(TileEntityReverberatoryFurnaceMaster furnace, float partialTicks) { StoneDoorDraw.draw(IFabModels.reverberatoryDoorQuads(furnace.getIsActive()), furnace.getWorld(), furnace.getPos(), PIVOT_X, PIVOT_Y, PIVOT_Z, furnace.getDoor().angle(furnace.getWorld().getTotalWorldTime(), partialTicks)); }
+    private void drawDoor(TileEntityReverberatoryFurnaceMaster furnace, float partialTicks) { RenderUtils.drawDoor(IFabModels.reverberatoryDoorQuads(furnace.getIsActive()), furnace.getWorld(), furnace.getPos(), PIVOT_X, PIVOT_Y, PIVOT_Z, furnace.getDoor().angle(furnace.getWorld().getTotalWorldTime(), partialTicks)); }
 
     private void drawChamber(TileEntityReverberatoryFurnaceMaster furnace) {
         ItemStack a = furnace.getInventory().get(TileEntityReverberatoryFurnaceMaster.INPUT_A);
@@ -80,10 +78,10 @@ public class ReverberatoryFurnaceRenderer extends TileEntitySpecialRenderer<Tile
         GlStateManager.pushMatrix();
         GlStateManager.translate(0.0D, 0.0D, CHAMBER_Z);
         if (both) {
-            ChamberItems.draw(furnace.getWorld(), a, 0.3D, 0.5D, 0.5D, PAIR_SCALE, glow);
-            ChamberItems.draw(furnace.getWorld(), b, 0.7D, 0.5D, 0.5D, PAIR_SCALE, glow);
+            RenderUtils.drawChamberItem(furnace.getWorld(), a, 0.3D, 0.5D, 0.5D, PAIR_SCALE, glow);
+            RenderUtils.drawChamberItem(furnace.getWorld(), b, 0.7D, 0.5D, 0.5D, PAIR_SCALE, glow);
         }
-        else { ChamberItems.draw(furnace.getWorld(), a.isEmpty() ? b : a, 0.5D, 0.5D, 0.5D, SINGLE_SCALE, glow); }
+        else { RenderUtils.drawChamberItem(furnace.getWorld(), a.isEmpty() ? b : a, 0.5D, 0.5D, 0.5D, SINGLE_SCALE, glow); }
         GlStateManager.popMatrix();
     }
 

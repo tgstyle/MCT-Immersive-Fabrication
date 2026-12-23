@@ -5,7 +5,6 @@ import mctmods.immersivefabrication.common.tileentities.TileEntityFluidPipe;
 import mctmods.immersivefabrication.common.tileentities.TileEntityHeatingElement;
 import mctmods.immersivefabrication.common.tileentities.TileEntityIndustrialPump;
 import mctmods.immersivefabrication.common.util.PumpFaces;
-import mctmods.immersivefabrication.common.util.ToggleUse;
 import mctmods.immersivefabrication.core.util.IFabContext;
 
 import com.immersiveconvergence.api.block.ICBlockTileProvider;
@@ -188,7 +187,7 @@ public class StructureBlock extends ICBlockTileProvider<StructureType> {
     @Override public boolean onBlockActivated(@Nonnull World world, @Nonnull BlockPos pos, @Nonnull IBlockState state, @Nonnull EntityPlayer player, @Nonnull EnumHand hand, @Nonnull EnumFacing side, float hitX, float hitY, float hitZ) {
         if (!isType(state, StructureType.FLUID_PIPE)) { return false; }
         ItemStack held = player.getHeldItem(hand);
-        if (ToggleUse.use(world, pos, held, TileEntityFluidPipe.class, pipe -> {
+        if (ICUtils.toggleUse(world, pos, held, TileEntityFluidPipe.class, pipe -> {
             pipe.toggleSide(armAt(side, hitX, hitY, hitZ));
             return true;
         })) { return true; }

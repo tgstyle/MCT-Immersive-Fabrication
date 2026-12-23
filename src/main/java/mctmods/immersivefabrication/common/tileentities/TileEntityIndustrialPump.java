@@ -3,7 +3,6 @@ package mctmods.immersivefabrication.common.tileentities;
 import mctmods.immersivefabrication.common.blocks.metal.structure.StructureBlock;
 import mctmods.immersivefabrication.common.util.PumpFaces;
 import mctmods.immersivefabrication.common.util.PumpSources;
-import mctmods.immersivefabrication.common.util.SpinAngle;
 import mctmods.immersivefabrication.core.config.IFabCommonConfig;
 
 import com.immersiveconvergence.api.block.ICSideConfig;
@@ -19,6 +18,7 @@ import com.immersiveconvergence.api.fluid.IICPipe;
 import com.immersiveconvergence.api.multiblock.ICBlockInterfaces.IHasDummyBlocks;
 import com.immersiveconvergence.api.util.ICFluidTank;
 import com.immersiveconvergence.api.util.ICFluxStorage;
+import com.immersiveconvergence.api.util.ICSpinAngle;
 import com.immersiveconvergence.api.util.ICUtils;
 
 import net.minecraft.block.state.IBlockState;
@@ -59,7 +59,7 @@ public class TileEntityIndustrialPump extends ICTileEntityBase implements ITicka
     private boolean active;
     private EnumFacing facing = EnumFacing.NORTH;
     private long lastMoved = -ACTIVE_HOLD - 1;
-    private final SpinAngle spin = new SpinAngle(DEGREES_PER_TICK);
+    private final ICSpinAngle spin = new ICSpinAngle(DEGREES_PER_TICK);
     @Nullable private ICFluxWrapper wrapper;
 
     public TileEntityIndustrialPump asDummy() {

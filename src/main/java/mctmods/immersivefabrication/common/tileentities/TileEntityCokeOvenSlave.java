@@ -2,8 +2,8 @@ package mctmods.immersivefabrication.common.tileentities;
 
 import mctmods.immersivefabrication.common.gui.IFabGuiIds;
 import mctmods.immersivefabrication.common.multiblocks.stone.CokeOven;
-import mctmods.immersivefabrication.common.util.StoneDoorShape;
 
+import com.immersiveconvergence.api.multiblock.ICDoorShape;
 import com.immersiveconvergence.api.util.ICUtils;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
@@ -30,13 +30,13 @@ public class TileEntityCokeOvenSlave extends StoneSlaveBase<TileEntityCokeOvenSl
 
     @Override protected boolean guiCell() { return true; }
 
-    private boolean swungDoorCell() { return StoneDoorShape.swungCell(formed, DOOR_CELL, posInMultiblock(), () -> { TileEntityCokeOvenMaster m = master(); return m != null && m.isDoorOpen(); }); }
+    private boolean swungDoorCell() { return ICDoorShape.swungCell(formed, DOOR_CELL, posInMultiblock(), () -> { TileEntityCokeOvenMaster m = master(); return m != null && m.isDoorOpen(); }); }
 
     @Override protected int shapeKey() { return swungDoorCell() ? 1 : 0; }
 
     @Override protected List<AxisAlignedBB> processShape(BlockPos posInMultiblock, List<AxisAlignedBB> local) {
         if (!swungDoorCell() || local.isEmpty()) { return local; }
-        return StoneDoorShape.swung(local.subList(0, 1), local.subList(1, local.size()), DOOR_PIVOT_X, DOOR_PIVOT_Z);
+        return ICDoorShape.swung(local.subList(0, 1), local.subList(1, local.size()), DOOR_PIVOT_X, DOOR_PIVOT_Z);
     }
 
     @Override protected boolean useDoor(EntityPlayer player, EnumHand hand, ItemStack heldItem, EnumFacing side) {

@@ -2,8 +2,8 @@ package mctmods.immersivefabrication.common.tileentities;
 
 import mctmods.immersivefabrication.common.gui.IFabGuiIds;
 import mctmods.immersivefabrication.common.multiblocks.stone.ReverberatoryFurnace;
-import mctmods.immersivefabrication.common.util.StoneDoorShape;
 
+import com.immersiveconvergence.api.multiblock.ICDoorShape;
 import com.immersiveconvergence.api.shapes.Shapes;
 import com.immersiveconvergence.api.util.ICInventoryHandler;
 import com.immersiveconvergence.api.util.ICUtils;
@@ -43,14 +43,14 @@ public class TileEntityReverberatoryFurnaceSlave extends StoneSlaveBase<TileEnti
 
     private boolean swungDoorCell() {
         TileEntityReverberatoryFurnaceMaster m = formed ? master() : null;
-        return m != null && StoneDoorShape.swungCell(true, m.poi("master").position, posInMultiblock(), m::isDoorOpen);
+        return m != null && ICDoorShape.swungCell(true, m.poi("master").position, posInMultiblock(), m::isDoorOpen);
     }
 
     @Override protected int shapeKey() { return swungDoorCell() ? 1 : 0; }
 
     @Override protected List<AxisAlignedBB> processShape(BlockPos posInMultiblock, List<AxisAlignedBB> local) {
         if (!swungDoorCell()) { return local; }
-        return StoneDoorShape.swung(Shapes.carve(local, DOOR_BOX), Collections.singletonList(DOOR_BOX), DOOR_PIVOT_X, DOOR_PIVOT_Z);
+        return ICDoorShape.swung(Shapes.carve(local, DOOR_BOX), Collections.singletonList(DOOR_BOX), DOOR_PIVOT_X, DOOR_PIVOT_Z);
     }
 
     @Override protected boolean useDoor(EntityPlayer player, EnumHand hand, ItemStack heldItem, EnumFacing side) {

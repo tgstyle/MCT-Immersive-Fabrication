@@ -1,13 +1,14 @@
 package mctmods.immersivefabrication.common.multiblocks.metal;
 
-import mctmods.immersivefabrication.common.blocks.metal.types.MetalMultiblockType;
 import mctmods.immersivefabrication.common.multiblocks.IFabMultiblockBlock;
+import mctmods.immersivefabrication.common.multiblocks.metal.types.MetalMultiblockType;
 import mctmods.immersivefabrication.common.tileentities.TileEntityColloidalMixerMaster;
 import mctmods.immersivefabrication.common.tileentities.TileEntityColloidalMixerSlave;
-import mctmods.immersivefabrication.common.util.ToggleUse;
 
 import com.immersiveconvergence.api.block.ICProperties;
 import com.immersiveconvergence.api.multiblock.ICBlockInterfaces.IHammerInteraction;
+import com.immersiveconvergence.api.util.ICUtils;
+import javax.annotation.Nonnull;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.properties.PropertyEnum;
 import net.minecraft.block.state.IBlockState;
@@ -19,7 +20,6 @@ import net.minecraft.util.EnumHand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraftforge.common.property.Properties;
-import javax.annotation.Nonnull;
 
 public class MetalMultiblockBlock extends IFabMultiblockBlock<MetalMultiblockType> {
     public MetalMultiblockBlock() {
@@ -31,7 +31,7 @@ public class MetalMultiblockBlock extends IFabMultiblockBlock<MetalMultiblockTyp
     @Override public boolean allowHammerHarvest(IBlockState state) { return true; }
 
     @Override public boolean onBlockActivated(@Nonnull World world, @Nonnull BlockPos pos, @Nonnull IBlockState state, @Nonnull EntityPlayer player, @Nonnull EnumHand hand, @Nonnull EnumFacing side, float hitX, float hitY, float hitZ) {
-        if (ToggleUse.use(world, pos, player.getHeldItem(hand), IHammerInteraction.class, tile -> tile.hammerUseSide(side, player, hitX, hitY, hitZ))) { return true; }
+        if (ICUtils.toggleUse(world, pos, player.getHeldItem(hand), IHammerInteraction.class, tile -> tile.hammerUseSide(side, player, hitX, hitY, hitZ))) { return true; }
         return super.onBlockActivated(world, pos, state, player, hand, side, hitX, hitY, hitZ);
     }
 

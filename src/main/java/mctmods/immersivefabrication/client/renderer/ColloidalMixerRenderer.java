@@ -1,11 +1,10 @@
 package mctmods.immersivefabrication.client.renderer;
 
 import mctmods.immersivefabrication.client.models.IFabModels;
-import mctmods.immersivefabrication.client.util.StoneDoorDraw;
 import mctmods.immersivefabrication.common.tileentities.TileEntityColloidalMixerMaster;
-import mctmods.immersivefabrication.common.util.StoneMultiblocks;
 
 import com.immersiveconvergence.api.client.ICClientUtils;
+import com.immersiveconvergence.api.client.RenderUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.client.renderer.GlStateManager;
@@ -61,9 +60,9 @@ public class ColloidalMixerRenderer extends TileEntitySpecialRenderer<TileEntity
         int texture = GL11.glGetInteger(GL11.GL_TEXTURE_BINDING_2D);
         GlStateManager.pushMatrix();
         GlStateManager.translate(x + 0.5D, y + 0.5D, z + 0.5D);
-        GlStateManager.rotate(StoneMultiblocks.yRotation(mixer.getFacing()), 0.0F, 1.0F, 0.0F);
+        GlStateManager.rotate(RenderUtils.yRotation(mixer.getFacing()), 0.0F, 1.0F, 0.0F);
         GlStateManager.translate(-0.5D, -0.5D, -0.5D);
-        StoneDoorDraw.draw(IFabModels.colloidalMixerArmQuads(), mixer.getWorld(), mixer.getPos().up(), AXIS_X, 0.0D, AXIS_Z, armAngle);
+        RenderUtils.drawDoor(IFabModels.colloidalMixerArmQuads(), mixer.getWorld(), mixer.getPos().up(), AXIS_X, 0.0D, AXIS_Z, armAngle);
         drawFluids(mixer, swirlAngle, time);
         GlStateManager.popMatrix();
         if (!blend) { GlStateManager.disableBlend(); }

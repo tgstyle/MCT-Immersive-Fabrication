@@ -1,22 +1,10 @@
 package mctmods.immersivefabrication.core.registration;
 
-import com.immersiveconvergence.api.block.ICBlockBase;
-import com.immersiveconvergence.api.block.ICBlockBase.IBlockEnum;
-import com.immersiveconvergence.api.block.ICBlockFence;
-import com.immersiveconvergence.api.block.ICBlockStairs;
-import com.immersiveconvergence.api.block.ICItemBlockBase;
-import com.immersiveconvergence.api.block.ICSlabFamily;
-
 import mctmods.immersivefabrication.ImmersiveFabrication;
-import mctmods.immersivefabrication.common.blocks.fittings.anchor.AnchorBlock;
-import mctmods.immersivefabrication.common.blocks.fittings.insulatorhv.InsulatorHvBlock;
-import mctmods.immersivefabrication.common.blocks.fittings.insulatorlv.InsulatorLvBlock;
-import mctmods.immersivefabrication.common.blocks.fittings.insulatormv.InsulatorMvBlock;
-import mctmods.immersivefabrication.common.blocks.fittings.terminalhv.TerminalHvBlock;
-import mctmods.immersivefabrication.common.blocks.fittings.terminallv.TerminalLvBlock;
-import mctmods.immersivefabrication.common.blocks.fittings.terminalmv.TerminalMvBlock;
-import mctmods.immersivefabrication.common.blocks.fittings.transformer.TransformerBlock;
-import mctmods.immersivefabrication.common.blocks.fittings.transformerhv.TransformerHvBlock;
+import mctmods.immersivefabrication.common.blocks.fittings.AnchorBlock;
+import mctmods.immersivefabrication.common.blocks.fittings.InsulatorBlock;
+import mctmods.immersivefabrication.common.blocks.fittings.TerminalBlock;
+import mctmods.immersivefabrication.common.blocks.fittings.TransformerBlock;
 import mctmods.immersivefabrication.common.blocks.metal.decoration.ScaffoldingBlock;
 import mctmods.immersivefabrication.common.blocks.metal.ladder.SteelLadderBlock;
 import mctmods.immersivefabrication.common.blocks.metal.structure.StructureBlock;
@@ -59,6 +47,13 @@ import mctmods.immersivefabrication.common.tileentities.TileEntityTransformerHv;
 import mctmods.immersivefabrication.core.config.IFabCommonConfig;
 import mctmods.immersivefabrication.core.util.IFabContext;
 
+import com.immersiveconvergence.api.block.ICBlockBase;
+import com.immersiveconvergence.api.block.ICBlockBase.IBlockEnum;
+import com.immersiveconvergence.api.block.ICBlockFence;
+import com.immersiveconvergence.api.block.ICBlockStairs;
+import com.immersiveconvergence.api.block.ICItemBlockBase;
+import com.immersiveconvergence.api.block.ICSlabFamily;
+import com.immersiveconvergence.api.wires.fittings.ICFittingType;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.properties.PropertyEnum;
@@ -99,15 +94,15 @@ public final class IFabBlocks {
     public static MetalMultiblockBlock metalMultiblock;
     public static FlaxBlock flax;
     public static SteelLadderBlock steelLadder;
-    public static TerminalLvBlock terminalLv;
-    public static InsulatorLvBlock insulatorLv;
-    public static TerminalMvBlock terminalMv;
-    public static InsulatorMvBlock insulatorMv;
-    public static TerminalHvBlock terminalHv;
-    public static InsulatorHvBlock insulatorHv;
+    public static TerminalBlock terminalLv;
+    public static InsulatorBlock insulatorLv;
+    public static TerminalBlock terminalMv;
+    public static InsulatorBlock insulatorMv;
+    public static TerminalBlock terminalHv;
+    public static InsulatorBlock insulatorHv;
     public static AnchorBlock anchor;
     public static TransformerBlock transformer;
-    public static TransformerHvBlock transformerHv;
+    public static TransformerBlock transformerHv;
 
     private IFabBlocks() {}
 
@@ -148,15 +143,16 @@ public final class IFabBlocks {
     }
 
     private static void registerWireBlocks() {
-        terminalLv = new TerminalLvBlock();
-        insulatorLv = new InsulatorLvBlock();
-        terminalMv = new TerminalMvBlock();
-        insulatorMv = new InsulatorMvBlock();
-        terminalHv = new TerminalHvBlock();
-        insulatorHv = new InsulatorHvBlock();
-        anchor = new AnchorBlock();
-        transformer = new TransformerBlock();
-        transformerHv = new TransformerHvBlock();
+        terminalLv = new TerminalBlock("terminal_lv", TileEntityTerminalLv::new);
+        insulatorLv = new InsulatorBlock("insulator_lv", TileEntityInsulatorLv::new);
+        terminalMv = new TerminalBlock("terminal_mv", TileEntityTerminalMv::new);
+        insulatorMv = new InsulatorBlock("insulator_mv", TileEntityInsulatorMv::new);
+        terminalHv = new TerminalBlock("terminal_hv", TileEntityTerminalHv::new);
+        insulatorHv = new InsulatorBlock("insulator_hv", TileEntityInsulatorHv::new);
+        insulatorHv.setMetaBlockLayer(ICFittingType.values()[0].getMeta(), BlockRenderLayer.SOLID, BlockRenderLayer.TRANSLUCENT);
+        anchor = new AnchorBlock("anchor", TileEntityAnchor::new);
+        transformer = new TransformerBlock("transformer", TileEntityTransformer::new, TileEntityTransformer.LAYOUT);
+        transformerHv = new TransformerBlock("transformer_hv", TileEntityTransformerHv::new, TileEntityTransformerHv.LAYOUT);
     }
 
     private static void registerWireTiles() {

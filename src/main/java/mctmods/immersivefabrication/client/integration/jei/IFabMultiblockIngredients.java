@@ -4,8 +4,8 @@ import mctmods.immersivefabrication.client.integration.jei.cokeoven.CokeOvenCate
 import mctmods.immersivefabrication.client.integration.jei.colloidalmixer.ColloidalMixerCategory;
 import mctmods.immersivefabrication.client.integration.jei.reverberatory.ReverberatoryCategory;
 import mctmods.immersivefabrication.client.integration.jei.tarstill.TarStillCategory;
-import mctmods.immersivefabrication.common.blocks.metal.types.MetalMultiblockType;
-import mctmods.immersivefabrication.common.blocks.stone.types.StoneMultiblockType;
+import mctmods.immersivefabrication.common.multiblocks.metal.types.MetalMultiblockType;
+import mctmods.immersivefabrication.common.multiblocks.stone.types.StoneMultiblockType;
 import mctmods.immersivefabrication.core.registration.IFabBlocks;
 
 import com.immersiveconvergence.api.jei.MultiblockIngredient;

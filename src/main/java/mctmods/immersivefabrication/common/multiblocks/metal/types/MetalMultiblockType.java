@@ -1,4 +1,4 @@
-package mctmods.immersivefabrication.common.blocks.metal.types;
+package mctmods.immersivefabrication.common.multiblocks.metal.types;
 
 import com.immersiveconvergence.api.block.ICBlockBase.IBlockEnum;
 

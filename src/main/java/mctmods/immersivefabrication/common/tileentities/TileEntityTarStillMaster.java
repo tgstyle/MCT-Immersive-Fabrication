@@ -1,9 +1,8 @@
 package mctmods.immersivefabrication.common.tileentities;
 
-import mctmods.immersivefabrication.common.util.StoneDoor;
-import mctmods.immersivefabrication.common.util.StoneMultiblocks;
 import mctmods.immersivefabrication.core.registration.IFabFluids;
 
+import com.immersiveconvergence.api.multiblock.ICDoor;
 import com.immersiveconvergence.api.util.ICFluidTank;
 import com.immersiveconvergence.api.util.ICInventoryHandler;
 import com.immersiveconvergence.api.util.ICStackingInput;
@@ -11,6 +10,7 @@ import com.immersiveconvergence.api.util.ICUtils;
 import com.immersiveconvergence.api.util.IICInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.tileentity.TileEntityFurnace;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.NonNullList;
 import net.minecraft.util.math.BlockPos;
@@ -22,7 +22,7 @@ import net.minecraftforge.items.ItemHandlerHelper;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
-public class TileEntityTarStillMaster extends TileEntityTarStillSlave implements IICInventory, ICFluidTank.TankListener, StoneItemInputHolder {
+public class TileEntityTarStillMaster extends TileEntityTarStillSlave implements IICInventory, ICFluidTank.TankListener {
     public static final int TANK = 8000;
     public static final int CYCLE_TICKS = 120;
     public static final int GAS_PER_CYCLE = 25;
@@ -40,7 +40,7 @@ public class TileEntityTarStillMaster extends TileEntityTarStillSlave implements
     private int burnMax;
     private boolean paused;
     private ItemStack burning = ItemStack.EMPTY;
-    private final StoneDoor door = new StoneDoor();
+    private final ICDoor door = new ICDoor();
     private final Input input = new Input(this);
     private final IFluidTank[] internalTanks = {gas, creosote};
 
@@ -69,7 +69,7 @@ public class TileEntityTarStillMaster extends TileEntityTarStillSlave implements
         if (world.isRemote) { return; }
         boolean wasActive = getIsActive();
         boolean wasPaused = paused;
-        Result result = tick(StoneMultiblocks.burnTime(inventory.get(FUEL_SLOT)), gas.getFluidAmount(), creosote.getFluidAmount());
+        Result result = tick(TileEntityFurnace.getItemBurnTime(inventory.get(FUEL_SLOT)), gas.getFluidAmount(), creosote.getFluidAmount());
         boolean changed = result.consume;
         if (result.consume) {
             burning = ItemHandlerHelper.copyStackWithSize(inventory.get(FUEL_SLOT), 1);
@@ -148,13 +148,13 @@ public class TileEntityTarStillMaster extends TileEntityTarStillSlave implements
     @Override public NonNullList<ItemStack> getInventory() { return inventory; }
 
     @Override public boolean isStackValid(int slot, ItemStack stack) {
-        if (slot == FUEL_SLOT) { return StoneMultiblocks.isFuel(stack); }
+        if (slot == FUEL_SLOT) { return TileEntityFurnace.isItemFuel(stack); }
         return slot == BUCKET_IN && FluidUtil.getFluidHandler(stack) != null;
     }
 
     @Override public boolean getIsActive() { return isLit() && !paused; }
 
-    public StoneDoor getDoor() { return door; }
+    public ICDoor getDoor() { return door; }
 
     public boolean isDoorOpen() { return door.isOpen(); }
 
@@ -224,7 +224,7 @@ public class TileEntityTarStillMaster extends TileEntityTarStillSlave implements
         @Override @Nonnull public ItemStack getStackInSlot(int slot) { return slot == 0 ? still.getInventory().get(FUEL_SLOT) : ItemStack.EMPTY; }
 
         @Override @Nonnull public ItemStack insertItem(int slot, @Nonnull ItemStack stack, boolean simulate) {
-            if (slot != 0 || stack.isEmpty() || !StoneMultiblocks.isFuel(stack)) { return stack; }
+            if (slot != 0 || stack.isEmpty() || !TileEntityFurnace.isItemFuel(stack)) { return stack; }
             ItemStack remaining = ItemHandlerHelper.insertItem(new ICInventoryHandler(1, still, FUEL_SLOT, true, false), stack, simulate);
             if (remaining.getCount() < stack.getCount() && !simulate) { still.requestClientSync(); }
             return remaining;

@@ -1,7 +1,7 @@
 package mctmods.immersivefabrication.common.multiblocks.metal;
 
-import mctmods.immersivefabrication.common.blocks.metal.types.MetalMultiblockType;
 import mctmods.immersivefabrication.common.multiblocks.IFabMultiblock;
+import mctmods.immersivefabrication.common.multiblocks.metal.types.MetalMultiblockType;
 import mctmods.immersivefabrication.common.tileentities.TileEntityColloidalMixerSlave;
 import mctmods.immersivefabrication.core.registration.IFabBlocks;
 

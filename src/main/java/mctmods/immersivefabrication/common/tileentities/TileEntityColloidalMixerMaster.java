@@ -3,11 +3,11 @@ package mctmods.immersivefabrication.common.tileentities;
 import mctmods.immersivefabrication.common.multiblocks.metal.types.ColloidalMixerType;
 import mctmods.immersivefabrication.common.recipes.ColloidalMixerRecipe;
 import mctmods.immersivefabrication.common.recipes.ColloidalMixerRecipes;
-import mctmods.immersivefabrication.common.util.SpinAngle;
 
 import com.immersiveconvergence.api.network.ITileSyncReceiver;
 import com.immersiveconvergence.api.util.ICFluidTank;
 import com.immersiveconvergence.api.util.ICInventoryHandler;
+import com.immersiveconvergence.api.util.ICSpinAngle;
 import com.immersiveconvergence.api.util.ICUtils;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -52,8 +52,8 @@ public class TileEntityColloidalMixerMaster extends TileEntityColloidalMixerSlav
     private ItemStack statusItem = ItemStack.EMPTY;
     private String statusFluid = "";
     private String recipeId = "";
-    private final SpinAngle arm = new SpinAngle(9.0D);
-    private final SpinAngle swirl = new SpinAngle(3.0D);
+    private final ICSpinAngle arm = new ICSpinAngle(9.0D);
+    private final ICSpinAngle swirl = new ICSpinAngle(3.0D);
 
     @Override public boolean isDummy() { return false; }
 

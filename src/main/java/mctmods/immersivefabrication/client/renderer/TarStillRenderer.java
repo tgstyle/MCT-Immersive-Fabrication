@@ -1,11 +1,9 @@
 package mctmods.immersivefabrication.client.renderer;
 
 import mctmods.immersivefabrication.client.models.IFabModels;
-import mctmods.immersivefabrication.client.util.ChamberItems;
-import mctmods.immersivefabrication.client.util.StoneDoorDraw;
 import mctmods.immersivefabrication.common.tileentities.TileEntityTarStillMaster;
-import mctmods.immersivefabrication.common.util.StoneMultiblocks;
 
+import com.immersiveconvergence.api.client.RenderUtils;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
 
@@ -24,10 +22,10 @@ public class TarStillRenderer extends TileEntitySpecialRenderer<TileEntityTarSti
         if (still.isDummy() || !still.formed || !still.getWorld().isBlockLoaded(still.getPos(), false)) { return; }
         GlStateManager.pushMatrix();
         GlStateManager.translate(x + 0.5D, y + 0.5D, z + 0.5D);
-        GlStateManager.rotate(StoneMultiblocks.yRotation(still.getFacing()), 0.0F, 1.0F, 0.0F);
+        GlStateManager.rotate(RenderUtils.yRotation(still.getFacing()), 0.0F, 1.0F, 0.0F);
         GlStateManager.translate(-0.5D, -0.5D, -0.5D);
-        StoneDoorDraw.draw(IFabModels.tarStillDoorQuads(), still.getWorld(), still.getPos(), PIVOT_X, PIVOT_Y, PIVOT_Z, still.getDoor().angle(still.getWorld().getTotalWorldTime(), partialTicks));
-        ChamberItems.draw(still.getWorld(), still.getChamberItem(), CHAMBER_X, CHAMBER_Y, CHAMBER_Z, SCALE, still.getIsActive());
+        RenderUtils.drawDoor(IFabModels.tarStillDoorQuads(), still.getWorld(), still.getPos(), PIVOT_X, PIVOT_Y, PIVOT_Z, still.getDoor().angle(still.getWorld().getTotalWorldTime(), partialTicks));
+        RenderUtils.drawChamberItem(still.getWorld(), still.getChamberItem(), CHAMBER_X, CHAMBER_Y, CHAMBER_Z, SCALE, still.getIsActive());
         GlStateManager.popMatrix();
     }
 }

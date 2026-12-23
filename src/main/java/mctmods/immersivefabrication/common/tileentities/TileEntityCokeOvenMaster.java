@@ -2,13 +2,12 @@ package mctmods.immersivefabrication.common.tileentities;
 
 import mctmods.immersivefabrication.common.blocks.stone.types.StoneDecorationType;
 import mctmods.immersivefabrication.common.multiblocks.stone.CokeOven;
-import mctmods.immersivefabrication.common.util.StoneDoor;
-import mctmods.immersivefabrication.common.util.StoneMultiblocks;
 import mctmods.immersivefabrication.core.registration.IFabBlocks;
 import mctmods.immersivefabrication.core.registration.IFabFluids;
 
 import com.immersiveconvergence.api.ICIntegration;
 import com.immersiveconvergence.api.multiblock.BlockMatcher;
+import com.immersiveconvergence.api.multiblock.ICDoor;
 import com.immersiveconvergence.api.multiblock.PoICache;
 import com.immersiveconvergence.api.util.ICFluidTank;
 import com.immersiveconvergence.api.util.ICStackingInput;
@@ -16,6 +15,7 @@ import com.immersiveconvergence.api.util.ICUtils;
 import com.immersiveconvergence.api.util.IICInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.tileentity.TileEntityFurnace;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumParticleTypes;
 import net.minecraft.util.NonNullList;
@@ -29,7 +29,7 @@ import net.minecraftforge.items.ItemHandlerHelper;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
-public class TileEntityCokeOvenMaster extends TileEntityCokeOvenSlave implements IICInventory, ICFluidTank.TankListener, StoneItemInputHolder {
+public class TileEntityCokeOvenMaster extends TileEntityCokeOvenSlave implements IICInventory, ICFluidTank.TankListener {
     public static final String COAL_BLOCK_ORE = "blockCoal";
     public static final String FLUE_GAS = "fluegas";
     public static final int COOK_UNITS = 19200;
@@ -40,7 +40,7 @@ public class TileEntityCokeOvenMaster extends TileEntityCokeOvenSlave implements
     private NonNullList<ItemStack> inventory = NonNullList.withSize(3, ItemStack.EMPTY);
     private final ICFluidTank rcog = new ICFluidTank(TANK, this);
     private final ICFluidTank flue = new ICFluidTank(TANK, this);
-    private final StoneDoor door = new StoneDoor();
+    private final ICDoor door = new ICDoor();
     private int fire;
     private int fuelNext;
     private int progress;
@@ -87,7 +87,7 @@ public class TileEntityCokeOvenMaster extends TileEntityCokeOvenSlave implements
         boolean wasPaused = paused;
         boolean wanted = isCoalBlock(getChamber()) && !door.isOpen();
         int[] burnTimes = new int[2];
-        for (int i = 0; i < 2; i++) { burnTimes[i] = StoneMultiblocks.burnTime(inventory.get(i + 1)); }
+        for (int i = 0; i < 2; i++) { burnTimes[i] = TileEntityFurnace.getItemBurnTime(inventory.get(i + 1)); }
         Fluid flueFluid = flueGas();
         Result result = tick(wanted, burnTimes, rcog.getFluidAmount(), flue.getFluidAmount(), flueFluid != null);
         boolean changed = result.finished;
@@ -181,7 +181,7 @@ public class TileEntityCokeOvenMaster extends TileEntityCokeOvenSlave implements
 
     @Override public NonNullList<ItemStack> getInventory() { return inventory; }
 
-    @Override public boolean isStackValid(int slot, ItemStack stack) { return slot == 0 ? isCoalBlock(stack) : StoneMultiblocks.isFuel(stack); }
+    @Override public boolean isStackValid(int slot, ItemStack stack) { return slot == 0 ? isCoalBlock(stack) : TileEntityFurnace.isItemFuel(stack); }
 
     @Override public boolean getIsActive() { return stepped && !paused; }
 
@@ -189,7 +189,7 @@ public class TileEntityCokeOvenMaster extends TileEntityCokeOvenSlave implements
 
     public void setChamber(ItemStack stack) { inventory.set(0, stack); }
 
-    public StoneDoor getDoor() { return door; }
+    public ICDoor getDoor() { return door; }
 
     public boolean isDoorOpen() { return door.isOpen(); }
 
@@ -310,7 +310,7 @@ public class TileEntityCokeOvenMaster extends TileEntityCokeOvenSlave implements
         @Override @Nonnull public ItemStack insertItem(int slot, @Nonnull ItemStack stack, boolean simulate) {
             if (stack.isEmpty()) { return stack; }
             if (isCoalBlock(stack)) { return insertChamber(stack, simulate); }
-            if (!StoneMultiblocks.isFuel(stack)) { return stack; }
+            if (!TileEntityFurnace.isItemFuel(stack)) { return stack; }
             return insertFuel(stack, simulate);
         }
 

@@ -1,7 +1,7 @@
 package mctmods.immersivefabrication.common.multiblocks.stone;
 
-import mctmods.immersivefabrication.common.blocks.stone.types.StoneMultiblockType;
 import mctmods.immersivefabrication.common.multiblocks.IFabMultiblock;
+import mctmods.immersivefabrication.common.multiblocks.stone.types.StoneMultiblockType;
 import mctmods.immersivefabrication.common.tileentities.TileEntityCokeOvenSlave;
 import mctmods.immersivefabrication.core.registration.IFabBlocks;
 

@@ -9,6 +9,7 @@ import com.immersiveconvergence.api.multiblock.ICBlockInterfaces.IActiveState;
 import com.immersiveconvergence.api.multiblock.ICBlockInterfaces.IGuiTile;
 import com.immersiveconvergence.api.multiblock.ShapeData;
 import com.immersiveconvergence.api.multiblock.TileEntityTemplateMultiblock;
+import com.immersiveconvergence.api.util.ICStackingInput;
 import java.util.Collections;
 import java.util.List;
 import javax.annotation.Nonnull;
@@ -124,8 +125,13 @@ public abstract class StoneSlaveBase<T extends StoneSlaveBase<T, M>, M extends T
 
     @SuppressWarnings("unchecked") @Override @Nullable public <C> C getCapability(@Nonnull Capability<C> capability, @Nullable EnumFacing facing) {
         M m = master();
-        if (m instanceof StoneItemInputHolder && facing != null && capability == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY && m.isPoI("item_input0", facing, posInMultiblock())) { return (C)((StoneItemInputHolder)m).getInput(); }
+        if (m != null && facing != null && capability == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY && m.isPoI("item_input0", facing, posInMultiblock())) { return (C)m.getInput(); }
         return super.getCapability(capability, facing);
+    }
+
+    public ICStackingInput getInput() {
+        M m = master();
+        return m != null && m != this ? m.getInput() : null;
     }
 
     private static final class StoneMultiblockRecipe implements ICMultiblockRecipe {

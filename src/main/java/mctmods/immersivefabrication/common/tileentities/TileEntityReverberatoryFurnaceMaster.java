@@ -2,11 +2,10 @@ package mctmods.immersivefabrication.common.tileentities;
 
 import mctmods.immersivefabrication.common.multiblocks.stone.types.ReverberatoryFurnaceType;
 import mctmods.immersivefabrication.common.recipes.ReverberatoryRecipes;
-import mctmods.immersivefabrication.common.util.StoneDoor;
-import mctmods.immersivefabrication.common.util.StoneMultiblocks;
 
 import com.immersiveconvergence.ImmersiveConvergence;
 import com.immersiveconvergence.api.multiblock.BlockMatcher;
+import com.immersiveconvergence.api.multiblock.ICDoor;
 import com.immersiveconvergence.api.network.ITileSyncReceiver;
 import com.immersiveconvergence.api.particles.ICParticleKind;
 import com.immersiveconvergence.api.util.ICStackingInput;
@@ -15,6 +14,7 @@ import com.immersiveconvergence.api.util.IICInventory;
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.tileentity.TileEntityFurnace;
 import net.minecraft.util.NonNullList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraftforge.fml.relauncher.Side;
@@ -23,7 +23,7 @@ import net.minecraftforge.items.ItemHandlerHelper;
 
 import javax.annotation.Nonnull;
 
-public class TileEntityReverberatoryFurnaceMaster extends TileEntityReverberatoryFurnaceSlave implements IICInventory, StoneItemInputHolder, ITileSyncReceiver {
+public class TileEntityReverberatoryFurnaceMaster extends TileEntityReverberatoryFurnaceSlave implements IICInventory, ITileSyncReceiver {
     public static final int CYCLE_TICKS = 80;
     public static final int SLOTS = 6;
     public static final int FUEL_SLOT = 0;
@@ -38,7 +38,7 @@ public class TileEntityReverberatoryFurnaceMaster extends TileEntityReverberator
     private boolean blockMode;
     private ReverberatoryFurnaceType requestedMode;
     private int requestedBlock = -1;
-    private final StoneDoor door = new StoneDoor();
+    private final ICDoor door = new ICDoor();
     private boolean streaming;
     private boolean slagging;
     private boolean active;
@@ -95,7 +95,7 @@ public class TileEntityReverberatoryFurnaceMaster extends TileEntityReverberator
         if (runLeft == 0 && match == null) { progress = 0; }
         else if (!blocked && canOutput(ingotOf(match), slagOf(match))) {
             if (burn == 0 && isFuel(inventory.get(FUEL_SLOT))) {
-                burn = StoneMultiblocks.burnTime(inventory.get(FUEL_SLOT));
+                burn = TileEntityFurnace.getItemBurnTime(inventory.get(FUEL_SLOT));
                 burnMax = burn;
                 ICUtils.consumeOne(inventory, FUEL_SLOT);
                 changed = true;
@@ -240,7 +240,7 @@ public class TileEntityReverberatoryFurnaceMaster extends TileEntityReverberator
     }
 
     public static boolean isFuel(ItemStack stack) {
-        if (!StoneMultiblocks.isFuel(stack)) { return false; }
+        if (!TileEntityFurnace.isItemFuel(stack)) { return false; }
         if (stack.getItem() == Items.COAL) { return true; }
         for (String ore : FUEL_ORES) { if (BlockMatcher.hasOreName(stack, ore)) { return true; } }
         return false;
@@ -345,7 +345,7 @@ public class TileEntityReverberatoryFurnaceMaster extends TileEntityReverberator
 
     public boolean isSlagging() { return slagging; }
 
-    public StoneDoor getDoor() { return door; }
+    public ICDoor getDoor() { return door; }
 
     public boolean isDoorOpen() { return door.isOpen(); }
 
