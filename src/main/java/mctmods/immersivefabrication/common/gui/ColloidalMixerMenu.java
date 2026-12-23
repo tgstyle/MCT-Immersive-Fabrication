@@ -3,13 +3,13 @@ package mctmods.immersivefabrication.common.gui;
 import mctmods.immersivefabrication.common.multiblocks.metal.logic.ColloidalMixerLogic;
 import mctmods.immersivefabrication.common.multiblocks.metal.types.ColloidalMixerType;
 import mctmods.immersivefabrication.common.recipes.ColloidalMixerRecipe;
-import mctmods.immersivefabrication.common.util.StoneMultiblocks;
 
 import com.immersiveconvergence.api.energy.ICEnergyStorage;
 import com.immersiveconvergence.api.gui.BaseContainerMenu;
 import com.immersiveconvergence.api.gui.MenuSyncData;
 import com.immersiveconvergence.api.gui.MenuSyncSerializers;
 import com.immersiveconvergence.api.gui.ModSlot;
+import com.immersiveconvergence.api.util.ConstrainedItemHandler;
 import com.immersiveconvergence.api.util.MarkableFluidTank;
 import java.util.List;
 import java.util.function.Consumer;
@@ -65,7 +65,7 @@ public class ColloidalMixerMenu extends BaseContainerMenu {
 
     public static ColloidalMixerMenu makeClient(MenuType<ColloidalMixerMenu> type, int id, Inventory invPlayer) {
         NonNullList<ItemStack> inventory = NonNullList.withSize(ColloidalMixerLogic.INGREDIENT_SLOTS, ItemStack.EMPTY);
-        Function<ColloidalMixerMenu, IItemHandler> items = menu -> new StoneMultiblocks.Slots(inventory, () -> {}, (slot, stack) -> ColloidalMixerLogic.validSlot(menu.getPickedRecipe(), inventory, slot, stack));
+        Function<ColloidalMixerMenu, IItemHandler> items = menu -> new ConstrainedItemHandler(inventory, ColloidalMixerLogic.slotConstraints(menu::getPickedRecipe, inventory), () -> {});
         return new ColloidalMixerMenu(BaseContainerMenu.clientCtx(type, id), invPlayer, items, new MarkableFluidTank(ColloidalMixerLogic.INPUT_TANK, v -> {}), new MarkableFluidTank(ColloidalMixerLogic.INPUT_TANK, v -> {}), new MarkableFluidTank(ColloidalMixerLogic.VESSEL, v -> {}), new ICEnergyStorage(ColloidalMixerLogic.ENERGY_CAPACITY), null);
     }
 

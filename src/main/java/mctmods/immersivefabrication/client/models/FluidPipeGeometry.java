@@ -1,6 +1,6 @@
 package mctmods.immersivefabrication.client.models;
 
-import mctmods.immersivefabrication.common.blocks.metal.structure.logic.FluidPipeBlockEntity;
+import mctmods.immersivefabrication.common.blocks.metal.logic.FluidPipeBlockEntity;
 
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.ItemOverrides;

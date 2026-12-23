@@ -1,7 +1,16 @@
 package mctmods.immersivefabrication.data.generators;
 
 import mctmods.immersivefabrication.ImmersiveFabrication;
-import mctmods.immersivefabrication.common.util.IFabBlockNames;
+import mctmods.immersivefabrication.common.blocks.metal.types.CladdingType;
+import mctmods.immersivefabrication.common.blocks.metal.types.MetalDecorationType;
+import mctmods.immersivefabrication.common.blocks.metal.types.MetalFenceType;
+import mctmods.immersivefabrication.common.blocks.metal.types.OreType;
+import mctmods.immersivefabrication.common.blocks.metal.types.ScaffoldingType;
+import mctmods.immersivefabrication.common.blocks.metal.types.StorageType;
+import mctmods.immersivefabrication.common.blocks.stone.types.ConcreteType;
+import mctmods.immersivefabrication.common.blocks.stone.types.StoneDecorationType;
+import mctmods.immersivefabrication.common.blocks.wooden.types.TreatedWoodType;
+import mctmods.immersivefabrication.common.util.IFabBlockType;
 import mctmods.immersivefabrication.core.registration.IFabBlocks;
 import mctmods.immersivefabrication.core.registration.IFabMultiblocks;
 
@@ -22,11 +31,9 @@ import java.util.function.Function;
 import java.util.stream.Stream;
 
 public class ModBlockTags extends BlockTagsProvider {
-    private static final String[] ALUMINUM = {"aluminum"};
-    private static final String[] NEEDS_IRON_METALS = {"lead", "silver", "nickel", "uranium"};
-    private static final String[] NEEDS_IRON_STORAGE = {"lead", "silver", "nickel", "uranium", "constantan", "steel"};
+    private static final OreType[] NEEDS_IRON_ORES = {OreType.LEAD, OreType.SILVER, OreType.NICKEL, OreType.URANIUM};
+    private static final StorageType[] NEEDS_IRON_STORAGE = {StorageType.LEAD, StorageType.SILVER, StorageType.NICKEL, StorageType.URANIUM, StorageType.CONSTANTAN, StorageType.STEEL};
     private static final String[] MACHINES = {"fluid_pipe", "fluid_placer", "heating_element", "industrial_pump", "steel_ladder"};
-    private static final String[] BRICKS = {"coke_brick", "blast_brick", "blast_brick_reinforced", "alloy_brick", "alloy_brick_reinforced", "coal_coke_block"};
 
     public ModBlockTags(PackOutput output, CompletableFuture<Provider> lookupProvider, ExistingFileHelper existingFileHelper) { super(output, lookupProvider, ImmersiveFabrication.MODID, existingFileHelper); }
 
@@ -42,17 +49,17 @@ public class ModBlockTags extends BlockTagsProvider {
 
     private static String[] withVariants(String[] ids) { return flat(ids, id -> Stream.of(id, id + "_slab", id + "_stairs")); }
 
-    private static String[] scaffoldings(String metal) { return map(IFabBlockNames.SCAFFOLDING_TYPES, type -> metal + "_scaffolding_" + type); }
+    private static String[] scaffoldingIds(MetalFenceType metal) { return BlockTypes.ids(BlockTypes.scaffoldings(metal)); }
 
-    private static String[] scaffoldings() { return join(scaffoldings("steel"), scaffoldings("aluminum")); }
+    private static String[] scaffoldingIds() { return BlockTypes.ids(ScaffoldingType.values()); }
 
-    private static String[] frame(String metal) { return join(new String[]{metal + "_fence"}, withVariants(scaffoldings(metal))); }
+    private static String[] frame(MetalFenceType metal) { return join(new String[]{metal.id()}, withVariants(scaffoldingIds(metal))); }
 
-    private static String[] treatedWood() { return map(IFabBlockNames.TREATED_WOOD, style -> "treated_wood_" + style); }
+    private static String[] treatedWood() { return BlockTypes.ids(TreatedWoodType.values()); }
 
-    private static String[] claddings() { return suffixed(IFabBlockNames.CLADDING_METALS, "_cladding"); }
+    private static String[] claddings() { return BlockTypes.ids(CladdingType.values()); }
 
-    private static String[] oreBlocks(String[] metals) { return flat(metals, metal -> Stream.of(metal + "_ore", "deepslate_" + metal + "_ore", "raw_" + metal + "_block")); }
+    private static String[] oreBlocks(OreType... ores) { return Arrays.stream(ores).flatMap(ore -> Stream.of(ore.id(), ore.deepslateId(), ore.rawBlockId())).toArray(String[]::new); }
 
     private IntrinsicTagAppender<Block> blocks(TagKey<Block> tag, String... ids) {
         IntrinsicTagAppender<Block> appender = tag(tag);
@@ -66,42 +73,51 @@ public class ModBlockTags extends BlockTagsProvider {
         addMinecraft();
     }
 
+    private void child(IntrinsicTagAppender<Block> parent, String path, String... ids) {
+        blocks(key("forge", path), ids);
+        parent.addTag(key("forge", path));
+    }
+
     private void parent(String path, String[] children, Function<String, String[]> blocksOf) {
         IntrinsicTagAppender<Block> parent = tag(key("forge", path));
-        for (String child : children) {
-            blocks(key("forge", path + "/" + child), blocksOf.apply(child));
-            parent.addTag(key("forge", path + "/" + child));
-        }
+        for (String child : children) { child(parent, path + "/" + child, blocksOf.apply(child)); }
+    }
+
+    private <T extends IFabBlockType> void parent(String path, T[] types, Function<T, String[]> blocksOf) {
+        IntrinsicTagAppender<Block> parent = tag(key("forge", path));
+        for (T type : types) { child(parent, path + "/" + BlockTypes.bare(type), blocksOf.apply(type)); }
     }
 
     private void addForge() {
         parent("fences", new String[]{"steel", "aluminum", "wooden"}, name -> new String[]{(name.equals("wooden") ? "treated_wood" : name) + "_fence"});
-        parent("ores", IFabBlockNames.ORE_METALS, metal -> new String[]{metal + "_ore", "deepslate_" + metal + "_ore"});
-        parent("sheetmetals", IFabBlockNames.CLADDING_METALS, metal -> new String[]{metal + "_cladding"});
-        String[] storage = join(IFabBlockNames.STORAGE_METALS, map(IFabBlockNames.ORE_METALS, metal -> "raw_" + metal), new String[]{"coal_coke"});
+        parent("ores", OreType.values(), ore -> new String[]{ore.id(), ore.deepslateId()});
+        parent("sheetmetals", CladdingType.values(), cladding -> new String[]{cladding.id()});
+        String[] storage = join(BlockTypes.bare(StorageType.values()), map(BlockTypes.bare(OreType.values()), metal -> "raw_" + metal), new String[]{"coal_coke"});
         parent("storage_blocks", storage, name -> new String[]{name + "_block"});
         blocks(key("forge", "treated_wood"), treatedWood());
         blocks(key("forge", "treated_wood_slab"), suffixed(treatedWood(), "_slab"));
     }
 
     private void addImmersiveEngineering() {
-        for (String metal : IFabBlockNames.FRAME_METALS) { blocks(key("immersiveengineering", "scaffoldings/" + metal), scaffoldings(metal)); }
+        for (MetalFenceType metal : MetalFenceType.values()) { blocks(key("immersiveengineering", "scaffoldings/" + BlockTypes.bare(metal)), scaffoldingIds(metal)); }
     }
 
     private void addMinecraft() {
-        blocks(BlockTags.CLIMBABLE, join(scaffoldings(), new String[]{"steel_ladder"}));
+        String[] concretes = BlockTypes.ids(ConcreteType.values());
+        String[] bricks = BlockTypes.ids(BlockTypes.bricks());
+        blocks(BlockTags.CLIMBABLE, join(scaffoldingIds(), new String[]{"steel_ladder"}));
         blocks(BlockTags.FENCES, "steel_fence", "aluminum_fence", "treated_wood_fence");
         blocks(BlockTags.LOGS, "treated_log");
         blocks(BlockTags.WOODEN_FENCES, "treated_wood_fence");
         blocks(BlockTags.WOODEN_SLABS, suffixed(treatedWood(), "_slab"));
         blocks(BlockTags.WOODEN_STAIRS, suffixed(treatedWood(), "_stairs"));
-        blocks(BlockTags.SLABS, join(suffixed(claddings(), "_slab"), suffixed(scaffoldings(), "_slab"), suffixed(IFabBlockNames.CONCRETES, "_slab"), suffixed(IFabBlockNames.BRICKS, "_slab"), suffixed(treatedWood(), "_slab")));
-        blocks(BlockTags.STAIRS, join(suffixed(scaffoldings(), "_stairs"), suffixed(IFabBlockNames.CONCRETES, "_stairs"), suffixed(treatedWood(), "_stairs")));
+        blocks(BlockTags.SLABS, join(suffixed(claddings(), "_slab"), suffixed(scaffoldingIds(), "_slab"), suffixed(concretes, "_slab"), suffixed(bricks, "_slab"), suffixed(treatedWood(), "_slab")));
+        blocks(BlockTags.STAIRS, join(suffixed(scaffoldingIds(), "_stairs"), suffixed(concretes, "_stairs"), suffixed(treatedWood(), "_stairs")));
         blocks(BlockTags.MINEABLE_WITH_AXE, join(withVariants(treatedWood()), new String[]{"treated_wood_fence", "treated_log"}));
-        blocks(BlockTags.NEEDS_STONE_TOOL, join(new String[]{"aluminum_block"}, oreBlocks(ALUMINUM)));
-        blocks(BlockTags.NEEDS_IRON_TOOL, join(suffixed(NEEDS_IRON_STORAGE, "_block"), oreBlocks(NEEDS_IRON_METALS)));
+        blocks(BlockTags.NEEDS_STONE_TOOL, join(new String[]{StorageType.ALUMINUM.id()}, oreBlocks(OreType.ALUMINUM)));
+        blocks(BlockTags.NEEDS_IRON_TOOL, join(BlockTypes.ids(NEEDS_IRON_STORAGE), oreBlocks(NEEDS_IRON_ORES)));
         String[] cladding = flat(claddings(), id -> Stream.of(id, id + "_slab"));
-        String[] pickaxe = join(suffixed(IFabBlockNames.STORAGE_METALS, "_block"), oreBlocks(IFabBlockNames.ORE_METALS), cladding, IFabBlockNames.ENGINEERING, frame("steel"), frame("aluminum"), withVariants(IFabBlockNames.CONCRETES), BRICKS, suffixed(IFabBlockNames.BRICKS, "_slab"), MACHINES);
+        String[] pickaxe = join(BlockTypes.ids(StorageType.values()), oreBlocks(OreType.values()), cladding, BlockTypes.ids(MetalDecorationType.values()), frame(MetalFenceType.STEEL), frame(MetalFenceType.ALUMINUM), withVariants(concretes), BlockTypes.ids(StoneDecorationType.values()), suffixed(bricks, "_slab"), MACHINES);
         IntrinsicTagAppender<Block> appender = blocks(BlockTags.MINEABLE_WITH_PICKAXE, pickaxe);
         appender.add(IFabMultiblocks.COKE_OVEN.block().get());
         appender.add(IFabMultiblocks.TAR_STILL.block().get());

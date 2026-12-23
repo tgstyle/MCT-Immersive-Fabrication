@@ -1,16 +1,13 @@
 package mctmods.immersivefabrication.common.multiblocks.stone.logic;
 
 import mctmods.immersivefabrication.ImmersiveFabrication;
-import mctmods.immersivefabrication.common.util.GuiUse;
-import mctmods.immersivefabrication.common.util.StoneDoor;
-import mctmods.immersivefabrication.common.util.StoneDoorShape;
-import mctmods.immersivefabrication.common.util.StoneMultiblocks;
-import mctmods.immersivefabrication.common.util.StoneState;
 import mctmods.immersivefabrication.core.registration.IFabFluids;
 import mctmods.immersivefabrication.core.registration.IFabMenuTypes;
 import mctmods.immersivefabrication.core.registration.IFabMultiblocks;
 
 import com.immersiveconvergence.api.multiblock.ClearTankRegistry;
+import com.immersiveconvergence.api.multiblock.ICDoor;
+import com.immersiveconvergence.api.multiblock.ICDoorShape;
 import com.immersiveconvergence.api.multiblock.IFluidOutputPump;
 import com.immersiveconvergence.api.multiblock.MultiblockPOIHelper;
 import com.immersiveconvergence.api.multiblock.MultiblockPartBlockNonMirrorActive;
@@ -21,11 +18,13 @@ import com.immersiveconvergence.api.multiblock.blocks.component.MultiblockGui;
 import com.immersiveconvergence.api.multiblock.blocks.env.IInitialMultiblockContext;
 import com.immersiveconvergence.api.multiblock.blocks.env.IMultiblockContext;
 import com.immersiveconvergence.api.multiblock.blocks.logic.IMultiblockLogic;
+import com.immersiveconvergence.api.multiblock.blocks.logic.IMultiblockState;
 import com.immersiveconvergence.api.multiblock.blocks.util.CapabilityPosition;
 import com.immersiveconvergence.api.multiblock.blocks.util.MultiblockFace;
 import com.immersiveconvergence.api.multiblock.blocks.util.RelativeBlockFace;
 import com.immersiveconvergence.api.multiblock.blocks.util.ShapeType;
 import com.immersiveconvergence.api.multiblock.blocks.util.StoredCapability;
+import com.immersiveconvergence.api.util.ConstrainedItemHandler;
 import com.immersiveconvergence.api.util.ICFluidUtils;
 import com.immersiveconvergence.api.util.ICItemUtils;
 import com.immersiveconvergence.api.util.ICUtils;
@@ -36,11 +35,13 @@ import com.immersiveconvergence.api.util.SlotRangeItemHandler;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.stream.IntStream;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -50,6 +51,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraftforge.common.ForgeHooks;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
@@ -85,7 +87,7 @@ public class TarStillLogic implements IMultiblockLogic<TarStillLogic.State>, ISe
         State state = ctx.getState();
         boolean wasActive = state.isActive();
         boolean wasPaused = state.paused;
-        State.Result result = state.tick(StoneMultiblocks.burnTime(state.inventory.get(FUEL_SLOT)), state.gas.getFluidAmount(), state.creosote.getFluidAmount());
+        State.Result result = state.tick(ForgeHooks.getBurnTime(state.inventory.get(FUEL_SLOT), null), state.gas.getFluidAmount(), state.creosote.getFluidAmount());
         boolean changed = result.consume;
         if (result.consume) {
             state.burning = ItemHandlerHelper.copyStackWithSize(state.inventory.get(FUEL_SLOT), 1);
@@ -110,15 +112,17 @@ public class TarStillLogic implements IMultiblockLogic<TarStillLogic.State>, ISe
         return LazyOptional.empty();
     }
 
-    public static boolean validSlot(int slot, ItemStack stack) {
-        if (slot == FUEL_SLOT) { return StoneMultiblocks.isFuel(stack); }
+    public static List<ConstrainedItemHandler.IOConstraint> slotConstraints() { return IntStream.range(0, SLOTS).mapToObj(slot -> ConstrainedItemHandler.IOConstraint.input(stack -> validSlot(slot, stack))).toList(); }
+
+    private static boolean validSlot(int slot, ItemStack stack) {
+        if (slot == FUEL_SLOT) { return ForgeHooks.getBurnTime(stack, null) > 0; }
         return slot == BUCKET_IN && FluidUtil.getFluidHandler(stack).isPresent();
     }
 
     @Override public InteractionResult click(IMultiblockContext<State> ctx, BlockPos posInMultiblock, Player player, InteractionHand hand, BlockHitResult absoluteHit, boolean isClient) {
         State state = ctx.getState();
-        boolean panel = HINGE_CELL.equals(posInMultiblock) && state.isDoorOpen() && StoneDoorShape.onPanel(ctx, absoluteHit, hingePanel());
-        if (!DOOR_CELL.equals(posInMultiblock) && !panel) { return GuiUse.open(GUI, ctx, posInMultiblock, player, hand, absoluteHit, isClient); }
+        boolean panel = HINGE_CELL.equals(posInMultiblock) && state.isDoorOpen() && ICDoorShape.onPanel(ctx, absoluteHit, hingePanel());
+        if (!DOOR_CELL.equals(posInMultiblock) && !panel) { return GUI.click(ctx, posInMultiblock, player, hand, absoluteHit, isClient); }
         if (isClient) { return InteractionResult.SUCCESS; }
         long now = ctx.getLevel().getRawLevel().getGameTime();
         ItemStack held = player.getItemInHand(hand);
@@ -137,11 +141,11 @@ public class TarStillLogic implements IMultiblockLogic<TarStillLogic.State>, ISe
         return pos -> DOOR_CELL.equals(pos) ? Shapes.create(DOOR_BOX) : base.apply(pos);
     }
 
-    public static VoxelShape selection(@Nullable BlockEntity be, VoxelShape closed) { return StoneDoorShape.selection(be, StoneDoorShape.withPanel(be, closed, HINGE_CELL, State.class, State::isDoorOpen, () -> Shapes.create(hingePanel())), DOOR_CELL, State.class, State::isDoorOpen, TarStillLogic::swungDoor); }
+    public static VoxelShape selection(@Nullable BlockEntity be, VoxelShape closed) { return ICDoorShape.selection(be, ICDoorShape.withPanel(be, closed, HINGE_CELL, State.class, State::isDoorOpen, () -> Shapes.create(hingePanel())), DOOR_CELL, State.class, State::isDoorOpen, TarStillLogic::swungDoor); }
 
-    private static AABB hingePanel() { return StoneDoorShape.swing(DOOR_BOX, DOOR_PIVOT_X, DOOR_PIVOT_Z).move(DOOR_CELL.getX() - HINGE_CELL.getX(), 0.0D, 0.0D); }
+    private static AABB hingePanel() { return ICDoorShape.swing(DOOR_BOX, DOOR_PIVOT_X, DOOR_PIVOT_Z).move(DOOR_CELL.getX() - HINGE_CELL.getX(), 0.0D, 0.0D); }
 
-    private static VoxelShape swungDoor() { return StoneDoorShape.swung(Shapes.create(DOOR_BOX), List.of(DOOR_BOX), DOOR_PIVOT_X, DOOR_PIVOT_Z); }
+    private static VoxelShape swungDoor() { return ICDoorShape.swung(Shapes.create(DOOR_BOX), List.of(DOOR_BOX), DOOR_PIVOT_X, DOOR_PIVOT_Z); }
 
     @Override public List<BlockPos> getOutputPositions() { return List.of(CREOSOTE_PORT.posInMultiblock()); }
 
@@ -160,9 +164,10 @@ public class TarStillLogic implements IMultiblockLogic<TarStillLogic.State>, ISe
         ClearTankRegistry.register(IFabMultiblocks.TAR_STILL_ID, List.of(GAS_PORT.posInMultiblock()), state -> ((State) state).clearGas());
     }
 
-    public static class State extends StoneState {
+    public static class State implements IMultiblockState {
+        private final Runnable markDirty;
         private final NonNullList<ItemStack> inventory = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
-        private final StoneMultiblocks.Slots slots;
+        private final ConstrainedItemHandler slots;
         private final MarkableFluidTank gas;
         private final MarkableFluidTank creosote;
         private int progress;
@@ -170,7 +175,7 @@ public class TarStillLogic implements IMultiblockLogic<TarStillLogic.State>, ISe
         private int burn;
         private int burnMax;
         private boolean paused;
-        private final StoneDoor door = new StoneDoor();
+        private final ICDoor door = new ICDoor();
         private ItemStack burning = ItemStack.EMPTY;
         private final SlotRangeItemHandler input;
         private final StoredCapability<IItemHandler> inputCap;
@@ -178,11 +183,11 @@ public class TarStillLogic implements IMultiblockLogic<TarStillLogic.State>, ISe
         private final StoredCapability<IFluidHandler> creosoteCap;
 
         public State(IInitialMultiblockContext<State> ctx) {
-            super(ctx);
-            this.slots = new StoneMultiblocks.Slots(inventory, this::changed, TarStillLogic::validSlot);
-            this.gas = new MarkableFluidTank(TANK, v -> changed());
+            this.markDirty = ctx.getMarkDirtyRunnable();
+            this.slots = new ConstrainedItemHandler(inventory, slotConstraints(), markDirty);
+            this.gas = new MarkableFluidTank(TANK, v -> markDirty.run());
             this.gas.setValidator(stack -> stack.getFluid() == CokeOvenLogic.coalGas());
-            this.creosote = new MarkableFluidTank(TANK, v -> changed());
+            this.creosote = new MarkableFluidTank(TANK, v -> markDirty.run());
             this.input = new SlotRangeItemHandler(slots, true, false, List.of(new SlotRangeItemHandler.IntRange(FUEL_SLOT, FUEL_SLOT + 1)));
             this.inputCap = new StoredCapability<>(input);
             this.gasCap = new StoredCapability<>(MultiTankFluidHandler.fillOnly(gas, null));
@@ -190,7 +195,7 @@ public class TarStillLogic implements IMultiblockLogic<TarStillLogic.State>, ISe
         }
 
         @Override public void writeSaveNBT(CompoundTag nbt) {
-            StoneMultiblocks.writeInventory(nbt, inventory);
+            nbt.put("inventory", slots.saveItems());
             writeCookingNBT(nbt);
             nbt.put("tank0", gas.writeToNBT(new CompoundTag()));
             nbt.put("tank1", creosote.writeToNBT(new CompoundTag()));
@@ -199,7 +204,7 @@ public class TarStillLogic implements IMultiblockLogic<TarStillLogic.State>, ISe
         }
 
         @Override public void readSaveNBT(CompoundTag nbt) {
-            StoneMultiblocks.readInventory(nbt, inventory);
+            slots.loadItems(nbt.getList("inventory", Tag.TAG_COMPOUND));
             readCookingNBT(nbt);
             gas.readFromNBT(nbt.getCompound("tank0"));
             creosote.readFromNBT(nbt.getCompound("tank1"));
@@ -207,9 +212,13 @@ public class TarStillLogic implements IMultiblockLogic<TarStillLogic.State>, ISe
             burning = nbt.contains("burningItem") ? ItemStack.of(nbt.getCompound("burningItem")) : ItemStack.EMPTY;
         }
 
+        @Override public void writeSyncNBT(CompoundTag nbt) { writeSaveNBT(nbt); }
+
+        @Override public void readSyncNBT(CompoundTag nbt) { readSaveNBT(nbt); }
+
         public boolean isActive() { return burn > 0 && !paused; }
 
-        public StoneDoor getDoor() { return door; }
+        public ICDoor getDoor() { return door; }
 
         public boolean isDoorOpen() { return door.isOpen(); }
 
@@ -222,7 +231,7 @@ public class TarStillLogic implements IMultiblockLogic<TarStillLogic.State>, ISe
 
         public NonNullList<ItemStack> getInventory() { return inventory; }
 
-        public StoneMultiblocks.Slots getSlots() { return slots; }
+        public ConstrainedItemHandler getSlots() { return slots; }
 
         public int getBurn() { return burn; }
 

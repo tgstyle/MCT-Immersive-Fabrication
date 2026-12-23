@@ -3,8 +3,10 @@ package mctmods.immersivefabrication.common.blocks.metal.structure;
 import com.immersiveconvergence.api.multiblock.util.SafeChunkUtils;
 import com.immersiveconvergence.api.util.ICUtils;
 
-import mctmods.immersivefabrication.common.blocks.metal.structure.logic.FluidPipeBlockEntity;
+import mctmods.immersivefabrication.common.blocks.metal.logic.FluidPipeBlockEntity;
 
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
@@ -24,8 +26,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 
 public class FluidPipeBlock extends Block implements EntityBlock {
     private static final VoxelShape SHAPE = Shapes.box(0.25, 0, 0.25, 0.75, 1, 0.75);

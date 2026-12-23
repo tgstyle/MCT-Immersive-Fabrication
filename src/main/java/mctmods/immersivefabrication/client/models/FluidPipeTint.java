@@ -1,6 +1,6 @@
 package mctmods.immersivefabrication.client.models;
 
-import mctmods.immersivefabrication.common.blocks.metal.structure.logic.FluidPipeBlockEntity;
+import mctmods.immersivefabrication.common.blocks.metal.logic.FluidPipeBlockEntity;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.FastColor;

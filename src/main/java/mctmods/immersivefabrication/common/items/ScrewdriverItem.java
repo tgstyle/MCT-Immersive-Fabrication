@@ -1,9 +1,14 @@
 package mctmods.immersivefabrication.common.items;
 
-import mctmods.immersivefabrication.common.blocks.metal.structure.logic.HeatingElementBlockEntity;
-import mctmods.immersivefabrication.common.blocks.metal.structure.logic.IndustrialPumpBlockEntity;
-import mctmods.immersivefabrication.common.util.StoneMultiblocks;
+import mctmods.immersivefabrication.common.blocks.metal.logic.HeatingElementBlockEntity;
+import mctmods.immersivefabrication.common.blocks.metal.logic.IndustrialPumpBlockEntity;
+import mctmods.immersivefabrication.common.multiblocks.metal.ColloidalMixer;
+import mctmods.immersivefabrication.common.multiblocks.stone.CokeOven;
+import mctmods.immersivefabrication.common.multiblocks.stone.ReverberatoryFurnace;
+import mctmods.immersivefabrication.common.multiblocks.stone.TarStill;
 
+import com.immersiveconvergence.api.multiblock.MultiblockHandler;
+import com.immersiveconvergence.api.multiblock.MultiblockRegistry;
 import com.immersiveconvergence.api.wires.fittings.ICFittingBlockEntity;
 
 import net.minecraft.core.BlockPos;
@@ -28,14 +33,25 @@ public class ScrewdriverItem extends Item {
         Level level = context.getLevel();
         BlockEntity blockEntity = level.getBlockEntity(context.getClickedPos());
         Player player = context.getPlayer();
-        if (blockEntity == null && !level.isClientSide && player != null && !player.isShiftKeyDown() && StoneMultiblocks.form(level, context.getClickedPos(), context.getClickedFace(), player, stack)) { return InteractionResult.sidedSuccess(false); }
-        if (blockEntity == null && level.isClientSide && player != null && !player.isShiftKeyDown() && StoneMultiblocks.isTrigger(level, context.getClickedPos(), context.getClickedFace())) { return InteractionResult.sidedSuccess(true); }
+        if (blockEntity == null && !level.isClientSide && player != null && !player.isShiftKeyDown() && form(level, context.getClickedPos(), context.getClickedFace(), player, stack)) { return InteractionResult.sidedSuccess(false); }
+        if (blockEntity == null && level.isClientSide && player != null && !player.isShiftKeyDown() && isTrigger(level, context.getClickedPos(), context.getClickedFace())) { return InteractionResult.sidedSuccess(true); }
         if (blockEntity instanceof IndustrialPumpBlockEntity pump) { return configurePump(pump, context); }
         if (blockEntity instanceof HeatingElementBlockEntity heater) { return turnHeater(heater, context); }
         if (!(blockEntity instanceof ICFittingBlockEntity fitting) || !fitting.platable()) { return InteractionResult.PASS; }
         if (!level.isClientSide) { fitting.togglePlate(); }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
+
+    private static boolean form(Level level, BlockPos pos, Direction side, Player player, ItemStack held) { return MultiblockRegistry.formFirstMatching(level, pos, side, player, held, id -> forms(MultiblockHandler.getByUniqueName(id))); }
+
+    private static boolean isTrigger(Level level, BlockPos pos, Direction side) {
+        for (MultiblockHandler.IMultiblock multiblock : MultiblockHandler.getMultiblocks()) {
+            if (forms(multiblock) && multiblock.isBlockTrigger(level.getBlockState(pos), side, level)) { return true; }
+        }
+        return false;
+    }
+
+    private static boolean forms(MultiblockHandler.IMultiblock multiblock) { return multiblock instanceof CokeOven || multiblock instanceof TarStill || multiblock instanceof ReverberatoryFurnace || multiblock instanceof ColloidalMixer; }
 
     private static InteractionResult configurePump(IndustrialPumpBlockEntity pump, UseOnContext context) {
         Player player = context.getPlayer();

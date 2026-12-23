@@ -1,6 +1,6 @@
 package mctmods.immersivefabrication.common.blocks.metal.structure;
 
-import mctmods.immersivefabrication.common.blocks.metal.structure.logic.IndustrialPumpBlockEntity;
+import mctmods.immersivefabrication.common.blocks.metal.logic.IndustrialPumpBlockEntity;
 import mctmods.immersivefabrication.core.registration.IFabBlockEntities;
 
 import com.immersiveconvergence.api.block.IServerTickableBE;

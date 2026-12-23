@@ -3,9 +3,6 @@ package mctmods.immersivefabrication.common.multiblocks.metal.logic;
 import mctmods.immersivefabrication.ImmersiveFabrication;
 import mctmods.immersivefabrication.common.multiblocks.metal.types.ColloidalMixerType;
 import mctmods.immersivefabrication.common.recipes.ColloidalMixerRecipe;
-import mctmods.immersivefabrication.common.util.GuiUse;
-import mctmods.immersivefabrication.common.util.SpinAngle;
-import mctmods.immersivefabrication.common.util.StoneMultiblocks;
 import mctmods.immersivefabrication.core.registration.IFabMenuTypes;
 import mctmods.immersivefabrication.core.registration.IFabMultiblocks;
 
@@ -27,6 +24,8 @@ import com.immersiveconvergence.api.multiblock.blocks.util.MultiblockFace;
 import com.immersiveconvergence.api.multiblock.blocks.util.ShapeType;
 import com.immersiveconvergence.api.multiblock.blocks.util.StoredCapability;
 import com.immersiveconvergence.api.multiblock.util.CapabilityReference;
+import com.immersiveconvergence.api.util.ConstrainedItemHandler;
+import com.immersiveconvergence.api.util.ICSpinAngle;
 import com.immersiveconvergence.api.util.MarkableFluidTank;
 import com.immersiveconvergence.api.util.MultiBlockInventoryUtils;
 import com.immersiveconvergence.api.util.MultiTankFluidHandler;
@@ -38,6 +37,7 @@ import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.stream.IntStream;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -83,7 +83,9 @@ public class ColloidalMixerLogic implements IMultiblockLogic<ColloidalMixerLogic
 
     public static BlockPos redstonePos() { return REDSTONE_CELL; }
 
-    public static boolean validSlot(@Nullable ColloidalMixerRecipe recipe, List<ItemStack> inventory, int slot, ItemStack stack) {
+    public static List<ConstrainedItemHandler.IOConstraint> slotConstraints(Supplier<ColloidalMixerRecipe> recipe, List<ItemStack> inventory) { return IntStream.range(0, INGREDIENT_SLOTS).mapToObj(slot -> ConstrainedItemHandler.IOConstraint.input(stack -> validSlot(recipe.get(), inventory, slot, stack))).toList(); }
+
+    private static boolean validSlot(@Nullable ColloidalMixerRecipe recipe, List<ItemStack> inventory, int slot, ItemStack stack) {
         if (recipe == null || slot < 0 || slot >= INGREDIENT_SLOTS) { return false; }
         if (ItemHandlerHelper.canItemStacksStack(stack, inventory.get(slot))) { return recipe.accepts(stack, Collections.emptyList()); }
         List<ItemStack> others = new ArrayList<>(inventory);
@@ -91,7 +93,7 @@ public class ColloidalMixerLogic implements IMultiblockLogic<ColloidalMixerLogic
         return recipe.accepts(stack, others);
     }
 
-    @Override public InteractionResult click(IMultiblockContext<State> ctx, BlockPos posInMultiblock, Player player, InteractionHand hand, BlockHitResult absoluteHit, boolean isClient) { return GuiUse.open(GUI, ctx, posInMultiblock, player, hand, absoluteHit, isClient); }
+    @Override public InteractionResult click(IMultiblockContext<State> ctx, BlockPos posInMultiblock, Player player, InteractionHand hand, BlockHitResult absoluteHit, boolean isClient) { return GUI.click(ctx, posInMultiblock, player, hand, absoluteHit, isClient); }
 
     @Override public void tickServer(IMultiblockContext<State> ctx) {
         State state = ctx.getState();
@@ -240,13 +242,13 @@ public class ColloidalMixerLogic implements IMultiblockLogic<ColloidalMixerLogic
         private final Runnable markDirty;
         private final Runnable sync;
         private final NonNullList<ItemStack> inventory = NonNullList.withSize(INGREDIENT_SLOTS, ItemStack.EMPTY);
-        private final StoneMultiblocks.Slots slots;
+        private final ConstrainedItemHandler slots;
         private final MarkableFluidTank tank1;
         private final MarkableFluidTank tank2;
         private final MarkableFluidTank vessel;
         private final ICEnergyStorage energy = new ICEnergyStorage(ENERGY_CAPACITY);
-        private final SpinAngle arm = new SpinAngle(9.0D);
-        private final SpinAngle swirl = new SpinAngle(3.0D);
+        private final ICSpinAngle arm = new ICSpinAngle(9.0D);
+        private final ICSpinAngle swirl = new ICSpinAngle(3.0D);
         private final List<FluidStack> batchInputs = new ArrayList<>();
         private FluidStack batchOutput = FluidStack.EMPTY;
         private int batchEnergy;
@@ -264,7 +266,7 @@ public class ColloidalMixerLogic implements IMultiblockLogic<ColloidalMixerLogic
             this.level = ctx.levelSupplier();
             this.markDirty = ctx.getMarkDirtyRunnable();
             this.sync = ctx.getSyncRunnable();
-            this.slots = new StoneMultiblocks.Slots(inventory, this::changed, (slot, stack) -> validSlot(recipe(), inventory, slot, stack));
+            this.slots = new ConstrainedItemHandler(inventory, slotConstraints(this::recipe, inventory), this::changed);
             this.tank1 = new MarkableFluidTank(INPUT_TANK, v -> changed());
             this.tank2 = new MarkableFluidTank(INPUT_TANK, v -> changed());
             this.vessel = new MarkableFluidTank(VESSEL, v -> changed());
@@ -345,7 +347,7 @@ public class ColloidalMixerLogic implements IMultiblockLogic<ColloidalMixerLogic
         }
 
         @Override public void writeSaveNBT(CompoundTag nbt) {
-            StoneMultiblocks.writeInventory(nbt, inventory);
+            nbt.put("inventory", slots.saveItems());
             nbt.put("tank1", tank1.writeToNBT(new CompoundTag()));
             nbt.put("tank2", tank2.writeToNBT(new CompoundTag()));
             nbt.put("vessel", vessel.writeToNBT(new CompoundTag()));
@@ -362,7 +364,7 @@ public class ColloidalMixerLogic implements IMultiblockLogic<ColloidalMixerLogic
         }
 
         @Override public void readSaveNBT(CompoundTag nbt) {
-            StoneMultiblocks.readInventory(nbt, inventory);
+            slots.loadItems(nbt.getList("inventory", Tag.TAG_COMPOUND));
             readTank(tank1, nbt.getCompound("tank1"));
             readTank(tank2, nbt.getCompound("tank2"));
             readTank(vessel, nbt.getCompound("vessel"));
@@ -397,7 +399,7 @@ public class ColloidalMixerLogic implements IMultiblockLogic<ColloidalMixerLogic
 
         public NonNullList<ItemStack> getInventory() { return inventory; }
 
-        public StoneMultiblocks.Slots getSlots() { return slots; }
+        public ConstrainedItemHandler getSlots() { return slots; }
 
         public MarkableFluidTank getTank1() { return tank1; }
 

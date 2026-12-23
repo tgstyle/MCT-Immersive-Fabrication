@@ -1,7 +1,7 @@
 package mctmods.immersivefabrication.data.generators;
 
+import mctmods.immersivefabrication.common.blocks.metal.types.OreType;
 import mctmods.immersivefabrication.common.blocks.plant.flax.FlaxBlock;
-import mctmods.immersivefabrication.common.util.IFabBlockNames;
 import mctmods.immersivefabrication.core.registration.IFabBlocks;
 import mctmods.immersivefabrication.core.registration.IFabItems;
 import mctmods.immersivefabrication.core.registration.IFabMultiblocks;
@@ -38,10 +38,8 @@ public class BlockLoot extends BlockLootSubProvider {
 
     private static Item item(String id) { return IFabItems.ENTRIES.get(id).get(); }
 
-    private static boolean isOre(String id, String metal) { return id.equals(metal + "_ore") || id.equals("deepslate_" + metal + "_ore"); }
-
-    private static String oreMetal(String id) {
-        for (String metal : IFabBlockNames.ORE_METALS) { if (isOre(id, metal)) { return metal; } }
+    private static OreType ore(String id) {
+        for (OreType ore : OreType.values()) { if (id.equals(ore.id()) || id.equals(ore.deepslateId())) { return ore; } }
         return null;
     }
 
@@ -51,8 +49,8 @@ public class BlockLoot extends BlockLootSubProvider {
     }
 
     private void entry(String id, Block block) {
-        String metal = oreMetal(id);
-        if (metal != null) { table(block, createOreDrop(block, item("raw_" + metal))); }
+        OreType ore = ore(id);
+        if (ore != null) { table(block, createOreDrop(block, item("raw_" + BlockTypes.bare(ore)))); }
         else if (id.endsWith("_slab")) { table(block, createSlabItemTable(block)); }
         else if (id.equals("industrial_pump")) { table(block, pump(block)); }
         else if (id.equals("fluid_pipe")) { table(block, pipe(block)); }

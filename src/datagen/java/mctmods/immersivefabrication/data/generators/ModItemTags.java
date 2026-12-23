@@ -1,8 +1,10 @@
 package mctmods.immersivefabrication.data.generators;
 
 import mctmods.immersivefabrication.ImmersiveFabrication;
+import mctmods.immersivefabrication.common.blocks.metal.types.CladdingType;
+import mctmods.immersivefabrication.common.blocks.metal.types.OreType;
+import mctmods.immersivefabrication.common.blocks.metal.types.StorageType;
 import mctmods.immersivefabrication.common.recipes.ReverberatoryRecipes;
-import mctmods.immersivefabrication.common.util.IFabBlockNames;
 import mctmods.immersivefabrication.common.util.IFabItemNames;
 import mctmods.immersivefabrication.core.registration.IFabItems;
 
@@ -88,9 +90,9 @@ public class ModItemTags extends ItemTagsProvider {
 
     private void addCopies() {
         copyGroup("fences", FENCE_METALS);
-        copyGroup("ores", IFabBlockNames.ORE_METALS);
-        copyGroup("sheetmetals", IFabBlockNames.CLADDING_METALS);
-        String[] storage = join(IFabBlockNames.STORAGE_METALS, Arrays.stream(IFabBlockNames.ORE_METALS).map(metal -> "raw_" + metal).toArray(String[]::new));
+        copyGroup("ores", BlockTypes.bare(OreType.values()));
+        copyGroup("sheetmetals", BlockTypes.bare(CladdingType.values()));
+        String[] storage = join(BlockTypes.bare(StorageType.values()), Arrays.stream(BlockTypes.bare(OreType.values())).map(metal -> "raw_" + metal).toArray(String[]::new));
         copyGroup("storage_blocks", join(storage, "coal_coke"));
         for (String name : TREATED) { copy(blockKey(name), key("forge", name)); }
     }

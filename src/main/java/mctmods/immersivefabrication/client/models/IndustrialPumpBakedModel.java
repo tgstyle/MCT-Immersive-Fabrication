@@ -1,6 +1,6 @@
 package mctmods.immersivefabrication.client.models;
 
-import mctmods.immersivefabrication.common.blocks.metal.structure.logic.IndustrialPumpBlockEntity;
+import mctmods.immersivefabrication.common.blocks.metal.logic.IndustrialPumpBlockEntity;
 import mctmods.immersivefabrication.common.util.PumpFaces;
 
 import com.immersiveconvergence.api.client.BakedQuadUtils;

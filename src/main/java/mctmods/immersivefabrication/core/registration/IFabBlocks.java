@@ -1,30 +1,35 @@
 package mctmods.immersivefabrication.core.registration;
 
-import com.immersiveconvergence.api.block.BaseBlock;
-import com.immersiveconvergence.api.block.StairsBlock;
-
 import mctmods.immersivefabrication.ImmersiveFabrication;
-import mctmods.immersivefabrication.common.blocks.fittings.anchor.AnchorBlock;
-import mctmods.immersivefabrication.common.blocks.fittings.insulatorhv.InsulatorHvBlock;
-import mctmods.immersivefabrication.common.blocks.fittings.insulatorlv.InsulatorLvBlock;
-import mctmods.immersivefabrication.common.blocks.fittings.insulatormv.InsulatorMvBlock;
-import mctmods.immersivefabrication.common.blocks.fittings.terminalhv.TerminalHvBlock;
-import mctmods.immersivefabrication.common.blocks.fittings.terminallv.TerminalLvBlock;
-import mctmods.immersivefabrication.common.blocks.fittings.terminalmv.TerminalMvBlock;
-import mctmods.immersivefabrication.common.blocks.fittings.transformer.TransformerBlock;
-import mctmods.immersivefabrication.common.blocks.fittings.transformerhv.TransformerHvBlock;
+import mctmods.immersivefabrication.common.blocks.fittings.AnchorBlock;
+import mctmods.immersivefabrication.common.blocks.fittings.InsulatorBlock;
+import mctmods.immersivefabrication.common.blocks.fittings.TerminalBlock;
+import mctmods.immersivefabrication.common.blocks.fittings.TransformerBlock;
+import mctmods.immersivefabrication.common.blocks.fittings.logic.AnchorBlockEntity;
+import mctmods.immersivefabrication.common.blocks.fittings.logic.TransformerBlockEntity;
 import mctmods.immersivefabrication.common.blocks.metal.MetalProperties;
 import mctmods.immersivefabrication.common.blocks.metal.ladder.SteelLadderBlock;
 import mctmods.immersivefabrication.common.blocks.metal.structure.FluidPipeBlock;
 import mctmods.immersivefabrication.common.blocks.metal.structure.HeatingElementBlock;
 import mctmods.immersivefabrication.common.blocks.metal.structure.IndustrialPumpBlock;
+import mctmods.immersivefabrication.common.blocks.metal.types.CladdingType;
+import mctmods.immersivefabrication.common.blocks.metal.types.MetalDecorationType;
+import mctmods.immersivefabrication.common.blocks.metal.types.MetalFenceType;
+import mctmods.immersivefabrication.common.blocks.metal.types.OreType;
+import mctmods.immersivefabrication.common.blocks.metal.types.ScaffoldingType;
+import mctmods.immersivefabrication.common.blocks.metal.types.StorageType;
+import mctmods.immersivefabrication.common.blocks.metal.types.StructureType;
 import mctmods.immersivefabrication.common.blocks.plant.flax.FlaxBlock;
 import mctmods.immersivefabrication.common.blocks.stone.StoneProperties;
+import mctmods.immersivefabrication.common.blocks.stone.types.ConcreteType;
+import mctmods.immersivefabrication.common.blocks.stone.types.StoneDecorationType;
 import mctmods.immersivefabrication.common.blocks.wooden.TreatedLogBlock;
 import mctmods.immersivefabrication.common.blocks.wooden.WoodenProperties;
-import mctmods.immersivefabrication.common.util.IFabBlockNames;
+import mctmods.immersivefabrication.common.blocks.wooden.types.TreatedWoodType;
 import mctmods.immersivefabrication.core.config.IFabCommonConfig;
 
+import com.immersiveconvergence.api.block.BaseBlock;
+import com.immersiveconvergence.api.block.StairsBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.SlabBlock;
@@ -45,15 +50,15 @@ public final class IFabBlocks {
     public static final RegistryObject<FlaxBlock> FLAX = REGISTER.register("flax", FlaxBlock::new);
     public static final Map<String, RegistryObject<? extends Block>> WIRES = new LinkedHashMap<>();
     private static final DeferredRegister<Block> WIRE_REGISTER = DeferredRegister.create(ForgeRegistries.BLOCKS, ImmersiveFabrication.MODID);
-    public static final RegistryObject<TerminalLvBlock> TERMINAL_LV = wire("terminal_lv", TerminalLvBlock::new);
-    public static final RegistryObject<InsulatorLvBlock> INSULATOR_LV = wire("insulator_lv", InsulatorLvBlock::new);
-    public static final RegistryObject<TerminalMvBlock> TERMINAL_MV = wire("terminal_mv", TerminalMvBlock::new);
-    public static final RegistryObject<InsulatorMvBlock> INSULATOR_MV = wire("insulator_mv", InsulatorMvBlock::new);
-    public static final RegistryObject<TerminalHvBlock> TERMINAL_HV = wire("terminal_hv", TerminalHvBlock::new);
-    public static final RegistryObject<InsulatorHvBlock> INSULATOR_HV = wire("insulator_hv", InsulatorHvBlock::new);
-    public static final RegistryObject<AnchorBlock> ANCHOR = wire("anchor", AnchorBlock::new);
-    public static final RegistryObject<TransformerBlock> TRANSFORMER = wire("transformer", TransformerBlock::new);
-    public static final RegistryObject<TransformerHvBlock> TRANSFORMER_HV = wire("transformer_hv", TransformerHvBlock::new);
+    public static final RegistryObject<TerminalBlock> TERMINAL_LV = wire("terminal_lv", () -> new TerminalBlock(IFabBlockEntities::terminalLv));
+    public static final RegistryObject<InsulatorBlock> INSULATOR_LV = wire("insulator_lv", () -> new InsulatorBlock(IFabBlockEntities::insulatorLv));
+    public static final RegistryObject<TerminalBlock> TERMINAL_MV = wire("terminal_mv", () -> new TerminalBlock(IFabBlockEntities::terminalMv));
+    public static final RegistryObject<InsulatorBlock> INSULATOR_MV = wire("insulator_mv", () -> new InsulatorBlock(IFabBlockEntities::insulatorMv));
+    public static final RegistryObject<TerminalBlock> TERMINAL_HV = wire("terminal_hv", () -> new TerminalBlock(IFabBlockEntities::terminalHv));
+    public static final RegistryObject<InsulatorBlock> INSULATOR_HV = wire("insulator_hv", () -> new InsulatorBlock(IFabBlockEntities::insulatorHv));
+    public static final RegistryObject<AnchorBlock> ANCHOR = wire("anchor", () -> new AnchorBlock(AnchorBlockEntity::new));
+    public static final RegistryObject<TransformerBlock> TRANSFORMER = wire("transformer", () -> new TransformerBlock(IFabBlockEntities::transformer, TransformerBlockEntity.LAYOUT));
+    public static final RegistryObject<TransformerBlock> TRANSFORMER_HV = wire("transformer_hv", () -> new TransformerBlock(IFabBlockEntities::transformerHv, TransformerBlockEntity.HV_LAYOUT));
     public static final RegistryObject<FluidPipeBlock> FLUID_PIPE;
     public static final RegistryObject<HeatingElementBlock> HEATING_ELEMENT;
     public static final RegistryObject<IndustrialPumpBlock> INDUSTRIAL_PUMP;
@@ -64,52 +69,57 @@ public final class IFabBlocks {
         registerFrames();
         registerStone();
         registerTreatedWood();
-        for (String structure : IFabBlockNames.STRUCTURES) { full(structure, MetalProperties::engineering); }
-        FLUID_PIPE = add("fluid_pipe", () -> new FluidPipeBlock(MetalProperties.engineering().noOcclusion().dynamicShape()));
-        HEATING_ELEMENT = add("heating_element", () -> new HeatingElementBlock(MetalProperties.engineering()));
-        add("steel_ladder", SteelLadderBlock::new);
-        INDUSTRIAL_PUMP = add("industrial_pump", () -> new IndustrialPumpBlock(MetalProperties.engineering().noOcclusion().pushReaction(PushReaction.BLOCK)));
+        full(StructureType.FLUID_PLACER.id(), MetalProperties::engineering);
+        FLUID_PIPE = add(StructureType.FLUID_PIPE.id(), () -> new FluidPipeBlock(MetalProperties.engineering().noOcclusion().dynamicShape()));
+        HEATING_ELEMENT = add(StructureType.HEATING_ELEMENT.id(), () -> new HeatingElementBlock(MetalProperties.engineering()));
+        add(StructureType.STEEL_LADDER.id(), SteelLadderBlock::new);
+        INDUSTRIAL_PUMP = add(StructureType.INDUSTRIAL_PUMP.id(), () -> new IndustrialPumpBlock(MetalProperties.engineering().noOcclusion().pushReaction(PushReaction.BLOCK)));
     }
 
     private IFabBlocks() {}
 
     private static void registerMetals() {
-        for (String metal : IFabBlockNames.STORAGE_METALS) { full(metal + "_block", () -> MetalProperties.storage(metal.equals("steel"))); }
-        for (String metal : IFabBlockNames.ORE_METALS) {
-            full(metal + "_ore", MetalProperties::ore);
-            full("deepslate_" + metal + "_ore", MetalProperties::deepslateOre);
-            full("raw_" + metal + "_block", MetalProperties::rawBlock);
+        for (StorageType type : StorageType.values()) { full(type.id(), () -> MetalProperties.storage(type == StorageType.STEEL)); }
+        for (OreType type : OreType.values()) {
+            full(type.id(), MetalProperties::ore);
+            full(type.deepslateId(), MetalProperties::deepslateOre);
+            full(type.rawBlockId(), MetalProperties::rawBlock);
         }
-        for (String metal : IFabBlockNames.CLADDING_METALS) {
-            String id = metal + "_cladding";
-            full(id, MetalProperties::cladding);
-            slab(id, MetalProperties::cladding);
+        for (CladdingType type : CladdingType.values()) {
+            full(type.id(), MetalProperties::cladding);
+            slab(type.id(), MetalProperties::cladding);
         }
     }
 
     private static void registerEngineering() {
-        for (String name : IFabBlockNames.ENGINEERING) { full(name, MetalProperties::engineering); }
+        for (MetalDecorationType type : MetalDecorationType.values()) { full(type.id(), MetalProperties::engineering); }
     }
 
     private static void registerFrames() {
-        for (String metal : IFabBlockNames.FRAME_METALS) {
-            add(metal + "_fence", () -> new FenceBlock(MetalProperties.fence()));
-            for (String type : IFabBlockNames.SCAFFOLDING_TYPES) { withSlabAndStairs(metal + "_scaffolding_" + type, MetalProperties::frame); }
+        for (MetalFenceType metal : MetalFenceType.values()) {
+            add(metal.id(), () -> new FenceBlock(MetalProperties.fence()));
+            for (ScaffoldingType type : ScaffoldingType.values()) {
+                if (type.name().startsWith(metal.name() + "_")) { withSlabAndStairs(type.id(), MetalProperties::frame); }
+            }
         }
     }
 
     private static void registerStone() {
-        for (String name : IFabBlockNames.CONCRETES) { withSlabAndStairs(name, StoneProperties::concrete); }
-        fullWithSlab("coke_brick", StoneProperties::cokeBrick);
-        fullWithSlab("blast_brick", StoneProperties::blastBrick);
-        fullWithSlab("blast_brick_reinforced", StoneProperties::reinforcedBlastBrick);
-        fullWithSlab("alloy_brick", StoneProperties::alloyBrick);
-        full("alloy_brick_reinforced", StoneProperties::reinforcedAlloyBrick);
-        full("coal_coke_block", StoneProperties::coalCokeBlock);
+        for (ConcreteType type : ConcreteType.values()) { withSlabAndStairs(type.id(), StoneProperties::concrete); }
+        for (StoneDecorationType type : StoneDecorationType.values()) {
+            switch (type) {
+                case COKE_BRICK -> fullWithSlab(type.id(), StoneProperties::cokeBrick);
+                case BLAST_BRICK -> fullWithSlab(type.id(), StoneProperties::blastBrick);
+                case BLAST_BRICK_REINFORCED -> fullWithSlab(type.id(), StoneProperties::reinforcedBlastBrick);
+                case ALLOY_BRICK -> fullWithSlab(type.id(), StoneProperties::alloyBrick);
+                case ALLOY_BRICK_REINFORCED -> full(type.id(), StoneProperties::reinforcedAlloyBrick);
+                case COAL_COKE_BLOCK -> full(type.id(), StoneProperties::coalCokeBlock);
+            }
+        }
     }
 
     private static void registerTreatedWood() {
-        for (String style : IFabBlockNames.TREATED_WOOD) { withSlabAndStairs("treated_wood_" + style, WoodenProperties::treated); }
+        for (TreatedWoodType type : TreatedWoodType.values()) { withSlabAndStairs(type.id(), WoodenProperties::treated); }
         add("treated_log", TreatedLogBlock::new);
         add("treated_wood_fence", () -> new FenceBlock(WoodenProperties.treatedFence()));
     }

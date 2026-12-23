@@ -1,7 +1,9 @@
 package mctmods.immersivefabrication.data.generators.recipes;
 
-import mctmods.immersivefabrication.common.util.IFabBlockNames;
+import mctmods.immersivefabrication.common.blocks.metal.types.OreType;
+import mctmods.immersivefabrication.common.blocks.wooden.types.TreatedWoodType;
 import mctmods.immersivefabrication.common.util.IFabItemNames;
+import mctmods.immersivefabrication.data.generators.BlockTypes;
 
 import net.minecraft.advancements.critereon.PlayerTrigger;
 import net.minecraft.data.recipes.FinishedRecipe;
@@ -50,7 +52,7 @@ public final class MaterialRecipes extends RecipeBase {
         for (String metal : IFabItemNames.RODS) {
             if (!metal.equals("treated")) { shaped(MATERIAL, "rod_" + metal, metal + "_rod", 4, "I/I", 'I', tag("ingots/" + metal)); }
         }
-        Ingredient wood = Ingredient.of(item("treated_wood_" + IFabBlockNames.TREATED_WOOD[0]), item("treated_wood_" + IFabBlockNames.TREATED_WOOD[1]), item("treated_wood_" + IFabBlockNames.TREATED_WOOD[2]));
+        Ingredient wood = Ingredient.of(item(TreatedWoodType.HORIZONTAL.id()), item(TreatedWoodType.VERTICAL.id()), item(TreatedWoodType.PACKAGED.id()));
         shaped(MATERIAL, "rod_treated", "treated_rod", 4, "W/W", 'W', wood);
     }
 
@@ -72,8 +74,9 @@ public final class MaterialRecipes extends RecipeBase {
 
     private void smelting() {
         for (String metal : SMELTED) { smelt(metal + "_dust", metal + "_dust", VANILLA_INGOTS.containsKey(metal) ? VANILLA_INGOTS.get(metal) : item(metal + "_ingot"), 0.5F); }
-        for (String metal : IFabBlockNames.ORE_METALS) {
-            for (String source : new String[]{metal + "_ore", "deepslate_" + metal + "_ore", "raw_" + metal}) { smelt(source, source, item(metal + "_ingot"), 1.0F); }
+        for (OreType ore : OreType.values()) {
+            String metal = BlockTypes.bare(ore);
+            for (String source : new String[]{ore.id(), ore.deepslateId(), "raw_" + metal}) { smelt(source, source, item(metal + "_ingot"), 1.0F); }
         }
     }
 }

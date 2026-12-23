@@ -10,7 +10,14 @@ import mctmods.immersivefabrication.common.blocks.metal.structure.HeatingElement
 import mctmods.immersivefabrication.common.blocks.metal.structure.IndustrialPumpBlock;
 import mctmods.immersivefabrication.common.blocks.plant.flax.FlaxBlock;
 import mctmods.immersivefabrication.common.blocks.plant.flax.FlaxBlock.FlaxStage;
-import mctmods.immersivefabrication.common.util.IFabBlockNames;
+import mctmods.immersivefabrication.common.blocks.metal.types.CladdingType;
+import mctmods.immersivefabrication.common.blocks.metal.types.MetalDecorationType;
+import mctmods.immersivefabrication.common.blocks.metal.types.MetalFenceType;
+import mctmods.immersivefabrication.common.blocks.metal.types.OreType;
+import mctmods.immersivefabrication.common.blocks.metal.types.ScaffoldingType;
+import mctmods.immersivefabrication.common.blocks.metal.types.StorageType;
+import mctmods.immersivefabrication.common.blocks.stone.types.ConcreteType;
+import mctmods.immersivefabrication.common.blocks.wooden.types.TreatedWoodType;
 import mctmods.immersivefabrication.core.registration.IFabBlocks;
 import mctmods.immersivefabrication.core.registration.IFabFluids;
 import mctmods.immersivefabrication.core.registration.IFabMultiblocks;
@@ -86,8 +93,9 @@ public class ModBlockState extends BlockStateProvider {
         return cutout(model);
     }
 
-    private void scaffolding(String metal, String type) {
-        String id = metal + "_scaffolding_" + type;
+    private void scaffolding(String metal, ScaffoldingType scaffolding) {
+        String id = scaffolding.id();
+        String type = BlockTypes.bare(scaffolding).substring(metal.length() + 1);
         String infix = type.equals("standard") ? "" : "_" + type.substring(0, type.indexOf('_'));
         ModelFile base = scaffoldingModel(id, "scaffolding", metal, infix, null);
         simpleBlock(block(id), base);
@@ -160,20 +168,23 @@ public class ModBlockState extends BlockStateProvider {
     }
 
     private void metals() {
-        for (String metal : IFabBlockNames.STORAGE_METALS) {
-            if (metal.equals("uranium")) { column("uranium_block", "metal/uranium_side", "metal/uranium_top"); } else { cube(metal + "_block", "metal/" + metal); }
+        for (StorageType storage : StorageType.values()) {
+            if (storage == StorageType.URANIUM) { column(storage.id(), "metal/uranium_side", "metal/uranium_top"); }
+            else { cube(storage.id(), "metal/" + BlockTypes.bare(storage)); }
         }
-        for (String metal : IFabBlockNames.ORE_METALS) {
-            cube(metal + "_ore", "metal/ore_" + metal);
-            cube("deepslate_" + metal + "_ore", "metal/deepslate_ore_" + metal);
-            cube("raw_" + metal + "_block", "metal/raw_block_" + metal);
+        for (OreType ore : OreType.values()) {
+            String metal = BlockTypes.bare(ore);
+            cube(ore.id(), "metal/ore_" + metal);
+            cube(ore.deepslateId(), "metal/deepslate_ore_" + metal);
+            cube(ore.rawBlockId(), "metal/raw_block_" + metal);
         }
-        for (String metal : IFabBlockNames.CLADDING_METALS) { family(metal + "_cladding", "metal/cladding_" + metal, false); }
+        for (CladdingType cladding : CladdingType.values()) { family(cladding.id(), "metal/cladding_" + BlockTypes.bare(cladding), false); }
     }
 
     private void machines() {
-        for (String name : IFabBlockNames.ENGINEERING) {
-            if (name.equals("coil_acsr")) { column(name, "metal/coil_acsr_side", "metal/coil_acsr_top"); } else { cube(name, "metal/" + name); }
+        for (MetalDecorationType type : MetalDecorationType.values()) {
+            if (type == MetalDecorationType.COIL_ACSR) { column(type.id(), "metal/coil_acsr_side", "metal/coil_acsr_top"); }
+            else { cube(type.id(), "metal/" + type.id()); }
         }
         cube("fluid_placer", "metal/fluid_placer_side_none");
         simpleBlock(block("fluid_pipe"), existing("fluid_pipe"));
@@ -188,7 +199,7 @@ public class ModBlockState extends BlockStateProvider {
     }
 
     private void stone() {
-        for (String name : IFabBlockNames.CONCRETES) { family(name, "stone/" + name, true); }
+        for (ConcreteType concrete : ConcreteType.values()) { family(concrete.id(), "stone/" + concrete.id(), true); }
         family("coke_brick", "stone/cokebrick", false);
         family("blast_brick", "stone/blastbrick", false);
         family("blast_brick_reinforced", "stone/blastbrick_reinforced", false);
@@ -198,15 +209,16 @@ public class ModBlockState extends BlockStateProvider {
     }
 
     private void frames() {
-        for (String metal : IFabBlockNames.FRAME_METALS) {
-            fence(metal + "_fence", "metal/" + metal);
-            for (String type : IFabBlockNames.SCAFFOLDING_TYPES) { scaffolding(metal, type); }
+        for (MetalFenceType fence : MetalFenceType.values()) {
+            String metal = BlockTypes.bare(fence);
+            fence(fence.id(), "metal/" + metal);
+            for (ScaffoldingType type : BlockTypes.scaffoldings(fence)) { scaffolding(metal, type); }
         }
     }
 
     private void wood() {
-        for (String style : IFabBlockNames.TREATED_WOOD) { family("treated_wood_" + style, "wooden/treated_wood_" + style, true); }
-        fence("treated_wood_fence", "wooden/treated_wood_horizontal");
+        for (TreatedWoodType style : TreatedWoodType.values()) { family(style.id(), "wooden/" + style.id(), true); }
+        fence("treated_wood_fence", "wooden/" + TreatedWoodType.HORIZONTAL.id());
         treatedLog();
     }
 
