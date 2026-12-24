@@ -4,9 +4,9 @@ import mctmods.immersivefabrication.client.integration.jei.IFabJEIRecipeTypes;
 import mctmods.immersivefabrication.common.recipes.CokeOvenRecipe;
 import mctmods.immersivefabrication.core.registration.IFabMultiblocks;
 
-import com.immersiveconvergence.api.integration.jei.JeiTimeText;
 import javax.annotation.Nonnull;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
+import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.drawable.IDrawableAnimated;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
@@ -24,15 +24,17 @@ public class CokeOvenCategory extends IFabRecipeCategory<CokeOvenRecipe> {
     private static final int ARROW_H = 22;
     private static final int ARROW_TICKS = 200;
     private static final int COAL_X = 80;
-    private static final int COAL_Y = 58;
+    private static final int COAL_Y = 56;
     private static final int TIME_X = 104;
     private static final int TIME_Y = 62;
     private static final int GAS_FRAME_X = 8;
     private static final int FLUE_FRAME_X = 148;
+    private final IDrawable coalSlot;
     private final IDrawableAnimated arrow;
 
     public CokeOvenCategory(IGuiHelper helper) {
         super(helper, IFabJEIRecipeTypes.COKE_OVEN, "block.immersivefabrication.coke_oven", "coke_oven", IFabMultiblocks.COKE_OVEN);
+        coalSlot = helper.getSlotDrawable();
         arrow = animated(ARROW_U, 0, ARROW_W, ARROW_H, ARROW_TICKS, IDrawableAnimated.StartDirection.BOTTOM, false);
     }
 
@@ -46,6 +48,7 @@ public class CokeOvenCategory extends IFabRecipeCategory<CokeOvenRecipe> {
 
     @Override protected void drawContent(CokeOvenRecipe recipe, GuiGraphics graphics) {
         arrow.draw(graphics, ARROW_X, ARROW_Y);
-        JeiTimeText.draw(graphics, font, recipe.getTicks(), TIME_X, TIME_Y);
+        coalSlot.draw(graphics, COAL_X - 1, COAL_Y - 1);
+        timeText(graphics, recipe.getTicks(), TIME_X, TIME_Y);
     }
 }

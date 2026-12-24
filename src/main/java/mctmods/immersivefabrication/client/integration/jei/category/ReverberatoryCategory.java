@@ -5,7 +5,6 @@ import mctmods.immersivefabrication.common.multiblocks.stone.logic.Reverberatory
 import mctmods.immersivefabrication.common.recipes.ReverberatoryRecipe;
 import mctmods.immersivefabrication.core.registration.IFabMultiblocks;
 
-import com.immersiveconvergence.api.integration.jei.JeiTimeText;
 import javax.annotation.Nonnull;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawableAnimated;
@@ -49,6 +48,6 @@ public class ReverberatoryCategory extends IFabRecipeCategory<ReverberatoryRecip
     @Override protected void drawContent(ReverberatoryRecipe recipe, GuiGraphics graphics) {
         flame.draw(graphics, FLAME_X, FLAME_Y);
         arrow.draw(graphics, ARROW_X, ARROW_Y);
-        JeiTimeText.draw(graphics, font, ReverberatoryFurnaceLogic.CYCLE_TICKS, TIME_X, TIME_Y);
+        timeText(graphics, ReverberatoryFurnaceLogic.CYCLE_TICKS, TIME_X, TIME_Y);
     }
 }

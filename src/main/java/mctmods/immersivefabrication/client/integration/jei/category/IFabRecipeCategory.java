@@ -5,6 +5,7 @@ import mctmods.immersivefabrication.client.util.IFabGuiPainter;
 
 import com.immersiveconvergence.api.integration.jei.BaseRecipeCategory;
 import com.immersiveconvergence.api.integration.jei.JeiFluidSlots;
+import com.immersiveconvergence.api.integration.jei.JeiTimeText;
 import com.immersiveconvergence.api.multiblock.blocks.MultiblockRegistration;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
@@ -24,6 +25,7 @@ public abstract class IFabRecipeCategory<T> extends BaseRecipeCategory<T> {
     public static final int BACKGROUND_W = 176;
     public static final int BACKGROUND_H = 74;
     public static final int TANK_Y = 16;
+    private static final int TIME_COLOR = 0xFFFFFF;
     private static final int FLAME_U = 179;
     private static final int FLAME_V = 1;
     private static final int FLAME_W = 9;
@@ -54,6 +56,8 @@ public abstract class IFabRecipeCategory<T> extends BaseRecipeCategory<T> {
     protected void tank(IRecipeLayoutBuilder builder, RecipeIngredientRole role, int frameX, FluidStack fluid) {
         JeiFluidSlots.fluidSlot(builder, role, frameX + IFabGuiPainter.FLUID_OFFSET, TANK_Y + IFabGuiPainter.FLUID_OFFSET, List.of(fluid), fluid.getAmount(), fluid.getAmount(), IFabGuiPainter.FLUID_W, IFabGuiPainter.FLUID_H).setOverlay(tankOverlay, -IFabGuiPainter.FLUID_OFFSET, -IFabGuiPainter.FLUID_OFFSET);
     }
+
+    protected void timeText(GuiGraphics graphics, int ticks, int x, int y) { graphics.drawString(font, JeiTimeText.text(ticks), x, y, TIME_COLOR, true); }
 
     protected abstract void drawContent(T recipe, GuiGraphics graphics);
 

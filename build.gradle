@@ -203,3 +203,11 @@ jar {
     archiveBaseName.set("MCT-ImmersiveFabrication-${version_minecraft}")
     archiveClassifier.set('')
 }
+
+for (def dir = rootDir; dir != null; dir = dir.parentFile) {
+    def releaseScript = new File(dir, '#scripts/gradle/mods-release.gradle')
+    if (releaseScript.isFile()) {
+        apply from: releaseScript
+        break
+    }
+}

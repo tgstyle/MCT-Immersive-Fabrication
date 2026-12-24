@@ -5,7 +5,6 @@ import mctmods.immersivefabrication.common.multiblocks.stone.logic.TarStillLogic
 import mctmods.immersivefabrication.common.recipes.TarStillRecipe;
 import mctmods.immersivefabrication.core.registration.IFabMultiblocks;
 
-import com.immersiveconvergence.api.integration.jei.JeiTimeText;
 import javax.annotation.Nonnull;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawableAnimated;
@@ -40,6 +39,6 @@ public class TarStillCategory extends IFabRecipeCategory<TarStillRecipe> {
     @Override protected void drawContent(TarStillRecipe recipe, GuiGraphics graphics) {
         flame.draw(graphics, FLAME_X, FLAME_Y);
         arrow.draw(graphics, ARROW_X, ARROW_Y);
-        JeiTimeText.draw(graphics, font, recipe.getTicks(), TIME_X, TIME_Y);
+        timeText(graphics, recipe.getTicks(), TIME_X, TIME_Y);
     }
 }
