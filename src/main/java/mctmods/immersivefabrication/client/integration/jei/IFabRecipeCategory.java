@@ -4,11 +4,13 @@ import mctmods.immersivefabrication.ImmersiveFabrication;
 import mctmods.immersivefabrication.client.util.IFabGuiPainter;
 
 import com.immersiveconvergence.client.integration.jei.ICFluidTooltipCallback;
+import com.immersiveconvergence.client.integration.jei.ICTimeText;
 import com.immersiveconvergence.api.jei.ICRecipeCategory;
 import mezz.jei.api.IGuiHelper;
 import mezz.jei.api.gui.IDrawable;
 import mezz.jei.api.gui.IGuiFluidStackGroup;
 import mezz.jei.api.recipe.IRecipeWrapper;
+import net.minecraft.client.Minecraft;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fluids.FluidStack;
 
@@ -19,6 +21,7 @@ public abstract class IFabRecipeCategory<T, W extends IRecipeWrapper> extends IC
     protected static final int BACKGROUND_W = 176;
     protected static final int BACKGROUND_H = 74;
     protected static final int TANK_Y = 16;
+    private static final int TIME_COLOR = 0xFFFFFF;
 
     protected IFabRecipeCategory(String uniqueName, String localKey, IDrawable background, Class<T> recipeClass) { super(PREFIX, ImmersiveFabrication.NAME, uniqueName, localKey, background, recipeClass); }
 
@@ -34,4 +37,6 @@ public abstract class IFabRecipeCategory<T, W extends IRecipeWrapper> extends IC
     }
 
     protected static void fluidTooltips(IGuiFluidStackGroup fluids) { fluids.addTooltipCallback(new ICFluidTooltipCallback()); }
+
+    public static void timeText(Minecraft minecraft, int ticks, int x, int y) { minecraft.fontRenderer.drawString(ICTimeText.getTimeText(ticks), x, y, TIME_COLOR, true); }
 }

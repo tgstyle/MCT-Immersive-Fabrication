@@ -1,8 +1,8 @@
 package mctmods.immersivefabrication.client.integration.jei.tarstill;
 
+import mctmods.immersivefabrication.client.integration.jei.IFabRecipeCategory;
 import mctmods.immersivefabrication.common.recipes.TarStillRecipe;
 
-import com.immersiveconvergence.client.integration.jei.ICTimeText;
 import mezz.jei.api.ingredients.IIngredients;
 import mezz.jei.api.ingredients.VanillaTypes;
 import mezz.jei.api.recipe.IRecipeWrapper;
@@ -22,5 +22,5 @@ public class TarStillWrapper implements IRecipeWrapper {
         ingredients.setOutput(VanillaTypes.FLUID, recipe.getCreosote());
     }
 
-    @Override public void drawInfo(@Nonnull Minecraft minecraft, int recipeWidth, int recipeHeight, int mouseX, int mouseY) { ICTimeText.drawTimeText(minecraft, recipe.getTicks(), TIME_X, TIME_Y); }
+    @Override public void drawInfo(@Nonnull Minecraft minecraft, int recipeWidth, int recipeHeight, int mouseX, int mouseY) { IFabRecipeCategory.timeText(minecraft, recipe.getTicks(), TIME_X, TIME_Y); }
 }

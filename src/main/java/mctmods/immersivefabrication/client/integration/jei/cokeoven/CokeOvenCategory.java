@@ -23,20 +23,22 @@ public class CokeOvenCategory extends IFabRecipeCategory<CokeOvenRecipe, CokeOve
     public static final String NAME = "cokeOven";
     public static final String UID = PREFIX + "." + NAME;
     private static final ResourceLocation TEXTURE = texture("coke_oven");
-    private static final int COKE_X = 80;
-    private static final int COKE_Y = 20;
+    private static final int COKE_X = 79;
+    private static final int COKE_Y = 19;
     private static final int ARROW_X = 80;
-    private static final int ARROW_Y = 37;
-    private static final int COAL_X = 80;
-    private static final int COAL_Y = 58;
+    private static final int ARROW_Y = 42;
+    private static final int COAL_X = 79;
+    private static final int COAL_Y = 55;
     private static final int GAS_FRAME_X = 8;
     private static final int FLUE_FRAME_X = 148;
     private final IDrawable tankOverlay;
+    private final IDrawable coalSlot;
     private final IDrawableAnimated arrow;
 
     public CokeOvenCategory(IGuiHelper helper) {
         super(NAME, "tile.immersivefabrication.stone_multiblock.coke_oven.name", background(helper, TEXTURE), CokeOvenRecipe.class);
         tankOverlay = tankOverlay(helper, TEXTURE);
+        coalSlot = helper.getSlotDrawable();
         arrow = helper.drawableBuilder(TEXTURE, 196, 0, 16, 22).buildAnimated(200, IDrawableAnimated.StartDirection.BOTTOM, false);
     }
 
@@ -53,7 +55,10 @@ public class CokeOvenCategory extends IFabRecipeCategory<CokeOvenRecipe, CokeOve
         if (outputs.size() > 1) { tank(fluids, 1, false, FLUE_FRAME_X, outputs.get(1), tankOverlay); }
     }
 
-    @Override public void drawExtras(@Nonnull Minecraft minecraft) { arrow.draw(minecraft, ARROW_X, ARROW_Y); }
+    @Override public void drawExtras(@Nonnull Minecraft minecraft) {
+        arrow.draw(minecraft, ARROW_X, ARROW_Y);
+        coalSlot.draw(minecraft, COAL_X, COAL_Y);
+    }
 
     @Override @Nonnull public IRecipeWrapper getRecipeWrapper(@Nonnull CokeOvenRecipe recipe) { return new CokeOvenWrapper(recipe); }
 }
